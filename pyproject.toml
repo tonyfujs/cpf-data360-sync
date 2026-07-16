@@ -1,0 +1,5 @@
+[tool.pytest.ini_options]
+# Put the repo root on sys.path so `import cpf_sync` resolves during tests
+# (pytest >= 7). Tests live under tests/.
+pythonpath = ["."]
+testpaths = ["tests"]

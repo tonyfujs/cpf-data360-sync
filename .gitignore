@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environment
+.venv/
+
+# Local secrets / config
+.env
+
+# Local pins board (dry-run output only; the real board is on Connect)
+/data/
+
+# Quarto render artifacts
+/.quarto/
+*_files/
+*.html
+
+# OS cruft
+.DS_Store
+Thumbs.db

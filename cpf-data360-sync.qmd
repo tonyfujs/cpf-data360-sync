@@ -1,0 +1,214 @@
+---
+title: "CPF Data360 data sync"
+subtitle: "Refresh the benchmarking pins from Data360 + the FMR reference"
+date: today
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-depth: 2
+    df-print: paged
+    code-fold: true
+execute:
+  echo: false      # this is a report, not a code walkthrough — hide code by default
+  warning: true    # surface warnings in the rendered output
+  error: false     # a hard error (bad YAML / FMR / pin write) FAILS the render
+                   # → Connect emails the owner. Per-indicator failures are
+                   #   isolated in code and reported as warnings, not errors.
+jupyter: python3
+---
+
+This document **is** the refresh job. Rendering it pulls the selected indicators
+from the [World Bank Data360 API](https://data360api.worldbank.org) and the
+country classification from the [WB SDMX FMR](https://fmr.worldbank.org), then
+republishes the three pins that `cpf-api` reads at startup:
+
+| Pin | Type | Contents |
+|---|---|---|
+| `cpf_observations` | parquet | tidy indicator observations |
+| `cpf_country_reference` | parquet | country → region / income-group reference |
+| `cpf_metadata` | json | indicator metadata + selection + this run's fetch report |
+
+On Posit Connect this is scheduled to re-render on a cadence; each render
+re-executes the code below, so the pins stay fresh. See `README.md` for
+deployment and scheduling.
+
+```{python}
+#| label: setup
+import os
+from datetime import datetime, timezone
+
+import pandas as pd
+from dotenv import load_dotenv
+
+# Load a local .env for `quarto render` on a workstation. On Connect there is no
+# .env and the vars come from the content's environment, so this is a harmless
+# no-op there. `override=False` (default) means real environment vars win.
+load_dotenv()
+
+from cpf_sync.pipeline import (
+    build_session,
+    load_indicator_document,
+    fetch_all_observations,
+    assemble_data,
+    build_snapshot_payload,
+)
+from cpf_sync.indicator_yaml import parse_indicator_selection
+from cpf_sync.reference import load_country_reference
+from cpf_sync.reference_client import fetch_reference_payloads
+from cpf_sync.pin_store import get_board, write_snapshot, OBS_PIN, REF_PIN, META_PIN
+
+# Run configuration (all env-driven, same knobs as the original refresh job).
+PILLAR = os.getenv("CPF_PILLAR", "planet")
+TIME_FROM = int(os.getenv("CPF_TIME_FROM", "2000"))
+BOARD_TARGET = os.getenv("CPF_PINS_BOARD", "folder")
+YAML_SOURCE = os.getenv("CPF_INDICATOR_YAML") or "GitHub (WB-DECIS/cpf-indicator-selection)"
+
+GENERATED_AT = datetime.now(timezone.utc).isoformat()
+session = build_session()
+```
+
+## Configuration
+
+```{python}
+#| label: tbl-config
+pd.DataFrame(
+    [
+        ("Pillar", PILLAR),
+        ("Earliest year (CPF_TIME_FROM)", TIME_FROM),
+        ("Pins board (CPF_PINS_BOARD)", BOARD_TARGET),
+        ("Indicator YAML source", YAML_SOURCE),
+        ("Observations pin", OBS_PIN),
+        ("Reference pin", REF_PIN),
+        ("Metadata pin", META_PIN),
+        ("Generated at (UTC)", GENERATED_AT),
+    ],
+    columns=["Setting", "Value"],
+)
+```
+
+## Indicator selection
+
+```{python}
+#| label: selection
+doc = load_indicator_document(session)
+sel = parse_indicator_selection(doc, pillar=PILLAR)
+```
+
+```{python}
+#| label: tbl-selection
+_sel_df = pd.DataFrame(sel.records)
+_by_sector = (
+    _sel_df.groupby("sector")["short_name"].count()
+    .rename("n_indicators").reset_index()
+)
+_by_sector
+```
+
+```{python}
+#| output: asis
+print(f"**{len(sel.selection)}** indicators selected across "
+      f"**{_sel_df['sector'].nunique()}** sectors.")
+```
+
+## Country reference (FMR)
+
+A failure here aborts the whole run — the reference is required to filter and
+classify observations.
+
+```{python}
+#| label: reference
+ref = load_country_reference(fetch_reference_payloads(session=session))
+country_codes = set(ref["country_code"].dropna())
+```
+
+```{python}
+#| output: asis
+print(f"**{len(country_codes)}** classified reference countries "
+      f"(region + income group).")
+```
+
+## Observations (Data360)
+
+Each indicator is fetched independently; a single bad indicator is isolated and
+reported below rather than failing the run.
+
+```{python}
+#| label: observations
+data, report = fetch_all_observations(
+    sel.fetch_specs, country_codes, session=session, time_from=TIME_FROM,
+)
+```
+
+```{python}
+#| label: tbl-fetch-report
+report_df = pd.DataFrame(report).reindex(
+    columns=["short_name", "status", "n_rows", "n_countries", "error"]
+)
+report_df
+```
+
+```{python}
+#| label: assemble
+data = assemble_data(data, ref, sel.metadata)
+```
+
+## Publish pins
+
+```{python}
+#| label: publish
+metadata = build_snapshot_payload(
+    sel, data, report, PILLAR, len(country_codes), GENERATED_AT,
+)
+board = get_board()
+write_snapshot(board, data, ref, metadata)
+```
+
+```{python}
+#| output: asis
+print(f"Published **{OBS_PIN}**, **{REF_PIN}**, **{META_PIN}** "
+      f"to the `{BOARD_TARGET}` board.")
+```
+
+## Summary
+
+```{python}
+#| label: tbl-summary
+_status_counts = report_df["status"].value_counts().to_dict()
+pd.DataFrame(
+    [
+        ("Observation rows published", int(len(data))),
+        ("Active indicators (with data)", len(metadata["selection"])),
+        ("Indicators OK", int(_status_counts.get("ok", 0))),
+        ("Indicators empty", int(_status_counts.get("empty", 0))),
+        ("Indicators errored", int(_status_counts.get("error", 0))),
+        ("Reference countries", len(country_codes)),
+    ],
+    columns=["Metric", "Count"],
+)
+```
+
+```{python}
+#| output: asis
+_no_data = [r["short_name"] for r in report if r["status"] != "ok"]
+_errored = [(r["short_name"], r.get("error")) for r in report if r["status"] == "error"]
+
+print("")  # ensure a blank line before the callout fence
+if _errored:
+    print("::: {.callout-warning}")
+    print("## Indicators that errored\n")
+    for name, err in _errored:
+        print(f"- `{name}` — {err}")
+    print(":::")
+    print("")
+
+if _no_data:
+    print("::: {.callout-warning}")
+    print("## Indicators with no usable data\n")
+    print(", ".join(f"`{n}`" for n in _no_data))
+    print(":::")
+else:
+    print("::: {.callout-note}")
+    print("All selected indicators returned data. Pins refreshed successfully.")
+    print(":::")
+```

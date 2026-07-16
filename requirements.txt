@@ -1,0 +1,19 @@
+# --- Refresh runtime -------------------------------------------------------
+pandas>=2.2
+requests>=2.31
+pyyaml>=6          # enriched-YAML parsing (NB: transitive-only in cpf-api; explicit here)
+pins>=0.9          # pin_write to folder / Connect boards
+pyarrow>=15        # required by pins for type="parquet"
+python-dotenv>=1   # load local .env for `quarto render` (no-op when .env absent, e.g. on Connect)
+
+# --- Quarto Python render engine ------------------------------------------
+# Quarto's jupyter engine needs only the execution stack below, NOT the full
+# `jupyter` metapackage — the metapackage drags in JupyterLab, whose deeply
+# nested assets fail to install on Windows without long-path support. This lean
+# set renders the .qmd on both Windows (local dry-run) and Connect (Linux).
+# Do NOT add jupyter-cache: a scheduled job must re-execute every run (no
+# caching / freeze).
+ipykernel>=6
+nbclient>=0.9
+nbformat>=5
+jupyter-client>=8

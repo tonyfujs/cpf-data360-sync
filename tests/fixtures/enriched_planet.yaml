@@ -1,0 +1,26 @@
+# Minimal enriched indicator YAML fixture (2 sectors, 3 indicators).
+# Mirrors the real indicator-selection.yaml schema.
+planet:
+  agriculture:
+    - short_name: cereal_yield
+      dataset_id: WB_WDI
+      indicator_id: WB_WDI_AG_YLD_CREL_KG
+      full_name: Cereal yield (kg per hectare)
+      group: Production
+      direction: higher_is_better
+      label: Cereal yield
+    - short_name: food_price_inflation
+      dataset_id: FAO_CP
+      indicator_id: FAO_CP_23014
+      full_name: Food price inflation
+      group: Food and Nutrition
+      direction: lower_is_better
+      label: Food price inflation
+  climate_change:
+    - short_name: consecutive_dry_days
+      dataset_id: WB_CCKP
+      indicator_id: WB_CCKP_CDD
+      full_name: Number of Consecutive Dry Days
+      group: Adaptation
+      direction: lower_is_better
+      label: Number of Consecutive Dry Days
