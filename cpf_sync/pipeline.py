@@ -17,11 +17,19 @@ Environment variables:
   * ``CPF_INDICATOR_YAML``  – local enriched YAML path (else fetch from GitHub)
   * ``CPF_PILLAR``          – pillar to load (default ``planet``)
   * ``CPF_TIME_FROM``       – earliest year to fetch (default 2000)
+  * ``CPF_MAX_INDICATORS``  – cap the run to the first N indicators for local
+                              testing (unset/<=0 = all). A set value publishes a
+                              PARTIAL pin set — see the qmd report warning.
+  * ``CPF_FETCH_PROGRESS_LOG`` – optional file path; also append per-indicator
+                              fetch progress here so a ``tail -f`` can watch a
+                              full render live (local testing convenience).
   * pins board vars – see ``pin_store``.
 """
 from __future__ import annotations
 
 import os
+import sys
+from collections.abc import Callable
 from datetime import datetime, timezone
 
 import pandas as pd
@@ -71,11 +79,51 @@ def load_indicator_document(session=None) -> dict:
     return fetch_enriched_yaml_from_github(session=session)
 
 
+def resolve_indicator_limit(raw: str | None) -> int | None:
+    """
+    Parse ``CPF_MAX_INDICATORS``. A positive int caps the run to the first N
+    indicators; unset/blank/non-numeric/<=0 all mean "no limit" (full refresh).
+    """
+    if raw is None or str(raw).strip() == "":
+        return None
+    try:
+        n = int(raw)
+    except (TypeError, ValueError):
+        return None
+    return n if n > 0 else None
+
+
+def make_fetch_progress(log_path: str | None = None) -> Callable[[dict], None]:
+    """
+    Build the per-indicator progress callback passed to ``fetch_all_observations``.
+
+    Emits one clean line per indicator to stderr; if ``log_path`` is set, also
+    appends the same line to that file (flushed) so a ``tail -f`` can watch a
+    full ``quarto render`` live. The log is truncated at start so each run's file
+    shows only that run. ASCII-only (``->``) to stay Windows cp1252-safe.
+    """
+    if log_path:
+        with open(log_path, "w", encoding="utf-8") as fh:
+            fh.write("")
+
+    def _cb(event: dict) -> None:
+        line = (f"[fetch] {event['i']}/{event['n']} {event['short_name']} "
+                f"-> {event['status']} ({event['n_rows']} rows)")
+        print(line, file=sys.stderr, flush=True)
+        if log_path:
+            with open(log_path, "a", encoding="utf-8") as fh:
+                fh.write(line + "\n")
+
+    return _cb
+
+
 def fetch_all_observations(
     fetch_specs: list[dict],
     country_codes: set[str],
     session=None,
     time_from: int = DEFAULT_TIME_FROM,
+    limit: int | None = None,
+    on_progress: Callable[[dict], None] | None = None,
 ) -> tuple[pd.DataFrame, list[dict]]:
     """
     Fetch + normalise every indicator, filtered to reference countries.
@@ -83,11 +131,18 @@ def fetch_all_observations(
     Returns the concatenated tidy frame
     ``[indicator_short, country_code, year, value]`` and a per-indicator
     ``fetch_report``. Per-indicator failures are isolated and reported.
+
+    ``limit`` (if set) caps the run to the first N ``fetch_specs`` — a local
+    testing knob (see ``CPF_MAX_INDICATORS``). ``on_progress`` (if set) is called
+    once per indicator with an event dict ``{i, n, short_name, status, n_rows}``
+    (``n`` is the post-limit count); see ``make_fetch_progress``.
     """
+    specs = fetch_specs if limit is None else fetch_specs[:limit]
+    n = len(specs)
     frames: list[pd.DataFrame] = []
     report: list[dict] = []
 
-    for spec in fetch_specs:
+    for i, spec in enumerate(specs, start=1):
         short = spec["short_name"]
         try:
             raw = fetch_indicator_observations(
@@ -101,16 +156,23 @@ def fetch_all_observations(
                 "error": f"{type(exc).__name__}: {exc}",
                 "n_rows": 0, "n_countries": 0,
             })
+            if on_progress is not None:
+                on_progress({"i": i, "n": n, "short_name": short,
+                             "status": "error", "n_rows": 0})
             continue
 
         tidy = tidy[tidy["country_code"].isin(country_codes)]
         n_rows = int(len(tidy))
+        status = "ok" if n_rows else "empty"
         report.append({
             "short_name": short,
-            "status": "ok" if n_rows else "empty",
+            "status": status,
             "n_rows": n_rows,
             "n_countries": int(tidy["country_code"].nunique()),
         })
+        if on_progress is not None:
+            on_progress({"i": i, "n": n, "short_name": short,
+                         "status": status, "n_rows": n_rows})
         if n_rows:
             frames.append(tidy)
 
@@ -174,8 +236,24 @@ def main() -> dict:
     country_codes = set(ref["country_code"].dropna())
     print(f"[refresh] {len(country_codes)} reference countries")
 
+    limit = resolve_indicator_limit(os.getenv("CPF_MAX_INDICATORS"))
+    board_target = os.getenv("CPF_PINS_BOARD", "folder")
+    if limit is not None:
+        print(f"[refresh] LIMIT ACTIVE - first {limit} of {len(sel.fetch_specs)} "
+              f"indicators (CPF_MAX_INDICATORS); pins will be PARTIAL")
+        if board_target == "connect" and os.getenv("CPF_ALLOW_PARTIAL_PUBLISH") != "1":
+            raise RuntimeError(
+                "Refusing to publish a PARTIAL indicator set to the 'connect' "
+                "board (CPF_MAX_INDICATORS set with CPF_PINS_BOARD=connect), which "
+                "would overwrite production pins with a subset. "
+                "Set CPF_ALLOW_PARTIAL_PUBLISH=1 to override."
+            )
+
     print("[refresh] fetching Data360 observations ...")
-    data, report = fetch_all_observations(sel.fetch_specs, country_codes, session=session)
+    data, report = fetch_all_observations(
+        sel.fetch_specs, country_codes, session=session, limit=limit,
+        on_progress=make_fetch_progress(os.getenv("CPF_FETCH_PROGRESS_LOG")),
+    )
     data = assemble_data(data, ref, sel.metadata)
 
     metadata = build_snapshot_payload(

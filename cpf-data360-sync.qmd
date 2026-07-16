@@ -52,6 +52,8 @@ from cpf_sync.pipeline import (
     fetch_all_observations,
     assemble_data,
     build_snapshot_payload,
+    make_fetch_progress,
+    resolve_indicator_limit,
 )
 from cpf_sync.indicator_yaml import parse_indicator_selection
 from cpf_sync.reference import load_country_reference
@@ -63,6 +65,8 @@ PILLAR = os.getenv("CPF_PILLAR", "planet")
 TIME_FROM = int(os.getenv("CPF_TIME_FROM", "2000"))
 BOARD_TARGET = os.getenv("CPF_PINS_BOARD", "folder")
 YAML_SOURCE = os.getenv("CPF_INDICATOR_YAML") or "GitHub (WB-DECIS/cpf-indicator-selection)"
+MAX_INDICATORS = resolve_indicator_limit(os.getenv("CPF_MAX_INDICATORS"))  # local-testing cap
+PROGRESS_LOG = os.getenv("CPF_FETCH_PROGRESS_LOG")  # optional tail-able progress log
 
 GENERATED_AT = datetime.now(timezone.utc).isoformat()
 session = build_session()
@@ -77,6 +81,8 @@ pd.DataFrame(
         ("Pillar", PILLAR),
         ("Earliest year (CPF_TIME_FROM)", TIME_FROM),
         ("Pins board (CPF_PINS_BOARD)", BOARD_TARGET),
+        ("Max indicators (CPF_MAX_INDICATORS)",
+            MAX_INDICATORS if MAX_INDICATORS else "all (full refresh)"),
         ("Indicator YAML source", YAML_SOURCE),
         ("Observations pin", OBS_PIN),
         ("Reference pin", REF_PIN),
@@ -85,6 +91,21 @@ pd.DataFrame(
     ],
     columns=["Setting", "Value"],
 )
+```
+
+```{python}
+#| output: asis
+if MAX_INDICATORS:
+    print("::: {.callout-important}")
+    print("## PARTIAL RUN — this is NOT a full refresh\n")
+    print(f"`CPF_MAX_INDICATORS={MAX_INDICATORS}` is set, so only the first "
+          f"**{MAX_INDICATORS}** indicators are fetched. The pins published by "
+          f"this run will contain a **subset** of indicators. Unset "
+          f"`CPF_MAX_INDICATORS` for a complete refresh.")
+    if BOARD_TARGET == "connect":
+        print("\n**Board target is `connect` — this would OVERWRITE production "
+              "pins with partial data.**")
+    print(":::")
 ```
 
 ## Indicator selection
@@ -135,8 +156,10 @@ reported below rather than failing the run.
 
 ```{python}
 #| label: observations
+#| output: false
 data, report = fetch_all_observations(
     sel.fetch_specs, country_codes, session=session, time_from=TIME_FROM,
+    limit=MAX_INDICATORS, on_progress=make_fetch_progress(PROGRESS_LOG),
 )
 ```
 
@@ -157,6 +180,13 @@ data = assemble_data(data, ref, sel.metadata)
 
 ```{python}
 #| label: publish
+if MAX_INDICATORS and BOARD_TARGET == "connect" and os.getenv("CPF_ALLOW_PARTIAL_PUBLISH") != "1":
+    raise RuntimeError(
+        "Refusing to publish a PARTIAL indicator set to the 'connect' board: "
+        "CPF_MAX_INDICATORS is set with CPF_PINS_BOARD=connect, which would "
+        "overwrite production pins with a subset. "
+        "Set CPF_ALLOW_PARTIAL_PUBLISH=1 to override."
+    )
 metadata = build_snapshot_payload(
     sel, data, report, PILLAR, len(country_codes), GENERATED_AT,
 )

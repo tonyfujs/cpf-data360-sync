@@ -1,6 +1,7 @@
 """Tests for cpf_sync/pipeline.py orchestration helpers (Data360 fetch is mocked)."""
 
 import pandas as pd
+import pytest
 
 from cpf_sync import pipeline
 from cpf_sync.indicator_yaml import IndicatorSelection
@@ -9,7 +10,14 @@ from cpf_sync.pipeline import (
     assemble_data,
     build_snapshot_payload,
     fetch_all_observations,
+    make_fetch_progress,
+    resolve_indicator_limit,
 )
+
+
+def _specs(n):
+    return [{"short_name": f"i{k}", "dataset_id": "D", "indicator_id": f"I{k}"}
+            for k in range(n)]
 
 
 def _ref():
@@ -55,6 +63,68 @@ def test_fetch_all_observations_marks_empty(monkeypatch):
         [{"short_name": "a", "dataset_id": "D", "indicator_id": "I"}], country_codes={"PER"},
     )
     assert data.empty and report[0]["status"] == "empty"
+
+
+def test_fetch_all_observations_respects_limit(monkeypatch):
+    calls = []
+
+    def fake_fetch(db, ind, time_from=None, session=None):
+        calls.append(ind)
+        return pd.DataFrame([{"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0"}])
+
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", fake_fetch)
+    _, report = fetch_all_observations(_specs(3), country_codes={"PER"}, limit=2)
+    assert calls == ["I0", "I1"]                          # only the first two specs fetched
+    assert [r["short_name"] for r in report] == ["i0", "i1"]
+
+
+def test_fetch_all_observations_limit_none_runs_all(monkeypatch):
+    monkeypatch.setattr(
+        pipeline, "fetch_indicator_observations",
+        lambda *a, **k: pd.DataFrame([{"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0"}]),
+    )
+    _, report = fetch_all_observations(_specs(3), country_codes={"PER"})   # default limit=None
+    assert len(report) == 3
+
+
+def test_on_progress_called_once_per_spec_including_errors(monkeypatch):
+    def fetch(db, ind, time_from=None, session=None):
+        if ind == "I1":
+            raise RuntimeError("boom")
+        return pd.DataFrame([{"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0"}])
+
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", fetch)
+    events = []
+    fetch_all_observations(_specs(3), country_codes={"PER"}, on_progress=events.append)
+    assert [e["i"] for e in events] == [1, 2, 3]
+    assert all(e["n"] == 3 for e in events)
+    assert [e["status"] for e in events] == ["ok", "error", "ok"]
+    assert events[1]["short_name"] == "i1" and events[1]["n_rows"] == 0
+
+
+@pytest.mark.parametrize("raw,expected", [
+    (None, None), ("", None), ("  ", None), ("0", None),
+    ("-3", None), ("abc", None), ("5", 5), ("1", 1),
+])
+def test_resolve_indicator_limit(raw, expected):
+    assert resolve_indicator_limit(raw) == expected
+
+
+def test_make_fetch_progress_writes_stderr(capsys):
+    make_fetch_progress()({"i": 1, "n": 3, "short_name": "a", "status": "ok", "n_rows": 5})
+    captured = capsys.readouterr()
+    assert captured.out == ""                             # nothing on stdout
+    assert "[fetch] 1/3 a" in captured.err and "(5 rows)" in captured.err
+
+
+def test_make_fetch_progress_writes_log_file(tmp_path):
+    log = tmp_path / "fetch.log"
+    log.write_text("stale from a previous run\n", encoding="utf-8")
+    cb = make_fetch_progress(str(log))                    # truncates on creation
+    cb({"i": 1, "n": 2, "short_name": "a", "status": "ok", "n_rows": 5})
+    cb({"i": 2, "n": 2, "short_name": "b", "status": "empty", "n_rows": 0})
+    lines = log.read_text(encoding="utf-8").splitlines()
+    assert lines == ["[fetch] 1/2 a -> ok (5 rows)", "[fetch] 2/2 b -> empty (0 rows)"]
 
 
 def test_assemble_data_matches_load_raw_data_contract():
