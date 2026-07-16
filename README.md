@@ -58,8 +58,29 @@ uv pip install -r requirements.txt
 CPF_PINS_BOARD=folder CPF_PINS_FOLDER=./data/pins quarto render cpf-data360-sync.qmd
 ```
 
+The full fetch (~all indicators) is slow. For a fast local smoke test, cap the
+run with `CPF_MAX_INDICATORS` — this writes a **partial** pin set (fine for the
+local folder board; the report flags it, and publishing a partial set to the
+`connect` board is refused unless `CPF_ALLOW_PARTIAL_PUBLISH=1`):
+
+```bash
+# Fetch only the first 5 indicators (writes PARTIAL pins to ./data/pins).
+CPF_MAX_INDICATORS=5 CPF_PINS_BOARD=folder quarto render cpf-data360-sync.qmd
+```
+
+The fetch prints one line per indicator to stderr, so progress is visible when
+running interactively or headless (below). During a full `quarto render` the
+Jupyter engine captures cell output, so to watch progress live point
+`CPF_FETCH_PROGRESS_LOG` at a file and `tail -f` it from a second terminal:
+
+```bash
+CPF_FETCH_PROGRESS_LOG=./fetch-progress.log quarto render cpf-data360-sync.qmd
+tail -f ./fetch-progress.log     # in another terminal
+```
+
 Open `cpf-data360-sync.html` to read the refresh report. You can also run the
-pipeline headless (no report), which is handy for debugging:
+pipeline headless (no report), which is handy for debugging — here progress
+lines stream straight to the terminal:
 
 ```bash
 CPF_PINS_BOARD=folder python -m cpf_sync.pipeline
@@ -110,7 +131,35 @@ rsconnect deploy quarto \
 
 `rsconnect` runs `quarto inspect` (pass `--quarto <path>` if Quarto isn't on
 `PATH`), bundles `requirements.txt`, and Connect installs the deps and renders the
-doc as `quarto-static` content.
+doc as `quarto-static` content. The repo ships a minimal `_quarto.yml` so
+`quarto inspect .` treats this directory as a Quarto **project** (without it,
+`inspect` errors with *". is not a Quarto project"*).
+
+### Git-backed deployment (manifest.json)
+
+Instead of pushing from your machine, you can let Connect pull from git: commit a
+`manifest.json` and point Connect at the repo (**Content → New → Import from Git**).
+Connect then re-deploys on each new commit to the tracked branch. Generate/refresh
+the manifest from the repo root:
+
+```bash
+rsconnect write-manifest quarto . --overwrite \
+  -x .env -x data -x .pytest_cache -x fetch-progress.log \
+  -x cpf_sync/__pycache__ -x tests/__pycache__
+```
+
+Because `_quarto.yml` marks this a project, the manifest picks up the whole
+directory — including the `cpf_sync/` package the document imports. `rsconnect`
+sweeps the filesystem (**not** `.gitignore`), so the `-x` flags keep local-only
+files out of the manifest: `.env` (secrets), the `data/` folder board, caches, the
+fetch log, and compiled `__pycache__`. Use literal exclude paths (**not** `*` globs):
+on Windows the `rsconnect.exe` launcher expands wildcards before the tool sees them,
+which silently pulls the matched files back in. Cross-check that every path in
+`manifest.json`'s `files` is tracked by git (`git ls-files`) — Connect deploys
+exactly what the manifest lists.
+
+Commit the generated `manifest.json` (and `requirements.txt`), then set the same
+[content environment variables](#content-environment-variables) as the push deploy.
 
 ### Content environment variables
 
@@ -161,6 +210,9 @@ as warnings in the report; they do not fail the run.
 | `CPF_INDICATOR_YAML` | *(unset → GitHub)* | local enriched-YAML path; else fetched from `WB-DECIS/cpf-indicator-selection` |
 | `CPF_PILLAR` | `planet` | pillar to refresh |
 | `CPF_TIME_FROM` | `2000` | earliest observation year |
+| `CPF_MAX_INDICATORS` | *(unset → all)* | cap the run to the first N indicators for local testing; a set value publishes a **partial** pin set (report shows a warning) |
+| `CPF_FETCH_PROGRESS_LOG` | *(unset)* | optional file path; also append per-indicator fetch progress here so a `tail -f` can watch a full render live (local testing) |
+| `CPF_ALLOW_PARTIAL_PUBLISH` | *(unset)* | set to `1` to allow a limited run (`CPF_MAX_INDICATORS`) to publish to the `connect` board |
 | `CPF_PINS_BOARD` | `folder` | `folder` (local) or `connect` |
 | `CPF_PINS_FOLDER` | `data/pins` | local board directory (folder mode) |
 | `CPF_PIN_OBSERVATIONS` | `cpf_observations` | observations pin name |

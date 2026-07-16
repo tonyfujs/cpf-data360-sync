@@ -18,6 +18,9 @@ __pycache__/
 *_files/
 *.html
 
+# Local fetch progress log (CPF_FETCH_PROGRESS_LOG target for `tail -f`)
+fetch-progress.log
+
 # OS cruft
 .DS_Store
 Thumbs.db

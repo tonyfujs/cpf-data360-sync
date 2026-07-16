@@ -1,0 +1,4 @@
+project:
+  title: cpf-data360-sync
+  render:
+    - cpf-data360-sync.qmd

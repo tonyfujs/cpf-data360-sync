@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "locale": "English_United States.1252",
+  "metadata": {
+    "appmode": "quarto-static"
+  },
+  "quarto": {
+    "version": "1.9.36",
+    "engines": [
+      "jupyter"
+    ]
+  },
+  "python": {
+    "version": "3.11.9",
+    "package_manager": {
+      "name": "pip",
+      "version": "25.3",
+      "package_file": "requirements.txt"
+    }
+  },
+  "files": {
+    "requirements.txt": {
+      "checksum": "3a1915e6410231d59bd1fd1b74b2ab68"
+    },
+    ".gitignore": {
+      "checksum": "02a86ad4d55739793cac0a9513eaf553"
+    },
+    "README.md": {
+      "checksum": "e7d587775a40414f4614fb191274c9f8"
+    },
+    "_quarto.yml": {
+      "checksum": "2268c4d1b12a1ee808e3096cc4704880"
+    },
+    "cpf-data360-sync.qmd": {
+      "checksum": "14592d66f4f6bd2515bbdbfbfe648fb6"
+    },
+    "cpf_sync/__init__.py": {
+      "checksum": "0d87f22f6bfa3efa7512e13fe29fa94a"
+    },
+    "cpf_sync/data360_client.py": {
+      "checksum": "f071d90d2890282a9d741d61ca793716"
+    },
+    "cpf_sync/indicator_yaml.py": {
+      "checksum": "57f5c330c25f4c79efc5a5d2e6b363cc"
+    },
+    "cpf_sync/pin_store.py": {
+      "checksum": "1ab00574918894c04fbafa8dc48a147a"
+    },
+    "cpf_sync/pipeline.py": {
+      "checksum": "008ca6c28a8a27f278e3ee4f22a4a369"
+    },
+    "cpf_sync/reference.py": {
+      "checksum": "91bf4871c790ee3aaf5e3e70495f1b8c"
+    },
+    "cpf_sync/reference_client.py": {
+      "checksum": "d6ee9e56b59a72dedc03dab4d226f78d"
+    },
+    "pyproject.toml": {
+      "checksum": "d5dfaa3e98d35b1283a9ad447d95cb3a"
+    },
+    "requirements-dev.txt": {
+      "checksum": "37cbb15d10b73bcf4569bb755ed64190"
+    },
+    "tests/fixtures/enriched_planet.yaml": {
+      "checksum": "5953786b23b1b8f4ea3a8132f0edf6f8"
+    },
+    "tests/test_data360_client.py": {
+      "checksum": "c49262d58a3a31cacb33fb5a6ec1d22d"
+    },
+    "tests/test_indicator_yaml.py": {
+      "checksum": "7cd1d9e9621833fbf672267c967dd5fb"
+    },
+    "tests/test_pipeline.py": {
+      "checksum": "0d3d29ed9c2fc137611b01e905d40041"
+    },
+    "tests/test_reference.py": {
+      "checksum": "d85af8a826590aa2e519a1568f8c91f0"
+    },
+    "tests/test_reference_client.py": {
+      "checksum": "9e68d8cd3affcb94fcfd8ee8d28d008b"
+    }
+  }
+}
