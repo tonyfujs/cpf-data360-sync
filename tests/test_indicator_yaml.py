@@ -75,9 +75,19 @@ def test_fetch_specs_carry_dataset_and_indicator_ids(sel):
 def test_records_have_indicator_endpoint_keys(sel):
     rec = sel.records[0]
     assert set(rec) == {
-        "short_name", "full_name", "sector", "direction", "sub_category", "label",
+        "short_name", "indicator_id", "full_name", "sector",
+        "direction", "sub_category", "label",
     }
     assert len(sel.records) == 3
+
+
+def test_records_carry_the_data360_indicator_id(sel):
+    # Serves /indicators, which the report uses to link each indicator to its
+    # Data360 page. Value-checked so wiring dataset_id here would be caught.
+    assert sel.records[0]["indicator_id"] == "WB_WDI_AG_YLD_CREL_KG"
+    assert [r["indicator_id"] for r in sel.records] == [
+        "WB_WDI_AG_YLD_CREL_KG", "FAO_CP_23014", "WB_CCKP_CDD",
+    ]
 
 
 # ── error cases ───────────────────────────────────────────────────────────

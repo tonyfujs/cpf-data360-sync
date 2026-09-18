@@ -153,9 +153,9 @@ def _sel():
               "full_name": "B", "sub_category": "H", "label": "B"},
     }
     records = [
-        {"short_name": "a", "full_name": "A", "sector": "Agriculture",
+        {"short_name": "a", "indicator_id": "IA", "full_name": "A", "sector": "Agriculture",
          "direction": "higher_is_better", "sub_category": "G", "label": "A"},
-        {"short_name": "b", "full_name": "B", "sector": "Water",
+        {"short_name": "b", "indicator_id": "IB", "full_name": "B", "sector": "Water",
          "direction": "lower_is_better", "sub_category": "H", "label": "B"},
     ]
     fetch_specs = [
@@ -176,6 +176,8 @@ def test_build_snapshot_payload_drops_indicators_without_data():
     # 'b' returned no data → dropped from selection and records, kept in metadata.
     assert payload["selection"] == ["a"]
     assert [r["short_name"] for r in payload["records"]] == ["a"]
+    # indicator_id must survive the `present` filter — it is what /indicators serves.
+    assert payload["records"][0]["indicator_id"] == "IA"
     assert set(payload["indicator_metadata"]) == {"a", "b"}
     assert payload["pillar"] == "planet"
     assert payload["n_countries_reference"] == 1

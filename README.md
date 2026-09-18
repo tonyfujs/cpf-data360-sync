@@ -27,6 +27,16 @@ must publish exactly these three pins in these shapes (this is what
 `selection` / `records` are intersected with the indicators that actually returned
 data, so observations, selection, and records stay mutually consistent.
 
+Inside `cpf_metadata`:
+
+- `records` rows — served verbatim by cpf-api's `GET /indicators` — carry
+  `short_name, indicator_id, full_name, sector, direction, sub_category, label`.
+  `indicator_id` is the Data360 indicator code (e.g. `WB_WDI_AG_YLD_CREL_KG`); the
+  report links each indicator name to `data360.worldbank.org/en/int/indicator/<id>`.
+- `indicator_metadata` values carry `direction, sector, full_name, sub_category,
+  label` — the fields the analysis layer computes with. It deliberately does **not**
+  carry `indicator_id`, which is presentation-only and belongs on `records`.
+
 ## Repository layout
 
 ```
