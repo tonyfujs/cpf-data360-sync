@@ -5,7 +5,7 @@
     "appmode": "quarto-static"
   },
   "quarto": {
-    "version": "1.9.36",
+    "version": "1.10.18",
     "engines": [
       "jupyter"
     ]
@@ -14,7 +14,7 @@
     "version": "3.11.9",
     "package_manager": {
       "name": "pip",
-      "version": "25.3",
+      "version": "26.1.2",
       "package_file": "requirements.txt"
     }
   },
@@ -26,7 +26,7 @@
       "checksum": "02a86ad4d55739793cac0a9513eaf553"
     },
     "README.md": {
-      "checksum": "e7d587775a40414f4614fb191274c9f8"
+      "checksum": "aeed58a504fc9df32be513008dc8d756"
     },
     "_quarto.yml": {
       "checksum": "2268c4d1b12a1ee808e3096cc4704880"
@@ -41,7 +41,7 @@
       "checksum": "f071d90d2890282a9d741d61ca793716"
     },
     "cpf_sync/indicator_yaml.py": {
-      "checksum": "57f5c330c25f4c79efc5a5d2e6b363cc"
+      "checksum": "8f1ba660b2c84a954bb713b9ab2cf69f"
     },
     "cpf_sync/pin_store.py": {
       "checksum": "1ab00574918894c04fbafa8dc48a147a"
@@ -68,10 +68,10 @@
       "checksum": "c49262d58a3a31cacb33fb5a6ec1d22d"
     },
     "tests/test_indicator_yaml.py": {
-      "checksum": "7cd1d9e9621833fbf672267c967dd5fb"
+      "checksum": "6b2bc77deaad55742281e8065d0ceef4"
     },
     "tests/test_pipeline.py": {
-      "checksum": "0d3d29ed9c2fc137611b01e905d40041"
+      "checksum": "6f97b24930463109da9572d231cc6428"
     },
     "tests/test_reference.py": {
       "checksum": "d85af8a826590aa2e519a1568f8c91f0"
