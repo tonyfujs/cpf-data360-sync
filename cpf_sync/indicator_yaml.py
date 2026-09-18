@@ -59,7 +59,9 @@ class IndicatorSelection:
     selection: list[str]          # ordered short_names (document order)
     metadata: dict[str, dict]     # short_name -> {direction, sector, full_name, sub_category, label}
     fetch_specs: list[dict]       # [{short_name, dataset_id, indicator_id}]
-    records: list[dict]           # /indicators payload rows
+    records: list[dict]           # /indicators payload rows:
+                                  # [{short_name, indicator_id, full_name, sector,
+                                  #   direction, sub_category, label}]
 
 
 def load_enriched_yaml(path: str | Path) -> dict:
@@ -133,6 +135,7 @@ def parse_indicator_selection(doc: dict, pillar: str = "planet") -> IndicatorSel
             })
             records.append({
                 "short_name": short,
+                "indicator_id": entry["indicator_id"],
                 "full_name": entry["full_name"],
                 "sector": sector,
                 "direction": direction,
