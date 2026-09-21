@@ -12,6 +12,58 @@ it did (per-indicator fetch status, row counts, timestamp).
 
 The refresh runs on its own schedule, fully decoupled from the API.
 
+## Where this fits
+
+This job is the **second of four repositories** behind the CPF Planet diagnostics. Upstream it
+reads the indicator list from
+[`cpf-indicator-selection`](https://github.com/WB-DECIS/cpf-indicator-selection) (straight off
+`main`) plus observations from Data360 and the country reference from the WB SDMX FMR.
+Downstream, [`cpf-api`](https://github.com/WB-DECIS/cpf-api) reads the pins this job writes,
+and [`cpf-report`](https://github.com/WB-DECIS/cpf-report) is the Shiny app people see.
+
+<!-- Diagram mirrored from cpf-report/README.md — update all four repos together. -->
+
+```mermaid
+flowchart LR
+    subgraph ext["External sources"]
+        direction TB
+        d360[("Data360 API")]
+        fmr[("WB SDMX FMR")]
+    end
+
+    sel["cpf-indicator-selection<br/>indicator-selection.yaml"]
+    sync["cpf-data360-sync<br/>scheduled Quarto job"]
+    pins[("Connect pins board<br/>3 pins")]
+    api["cpf-api<br/>FastAPI"]
+    rep["cpf-report<br/>R / Shiny app"]
+    user(["Browser"])
+
+    sel -->|"raw.githubusercontent, main branch"| sync
+    d360 -->|"observations"| sync
+    fmr -->|"country reference"| sync
+    sync -->|"writes on every render"| pins
+    pins -->|"read ONCE at API startup"| api
+    api -->|"HTTPS + Authorization: Key"| rep
+    rep --> user
+
+    classDef repo fill:#5DA5DA,stroke:#2d6a9f,color:#fff
+    classDef store fill:#BFBD3B,stroke:#8a881f,color:#000
+    classDef extsrc fill:#eeeeee,stroke:#999999,color:#000
+    classDef here fill:#a32c1f,stroke:#5c180f,color:#fff,stroke-width:3px
+    class sel,sync,api,rep repo
+    class pins store
+    class d360,fmr extsrc
+    class sync here
+```
+
+> **The whole chain — contracts, environment variables, what to re-run when an indicator
+> changes, and the known sharp edges — is documented once, in
+> [cpf-report → System architecture](https://github.com/WB-DECIS/cpf-report#system-architecture).**
+>
+> The one most likely to bite you here: a green render **does not** refresh a running
+> `cpf-api`. That service loads the pins once at process start, so the Connect content has to
+> be restarted before new data reaches the app.
+
 ## The pin contract (keep in sync with cpf-api)
 
 The API and this job share **no code at runtime** — only a data contract. The job
