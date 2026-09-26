@@ -43,11 +43,6 @@ import re
 
 import pandas as pd
 
-# OBS_PIN, META_PIN and write_snapshot() serve the single-theme main(); they go
-# when main() moves to per-theme pins.
-OBS_PIN = os.getenv("CPF_PIN_OBSERVATIONS", "cpf_observations")
-META_PIN = os.getenv("CPF_PIN_METADATA", "cpf_metadata")
-
 
 def resolve_pin_prefix(raw: str | None) -> str:
     """Parse ``CPF_PIN_PREFIX``: unset means none; anything outside ``[a-z0-9_]`` raises."""
@@ -74,20 +69,6 @@ def get_board():
     folder = os.getenv("CPF_PINS_FOLDER", "data/pins")
     os.makedirs(folder, exist_ok=True)
     return pins.board_folder(folder)
-
-
-def write_snapshot(board, data: pd.DataFrame, ref: pd.DataFrame, metadata: dict) -> None:
-    """
-    Publish the three pins. ``metadata`` must carry at least
-    ``indicator_metadata``, ``selection`` and ``records`` (plus any provenance
-    such as ``generated_at`` / ``fetch_report``).
-    """
-    board.pin_write(data, OBS_PIN, type="parquet",
-                    description="CPF tidy indicator observations (Data360)")
-    board.pin_write(ref, REF_PIN, type="parquet",
-                    description="CPF country classification reference (FMR)")
-    board.pin_write(metadata, META_PIN, type="json",
-                    description="CPF indicator metadata + selection + fetch report")
 
 
 def qualify_pin_name(board, name: str) -> str:

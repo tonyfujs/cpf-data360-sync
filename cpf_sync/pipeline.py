@@ -1,11 +1,16 @@
 """
 pipeline.py
 ===========
-Refresh pipeline: pull indicator observations from Data360 and the country
-reference from the FMR API, then publish them as pins for cpf-api to read at
+Refresh pipeline: for every theme in the indicator selection, pull its
+indicator observations from Data360 and publish them as pins, then publish the
+shared FMR country reference and, last, the themes index cpf-api reads at
 startup.
 
-This is cpf-api ``src/refresh.py`` with its imports rewired to ``cpf_sync.*``.
+Each theme is isolated: a theme whose file fails validation, or one of whose
+sectors ends up with no indicator data, is not published — its previous pins
+and index entry stay as they were — and the run fails at the end, after the
+healthy themes are published.
+
 The scheduled entry point is the Quarto document (``cpf-data360-sync.qmd``),
 which calls these functions stage-by-stage and renders a report. ``main()`` is
 retained as a plain-CLI fallback::
@@ -14,12 +19,18 @@ retained as a plain-CLI fallback::
     CPF_PINS_BOARD=connect python -m cpf_sync.pipeline   # publish to Posit Connect
 
 Environment variables:
-  * ``CPF_INDICATOR_YAML``  – local enriched YAML path (else fetch from GitHub)
-  * ``CPF_PILLAR``          – pillar to load (default ``planet``)
+  * ``CPF_SELECTION_DIR``   – local cpf-indicator-selection checkout (else the
+                              raw files on branch ``CPF_SELECTION_REF``)
+  * ``CPF_SELECTION_REF``   – selection branch to read (default ``main``; ``DEV``
+                              for the DEV chain); ignored with ``CPF_SELECTION_DIR``
+  * ``CPF_THEMES``          – comma-separated theme ids to refresh (default all);
+                              skipped themes keep their previous index entries
   * ``CPF_TIME_FROM``       – earliest year to fetch (default 2000)
-  * ``CPF_MAX_INDICATORS``  – cap the run to the first N indicators for local
+  * ``CPF_MAX_INDICATORS``  – cap each theme to its first N indicators for local
                               testing (unset/<=0 = all). A set value publishes a
                               PARTIAL pin set — see the qmd report warning.
+  * ``CPF_ALLOW_PARTIAL_PUBLISH=1`` – required to publish a ``CPF_THEMES`` or
+                              ``CPF_MAX_INDICATORS`` run to the ``connect`` board.
   * ``CPF_FETCH_PROGRESS_LOG`` – optional file path; also append per-indicator
                               fetch progress here so a ``tail -f`` can watch a
                               full render live (local testing convenience).
@@ -30,19 +41,28 @@ from __future__ import annotations
 import os
 import sys
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 import pandas as pd
 
 from cpf_sync.data360_client import fetch_indicator_observations, normalize_observations
-from cpf_sync.indicator_yaml import (
-    fetch_enriched_yaml_from_github,
-    load_enriched_yaml,
-    parse_indicator_selection,
+from cpf_sync.indicator_yaml import IndicatorSelection, parse_theme
+from cpf_sync.pin_store import (
+    get_board,
+    read_index,
+    write_index,
+    write_reference,
+    write_theme,
 )
-from cpf_sync.pin_store import get_board, write_snapshot
 from cpf_sync.reference import _attach_classification_codes, load_country_reference
 from cpf_sync.reference_client import fetch_reference_payloads
+from cpf_sync.selection import (
+    DEFAULT_SELECTION_REF,
+    Selection,
+    load_selection,
+    load_theme_doc,
+)
 
 # Contract column order expected by the analysis pipeline (== old load_raw_data).
 RAW_COLUMNS = [
@@ -50,6 +70,7 @@ RAW_COLUMNS = [
     "country_code", "country", "year", "value",
 ]
 DEFAULT_TIME_FROM = int(os.getenv("CPF_TIME_FROM", "2000"))
+INDEX_SCHEMA_VERSION = 1
 
 
 def build_session():
@@ -71,12 +92,48 @@ def build_session():
     return sess
 
 
-def load_indicator_document(session=None) -> dict:
-    """Load the enriched YAML from a local path (CPF_INDICATOR_YAML) or GitHub."""
-    local = os.getenv("CPF_INDICATOR_YAML")
-    if local:
-        return load_enriched_yaml(local)
-    return fetch_enriched_yaml_from_github(session=session)
+@dataclass
+class ThemeResult:
+    """What ``run_theme`` did for one theme; ``ok`` is False when nothing was published."""
+
+    theme_id: str
+    theme_name: str
+    ok: bool
+    error: str | None = None
+    sel: IndicatorSelection | None = None
+    report: list[dict] = field(default_factory=list)
+    metadata: dict | None = None
+    n_rows: int = 0
+    observations_pin: str | None = None
+    metadata_pin: str | None = None
+    generated_at: str | None = None
+
+
+def resolve_theme_filter(raw: str | None) -> list[str] | None:
+    """Parse ``CPF_THEMES`` (comma-separated ids); unset/blank means every theme."""
+    ids = [part.strip() for part in (raw or "").split(",") if part.strip()]
+    return ids or None
+
+
+def select_themes(themes: list[dict], only: list[str] | None) -> list[dict]:
+    """The index entries to refresh, in index order. Unknown ids in ``only`` raise."""
+    if only is None:
+        return themes
+    unknown = [t for t in only if t not in {e["id"] for e in themes}]
+    if unknown:
+        raise ValueError(f"unknown theme id(s) in CPF_THEMES: {unknown}")
+    return [e for e in themes if e["id"] in only]
+
+
+def check_partial_publish(board_target: str, limit: int | None,
+                          only: list[str] | None, allow: str | None) -> None:
+    """Refuse a limited run (``CPF_MAX_INDICATORS`` / ``CPF_THEMES``) on ``connect``."""
+    if board_target == "connect" and (limit or only) and allow != "1":
+        raise RuntimeError(
+            "Refusing to publish a PARTIAL run to the 'connect' board: "
+            "CPF_MAX_INDICATORS or CPF_THEMES is set with CPF_PINS_BOARD=connect. "
+            "Set CPF_ALLOW_PARTIAL_PUBLISH=1 to override."
+        )
 
 
 def resolve_indicator_limit(raw: str | None) -> int | None:
@@ -205,7 +262,7 @@ def assemble_data(data: pd.DataFrame, ref: pd.DataFrame, metadata: dict) -> pd.D
     return _attach_classification_codes(out, ref)
 
 
-def build_snapshot_payload(sel, data: pd.DataFrame, report: list[dict], pillar: str,
+def build_snapshot_payload(sel, data: pd.DataFrame, report: list[dict], theme: str,
                            n_ref_countries: int, generated_at: str) -> dict:
     """Assemble the metadata pin payload; selection/records limited to indicators with data."""
     present = set(data["indicator_short"].unique())
@@ -215,62 +272,155 @@ def build_snapshot_payload(sel, data: pd.DataFrame, report: list[dict], pillar: 
         "selection": active,
         "records": [r for r in sel.records if r["short_name"] in present],
         "generated_at": generated_at,
-        "pillar": pillar,
+        "theme": theme,
         "n_countries_reference": n_ref_countries,
         "fetch_report": report,
     }
 
 
-def main() -> dict:
-    """Run the full refresh and publish the three pins. Returns the metadata payload."""
-    pillar = os.getenv("CPF_PILLAR", "planet")
-    session = build_session()
+def sectors_without_data(sel, data: pd.DataFrame, report: list[dict]) -> list[str]:
+    """
+    Sectors, in list order, that had at least one indicator fetched but none
+    with data. Sectors a ``CPF_MAX_INDICATORS`` cap left unfetched are not counted.
+    """
+    attempted = {r["short_name"] for r in report}
+    present = set(data["indicator_short"].unique())
+    sectors: dict[str, bool] = {}
+    for short in sel.selection:
+        if short in attempted:
+            sector = sel.metadata[short]["sector"]
+            sectors[sector] = sectors.get(sector, False) or short in present
+    return [sector for sector, has_data in sectors.items() if not has_data]
 
-    print(f"[refresh] loading enriched YAML (pillar={pillar}) ...")
-    doc = load_indicator_document(session)
-    sel = parse_indicator_selection(doc, pillar=pillar)
-    print(f"[refresh] {len(sel.selection)} indicators selected")
+
+def run_theme(entry: dict, selection: Selection, ref: pd.DataFrame, board, *,
+              session=None, time_from: int = DEFAULT_TIME_FROM, limit: int | None = None,
+              on_progress: Callable[[dict], None] | None = None,
+              generated_at: str | None = None) -> ThemeResult:
+    """
+    Validate, fetch and publish one theme (``entry`` is its ``themes.yaml`` row).
+
+    Never raises for a problem with the theme itself: a validation error, an
+    unreadable file, a sector with no data or a failed write is returned as
+    ``ok=False`` with nothing published for the theme.
+    """
+    result = ThemeResult(theme_id=entry["id"], theme_name=entry["name"], ok=False)
+    try:
+        result.sel = parse_theme(load_theme_doc(selection, entry), entry["id"],
+                                 selection.theme_schema)
+        country_codes = set(ref["country_code"].dropna())
+        data, result.report = fetch_all_observations(
+            result.sel.fetch_specs, country_codes, session=session, time_from=time_from,
+            limit=limit, on_progress=on_progress,
+        )
+        data = assemble_data(data, ref, result.sel.metadata)
+        empty = sectors_without_data(result.sel, data, result.report)
+        if empty:
+            raise ValueError(f"no indicator data for sector(s): {empty}")
+
+        result.generated_at = generated_at or datetime.now(timezone.utc).isoformat()
+        result.metadata = build_snapshot_payload(
+            result.sel, data, result.report, entry["id"], len(country_codes),
+            result.generated_at,
+        )
+        result.observations_pin, result.metadata_pin = write_theme(
+            board, entry["id"], data, result.metadata,
+        )
+        result.n_rows = int(len(data))
+        result.ok = True
+    except Exception as exc:  # isolate one bad theme from the others
+        result.error = f"{type(exc).__name__}: {exc}"
+    return result
+
+
+def build_index(previous: dict | None, themes: list[dict], results: list[ThemeResult],
+                reference_name: str, generated_at: str) -> dict:
+    """
+    The themes index pin payload.
+
+    One entry per theme listed in ``themes`` (``themes.yaml`` order, ``order``
+    1-based): this run's pin names for a theme it published, else the theme's
+    entry from the ``previous`` index (failed or skipped this run). A listed
+    theme with neither is left out; a theme no longer listed is dropped.
+    """
+    previous_entries = {t["theme_id"]: t for t in (previous or {}).get("themes", [])}
+    published = {r.theme_id: r for r in results if r.ok}
+    entries = []
+    for order, theme in enumerate(themes, start=1):
+        if theme["id"] in published:
+            r = published[theme["id"]]
+            entry = {
+                "theme_id": theme["id"], "theme_name": theme["name"], "order": order,
+                "observations_pin": r.observations_pin, "metadata_pin": r.metadata_pin,
+                "generated_at": r.generated_at,
+            }
+        elif theme["id"] in previous_entries:
+            entry = {**previous_entries[theme["id"]], "order": order}
+        else:
+            continue
+        entries.append(entry)
+    return {
+        "schema_version": INDEX_SCHEMA_VERSION,
+        "generated_at": generated_at,
+        "reference_pin": reference_name,
+        "themes": entries,
+    }
+
+
+def raise_for_failed_themes(results: list[ThemeResult]) -> None:
+    """Raise ``RuntimeError`` listing every theme this run did not publish."""
+    failed = [r for r in results if not r.ok]
+    if failed:
+        raise RuntimeError(
+            "Theme(s) not published; their previous pins and index entries are kept: "
+            + "; ".join(f"{r.theme_id}: {r.error}" for r in failed)
+        )
+
+
+def main() -> list[ThemeResult]:
+    """Refresh every selected theme, then the reference, then the index (last)."""
+    session = build_session()
+    board_target = os.getenv("CPF_PINS_BOARD", "folder")
+    limit = resolve_indicator_limit(os.getenv("CPF_MAX_INDICATORS"))
+    only = resolve_theme_filter(os.getenv("CPF_THEMES"))
+    check_partial_publish(board_target, limit, only, os.getenv("CPF_ALLOW_PARTIAL_PUBLISH"))
+    if limit is not None:
+        print(f"[refresh] LIMIT ACTIVE - first {limit} indicators per theme "
+              f"(CPF_MAX_INDICATORS); pins will be PARTIAL")
+
+    print("[refresh] loading the indicator selection ...")
+    selection = load_selection(os.getenv("CPF_SELECTION_DIR") or None, session=session,
+                               ref=os.getenv("CPF_SELECTION_REF") or DEFAULT_SELECTION_REF)
+    entries = select_themes(selection.themes, only)
+    print(f"[refresh] themes: {[e['id'] for e in entries]}")
 
     print("[refresh] fetching FMR country reference ...")
     ref = load_country_reference(fetch_reference_payloads(session=session))
-    country_codes = set(ref["country_code"].dropna())
-    print(f"[refresh] {len(country_codes)} reference countries")
-
-    limit = resolve_indicator_limit(os.getenv("CPF_MAX_INDICATORS"))
-    board_target = os.getenv("CPF_PINS_BOARD", "folder")
-    if limit is not None:
-        print(f"[refresh] LIMIT ACTIVE - first {limit} of {len(sel.fetch_specs)} "
-              f"indicators (CPF_MAX_INDICATORS); pins will be PARTIAL")
-        if board_target == "connect" and os.getenv("CPF_ALLOW_PARTIAL_PUBLISH") != "1":
-            raise RuntimeError(
-                "Refusing to publish a PARTIAL indicator set to the 'connect' "
-                "board (CPF_MAX_INDICATORS set with CPF_PINS_BOARD=connect), which "
-                "would overwrite production pins with a subset. "
-                "Set CPF_ALLOW_PARTIAL_PUBLISH=1 to override."
-            )
-
-    print("[refresh] fetching Data360 observations ...")
-    data, report = fetch_all_observations(
-        sel.fetch_specs, country_codes, session=session, limit=limit,
-        on_progress=make_fetch_progress(os.getenv("CPF_FETCH_PROGRESS_LOG")),
-    )
-    data = assemble_data(data, ref, sel.metadata)
-
-    metadata = build_snapshot_payload(
-        sel, data, report, pillar, len(country_codes),
-        datetime.now(timezone.utc).isoformat(),
-    )
+    print(f"[refresh] {ref['country_code'].nunique()} reference countries")
 
     board = get_board()
-    write_snapshot(board, data, ref, metadata)
+    progress = make_fetch_progress(os.getenv("CPF_FETCH_PROGRESS_LOG"))
+    results = []
+    for entry in entries:
+        print(f"[refresh] theme {entry['id']}: fetching Data360 observations ...")
+        result = run_theme(entry, selection, ref, board, session=session, limit=limit,
+                           on_progress=progress)
+        if result.ok:
+            print(f"[refresh] theme {entry['id']}: published {result.observations_pin}, "
+                  f"{result.metadata_pin} ({result.n_rows} rows, "
+                  f"{len(result.metadata['selection'])} active indicators)")
+        else:
+            print(f"[refresh] theme {entry['id']}: NOT published - {result.error}")
+        results.append(result)
 
-    ok = sum(1 for r in report if r["status"] == "ok")
-    empty = [r["short_name"] for r in report if r["status"] != "ok"]
-    print(f"[refresh] published pins: {len(data)} observation rows, "
-          f"{len(metadata['selection'])} active indicators ({ok} ok).")
-    if empty:
-        print(f"[refresh] WARNING — no data for: {empty}")
-    return metadata
+    reference_name = write_reference(board, ref)
+    index = build_index(read_index(board), selection.themes, results, reference_name,
+                        datetime.now(timezone.utc).isoformat())
+    index_name = write_index(board, index)
+    print(f"[refresh] published {reference_name} and {index_name}: "
+          f"{[t['theme_id'] for t in index['themes']]}")
+    raise_for_failed_themes(results)
+    return results
 
 
 if __name__ == "__main__":
