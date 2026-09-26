@@ -1,131 +1,157 @@
-"""Tests for cpf_sync/indicator_yaml.py — the enriched-YAML loader."""
+"""Tests for cpf_sync/indicator_yaml.py — parsing one theme file."""
 
 import copy
-from pathlib import Path
 
 import pytest
 
-from cpf_sync.indicator_yaml import (
-    SECTOR_KEY_MAP,
-    IndicatorSelection,
-    load_enriched_yaml,
-    parse_indicator_selection,
-)
-
-FIXTURE = Path(__file__).parent / "fixtures" / "enriched_planet.yaml"
-
-# NB: cpf-api's smoke test against a committed repo-root indicator-selection.yaml
-# is intentionally omitted here — this repo fetches the enriched YAML from GitHub
-# at run time and carries no committed copy. The offline fixture below is the
-# unit-test surface.
+from cpf_sync.indicator_yaml import IndicatorSelection, norm_sector, parse_theme
 
 
 @pytest.fixture
-def doc():
-    return load_enriched_yaml(FIXTURE)
+def planet(selection, theme_docs):
+    return parse_theme(theme_docs["planet"], "planet", selection.theme_schema)
 
 
 @pytest.fixture
-def sel(doc):
-    return parse_indicator_selection(doc, pillar="planet")
+def infrastructure(selection, theme_docs):
+    return parse_theme(theme_docs["infrastructure"], "infrastructure", selection.theme_schema)
+
+
+def _parse(doc, selection):
+    return parse_theme(doc, "planet", selection.theme_schema)
 
 
 # ── happy path ────────────────────────────────────────────────────────────
 
-def test_returns_indicator_selection(sel):
-    assert isinstance(sel, IndicatorSelection)
+def test_returns_indicator_selection(planet):
+    assert isinstance(planet, IndicatorSelection)
 
 
-def test_selection_is_document_order(sel):
-    assert sel.selection == [
+def test_selection_is_list_order(planet):
+    assert planet.selection == [
         "cereal_yield", "food_price_inflation", "consecutive_dry_days",
+        "total_ghg_emissions", "safely_managed_drinking_water",
     ]
 
 
-def test_metadata_shape_matches_build_indicator_metadata(sel):
-    meta = sel.metadata["cereal_yield"]
-    assert meta == {
+def test_sector_names_come_from_the_file(planet, infrastructure):
+    assert [r["sector"] for r in planet.records] == [
+        "Agriculture", "Agriculture", "Climate change", "Climate change", "Water",
+    ]
+    # Written as-is: no title-casing, so acronyms such as "ICT" survive.
+    assert infrastructure.metadata["internet_users"]["sector"] == "ICT and digital"
+
+
+def test_metadata_shape_carries_sector_mean(planet):
+    assert planet.metadata["cereal_yield"] == {
         "direction": "higher_is_better",
         "sector": "Agriculture",
         "full_name": "Cereal yield (kg per hectare)",
         "sub_category": "Production",
         "label": "Cereal yield",
+        "sector_mean": True,
     }
 
 
-def test_group_becomes_sub_category(sel):
-    assert sel.metadata["food_price_inflation"]["sub_category"] == "Food and Nutrition"
+def test_sector_mean_defaults_to_true_and_false_is_kept(planet):
+    flags = {s: m["sector_mean"] for s, m in planet.metadata.items()}
+    assert flags == {
+        "cereal_yield": True, "food_price_inflation": True, "consecutive_dry_days": True,
+        "total_ghg_emissions": False, "safely_managed_drinking_water": True,
+    }
 
 
-def test_climate_change_key_maps_to_climate_change_sector(sel):
-    # Lower-case "change" — must match existing sector strings in the codebase.
-    assert sel.metadata["consecutive_dry_days"]["sector"] == "Climate change"
-    assert SECTOR_KEY_MAP["climate_change"] == "Climate change"
-
-
-def test_fetch_specs_carry_dataset_and_indicator_ids(sel):
-    assert sel.fetch_specs[0] == {
+def test_fetch_specs_carry_dataset_and_indicator_ids(planet):
+    assert planet.fetch_specs[0] == {
         "short_name": "cereal_yield",
         "dataset_id": "WB_WDI",
         "indicator_id": "WB_WDI_AG_YLD_CREL_KG",
     }
-    assert {s["short_name"] for s in sel.fetch_specs} == set(sel.selection)
+    assert [s["short_name"] for s in planet.fetch_specs] == planet.selection
 
 
-def test_records_have_indicator_endpoint_keys(sel):
-    rec = sel.records[0]
-    assert set(rec) == {
+def test_records_keep_the_indicators_endpoint_keys(planet):
+    # /indicators serves these verbatim; sector_mean stays out of them.
+    assert set(planet.records[0]) == {
         "short_name", "indicator_id", "full_name", "sector",
         "direction", "sub_category", "label",
     }
-    assert len(sel.records) == 3
-
-
-def test_records_carry_the_data360_indicator_id(sel):
-    # Serves /indicators, which the report uses to link each indicator to its
-    # Data360 page. Value-checked so wiring dataset_id here would be caught.
-    assert sel.records[0]["indicator_id"] == "WB_WDI_AG_YLD_CREL_KG"
-    assert [r["indicator_id"] for r in sel.records] == [
+    assert [r["indicator_id"] for r in planet.records] == [
         "WB_WDI_AG_YLD_CREL_KG", "FAO_CP_23014", "WB_CCKP_CDD",
+        "OWID_CB_TOTAL_GHG", "WB_WDI_SH_H2O_SMDW_ZS",
     ]
 
 
-# ── error cases ───────────────────────────────────────────────────────────
-
-def test_missing_pillar_raises(doc):
-    with pytest.raises(ValueError, match="pillar 'people' not found"):
-        parse_indicator_selection(doc, pillar="people")
-
-
-def test_unknown_sector_key_raises(doc):
-    bad = copy.deepcopy(doc)
-    bad["planet"]["not_a_sector"] = bad["planet"].pop("agriculture")
-    with pytest.raises(ValueError, match="unknown sector key"):
-        parse_indicator_selection(bad)
+def test_same_short_name_in_two_themes_parses_independently(planet, infrastructure):
+    short = "safely_managed_drinking_water"
+    assert short in planet.selection and short in infrastructure.selection
+    assert planet.metadata[short]["label"] == "Safely managed drinking water services"
+    assert infrastructure.metadata[short]["label"] == "Safe drinking water"
 
 
-def test_missing_required_key_raises(doc):
-    bad = copy.deepcopy(doc)
-    del bad["planet"]["agriculture"][0]["direction"]
-    with pytest.raises(ValueError, match="missing keys.*direction"):
-        parse_indicator_selection(bad)
+@pytest.mark.parametrize("raw,expected", [
+    ("Climate change", "climate change"),
+    ("Climate_Change", "climate change"),
+    ("  climate   CHANGE ", "climate change"),
+    ("ICT and digital", "ict and digital"),
+])
+def test_norm_sector(raw, expected):
+    assert norm_sector(raw) == expected
 
 
-def test_invalid_direction_raises(doc):
-    bad = copy.deepcopy(doc)
-    bad["planet"]["agriculture"][0]["direction"] = "sideways"
-    with pytest.raises(ValueError, match="invalid direction"):
-        parse_indicator_selection(bad)
+# ── schema errors ─────────────────────────────────────────────────────────
+
+def test_missing_required_field_raises(selection, theme_docs):
+    bad = copy.deepcopy(theme_docs["planet"])
+    del bad["sectors"][0]["indicators"][0]["direction"]
+    with pytest.raises(ValueError, match="theme 'planet'.*'direction' is a required property"):
+        _parse(bad, selection)
 
 
-def test_duplicate_short_name_raises(doc):
-    bad = copy.deepcopy(doc)
-    dup = copy.deepcopy(bad["planet"]["agriculture"][0])
-    bad["planet"]["climate_change"].append(dup)
+def test_invalid_direction_raises(selection, theme_docs):
+    bad = copy.deepcopy(theme_docs["planet"])
+    bad["sectors"][0]["indicators"][0]["direction"] = "sideways"
+    with pytest.raises(ValueError, match="sectors/0/indicators/0/direction"):
+        _parse(bad, selection)
+
+
+def test_unknown_field_raises(selection, theme_docs):
+    bad = copy.deepcopy(theme_docs["planet"])
+    bad["sectors"][0]["indicators"][0]["unit"] = "kg"
+    with pytest.raises(ValueError, match="Additional properties are not allowed"):
+        _parse(bad, selection)
+
+
+def test_non_boolean_sector_mean_raises(selection, theme_docs):
+    bad = copy.deepcopy(theme_docs["planet"])
+    bad["sectors"][0]["indicators"][0]["sector_mean"] = "no"
+    with pytest.raises(ValueError, match="sector_mean"):
+        _parse(bad, selection)
+
+
+def test_empty_sector_raises(selection, theme_docs):
+    bad = copy.deepcopy(theme_docs["planet"])
+    bad["sectors"][0]["indicators"] = []
+    with pytest.raises(ValueError, match="sectors/0/indicators"):
+        _parse(bad, selection)
+
+
+def test_empty_theme_raises(selection):
+    with pytest.raises(ValueError, match="theme 'planet' does not match its schema"):
+        _parse({"sectors": []}, selection)
+
+
+# ── cross-file rules ──────────────────────────────────────────────────────
+
+def test_duplicate_short_name_raises(selection, theme_docs):
+    bad = copy.deepcopy(theme_docs["planet"])
+    bad["sectors"][1]["indicators"].append(copy.deepcopy(bad["sectors"][0]["indicators"][0]))
     with pytest.raises(ValueError, match="duplicate short_name 'cereal_yield'"):
-        parse_indicator_selection(bad)
+        _parse(bad, selection)
 
 
-def test_empty_pillar_raises():
-    with pytest.raises(ValueError, match="no indicators"):
-        parse_indicator_selection({"planet": {}})
+def test_sector_names_equal_after_normalisation_raise(selection, theme_docs):
+    bad = copy.deepcopy(theme_docs["planet"])
+    bad["sectors"][2]["name"] = "climate_Change"
+    with pytest.raises(ValueError, match="duplicate sector 'climate_Change'"):
+        _parse(bad, selection)
