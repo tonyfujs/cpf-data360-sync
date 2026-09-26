@@ -3134,7 +3134,12 @@ Apply these replacements. Each "replace" quotes the current text exactly.
        review on both.
     3. On Connect, create the DEV content (**Import from Git**, branch `DEV`) and set
        `CPF_PINS_BOARD=connect`, `CPF_SELECTION_REF=DEV` and `CPF_PIN_PREFIX=dev_` on
-       it. The PROD content keeps tracking `main`.
+       it. The PROD content keeps tracking `main`. **Do not schedule or render it yet.**
+       A build without `CPF_PIN_PREFIX` support ignores the prefix and overwrites the
+       PROD pins. Wait until that support is merged into `DEV` and the content has
+       redeployed from that commit. Make the first render a manual "Render now", then
+       check in Connect that only `dev_*` pins have a new version before adding a
+       schedule.
     4. After the first DEV render, grant `dev-cpf-api` viewer access to the `dev_*`
        pins (manual, as for PROD; see
        [Let cpf-api read these pins](#let-cpf-api-read-these-pins)).
