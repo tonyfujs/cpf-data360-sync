@@ -4,7 +4,7 @@
 
 **Goal:** Turn the single-pillar refresh job into one that publishes a dataset per theme. The job reads the theme index and the per-theme lists from `cpf-indicator-selection`, validates each list against that repository's JSON Schema, and writes `cpf_observations_<id>` / `cpf_metadata_<id>` per theme. It then writes the shared `cpf_country_reference` and, last, the `cpf_themes` index, which is what `cpf-api` reads. A theme that fails is not published, and does not stop the others.
 
-**Architecture:** A new `cpf_sync/selection.py` reads `themes.yaml`, the theme files and `schema/*.json` from a local checkout (`CPF_SELECTION_DIR`) or the raw `main` branch. `indicator_yaml.parse_theme()` turns one validated theme file into today's `IndicatorSelection`, with sector names taken from the file and `sector_mean` added to the metadata. `pipeline.run_theme()` validates, fetches and publishes one theme and returns a `ThemeResult` instead of raising. `pipeline.build_index()` merges this run's results with the previous index. `pin_store` qualifies pin names for the board: `owner/name` on Connect, bare on a folder board. The Quarto document loops over the themes, reports one section per theme, writes the reference and then the index, and raises in its last cell if any theme failed.
+**Architecture:** A new `cpf_sync/selection.py` reads `themes.yaml`, the theme files and `schema/*.json` from a local checkout (`CPF_SELECTION_DIR`) or the raw files on the branch `CPF_SELECTION_REF` names (`main` by default, `DEV` for the DEV chain). `indicator_yaml.parse_theme()` turns one validated theme file into today's `IndicatorSelection`, with sector names taken from the file and `sector_mean` added to the metadata. `pipeline.run_theme()` validates, fetches and publishes one theme and returns a `ThemeResult` instead of raising. `pipeline.build_index()` merges this run's results with the previous index. `pin_store` prepends `CPF_PIN_PREFIX` (`dev_` on DEV) to every derived or default pin name, then qualifies it for the board: `owner/name` on Connect, bare on a folder board. The Quarto document loops over the themes, reports one section per theme, writes the reference and then the index, and raises in its last cell if any theme failed.
 
 **Tech Stack:** Python 3.11, pandas, pins-python 0.9.1, jsonschema 4 (new), PyYAML, requests, pytest 8, Quarto (jupyter engine).
 
@@ -19,27 +19,33 @@
   - `| sync → api | cpf_themes index (pin names as written), cpf_observations_<id>, cpf_metadata_<id> (records in list order, sector_mean in indicator_metadata), cpf_country_reference | cpf-data360-sync | cpf-api (reads the index named by CPF_PIN_THEMES) | sync: index contents, record order; API: verbatim names, skipped theme, legacy switch |`: this repository is the **producer**.
   - The "sync → api, on Connect" row (viewer access) is a manual runbook, written into the README in Task 6.
 - **Fixed contract values**. Use them verbatim; `cpf-api` and `cpf-indicator-selection` are planned against the same ones:
-  - Raw base URL: `https://raw.githubusercontent.com/WB-DECIS/cpf-indicator-selection/main/`; files `themes.yaml`, `themes/<id>.yaml`, `schema/themes-index.schema.json`, `schema/theme.schema.json`.
+  - Raw base URL: `https://raw.githubusercontent.com/WB-DECIS/cpf-indicator-selection/<ref>/`, where `<ref>` is `CPF_SELECTION_REF` (default `main`). `CPF_SELECTION_REF` is ignored when `CPF_SELECTION_DIR` is set. Files `themes.yaml`, `themes/<id>.yaml`, `schema/themes-index.schema.json`, `schema/theme.schema.json`.
   - Cross-file rules, checked in code: theme ids unique in `themes.yaml`; every listed file exists (a missing one fails only its own theme); `short_name` unique within a file; sector names unique within a file after `norm(s) = " ".join(s.replace("_", " ").split()).lower()`.
   - Per-theme pins `cpf_observations_<id>` (parquet, today's columns) and `cpf_metadata_<id>` (json, today's keys with `pillar` → `theme`; every `indicator_metadata[short]` carries `sector_mean: bool`, always present, default `true`; `records` in list order).
   - Shared pins: `cpf_country_reference` (name from `CPF_PIN_REFERENCE`), then the index (name from `CPF_PIN_THEMES`, default `cpf_themes`), written **last**:
     `{"schema_version": 1, "generated_at", "reference_pin", "themes": [{"theme_id", "theme_name", "order", "observations_pin", "metadata_pin", "generated_at"}]}`. `order` is the 1-based position in `themes.yaml`. Skipped and failed themes keep their previous entry, with `order` re-numbered. Themes no longer listed are dropped.
   - Pin names follow the board: on `pins.boards.BoardRsConnect` a bare name is written as `f"{board.user_name}/{name}"`, and a name containing `/` is kept. Folder boards use bare names. The index stores names exactly as written.
+  - `CPF_PIN_PREFIX` (default empty) is prepended to every derived and default pin name (`cpf_themes`, `cpf_country_reference`, `cpf_observations_<id>`, `cpf_metadata_<id>`) **before** owner qualification. An explicit `CPF_PIN_THEMES` / `CPF_PIN_REFERENCE` value is used as given (no prefix added). The prefix must match `^[a-z0-9_]*$`; anything else raises `ValueError`.
   - A theme is **not** published if its file fails validation, or if any of its sectors ends up with no indicator data.
-- **Settings.** Removed: `CPF_PILLAR`, `CPF_INDICATOR_YAML`, `CPF_PIN_OBSERVATIONS`, `CPF_PIN_METADATA`, `SECTOR_KEY_MAP`. Added: `CPF_SELECTION_DIR`, `CPF_THEMES`, `CPF_PIN_THEMES`. Kept: `CPF_PIN_REFERENCE`, `CPF_PINS_BOARD`, `CPF_PINS_FOLDER`, `CPF_TIME_FROM`, `CPF_MAX_INDICATORS`, `CPF_FETCH_PROGRESS_LOG`. `CPF_ALLOW_PARTIAL_PUBLISH=1` is now required for either `CPF_THEMES` or `CPF_MAX_INDICATORS` on `connect`.
+- **DEV environment** (fixed contract; the other three repositories are planned against the same one). Each of the four repositories has a `DEV` branch and `main`. This job runs as two Connect contents:
+  - DEV: Connect content tracking `DEV`; vars `CPF_SELECTION_REF=DEV`, `CPF_PIN_PREFIX=dev_` → writes `dev_cpf_themes`, `dev_cpf_observations_<id>`, `dev_cpf_metadata_<id>`, `dev_cpf_country_reference` (owner-qualified on Connect). `dev-cpf-api` reads them with `CPF_PIN_THEMES=<sync-owner>/dev_cpf_themes`.
+  - PROD: content tracking `main`; `CPF_SELECTION_REF` unset (= `main`), no prefix. `cpf-api` reads with `CPF_PIN_THEMES=<sync-owner>/cpf_themes`.
+  - The API needs no code change for DEV: pin names come verbatim from the index, and only `CPF_PIN_THEMES` differs. The partial-publish guard is unchanged; DEV runs full renders.
+- **Settings.** Removed: `CPF_PILLAR`, `CPF_INDICATOR_YAML`, `CPF_PIN_OBSERVATIONS`, `CPF_PIN_METADATA`, `SECTOR_KEY_MAP`. Added: `CPF_SELECTION_DIR`, `CPF_SELECTION_REF`, `CPF_THEMES`, `CPF_PIN_THEMES`, `CPF_PIN_PREFIX`. Kept: `CPF_PIN_REFERENCE`, `CPF_PINS_BOARD`, `CPF_PINS_FOLDER`, `CPF_TIME_FROM`, `CPF_MAX_INDICATORS`, `CPF_FETCH_PROGRESS_LOG`. `CPF_ALLOW_PARTIAL_PUBLISH=1` is now required for either `CPF_THEMES` or `CPF_MAX_INDICATORS` on `connect`.
 - **Schema files:** the two files under `tests/fixtures/selection/schema/` must be byte-identical copies of `schema/*.json` in `cpf-indicator-selection`, as that repository's plan ships them. If its final files differ from the ones below, copy theirs over and re-run the suite; no test depends on the schema's wording.
 - **Tests never touch the network.** Data360 and the FMR are faked with `monkeypatch`. Pin round-trips use `pins.board_folder(tmp_path)`. Connect-name qualification uses the `FakeConnectBoard` stub in `tests/conftest.py`, a `BoardRsConnect` subclass that never calls the API.
-- **Running:** from the repository root, after `uv pip install -r requirements.txt -r requirements-dev.txt` (`pip` works too): `python -m pytest -q`. The suite has **59** tests before Task 1 and **109** after Task 4.
+- **Running:** from the repository root, after `uv pip install -r requirements.txt -r requirements-dev.txt` (`pip` works too): `python -m pytest -q`. The suite has **59** tests before Task 1 and **120** after Task 4.
 - **Commits:** conventional prefixes (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`, `chore:`), on branch `claude/vigilant-mayer-k6q1po` (already checked out). Do not push or deploy.
+- **Branches:** feature branch from `DEV` → PR into `DEV` (CI green) → Connect redeploys the DEV content → check the DEV chain → PR `DEV` → `main` → the PROD content redeploys. Hotfixes branch from `main`, PR into `main`, then `main` is merged back into `DEV`. This plan's branch is based on `DEV` (create `DEV` from `main` first if it does not exist yet; README → "One-time setup", Task 6) and its PR targets `DEV`. Never deploy PROD before the change is checked on DEV.
 - **Scope:** this repository only. The chain diagram mirrored in `README.md` ("Where this fits") is updated in rollout step 6, together with its copies in the other repositories.
 
 ## File map
 
 | File | Status | Responsibility |
 |---|---|---|
-| `cpf_sync/selection.py` | new | Read `themes.yaml`, the theme files and the schemas (local checkout or raw URL); validate the index |
+| `cpf_sync/selection.py` | new | Read `themes.yaml`, the theme files and the schemas (local checkout, or the raw URL of the `CPF_SELECTION_REF` branch); validate the index |
 | `cpf_sync/indicator_yaml.py` | rewrite | `parse_theme()`, `norm_sector()`; delete `SECTOR_KEY_MAP`, `parse_indicator_selection()`, `RAW_URL`, the enriched-YAML loaders |
-| `cpf_sync/pin_store.py` | modify | `qualify_pin_name()`, `write_theme()`, `write_reference()`, `write_index()`, `read_index()`, `THEMES_PIN`; delete `OBS_PIN` / `META_PIN` / `write_snapshot()` |
+| `cpf_sync/pin_store.py` | modify | `CPF_PIN_PREFIX`, `qualify_pin_name()`, `write_theme()`, `write_reference()`, `write_index()`, `read_index()`, `THEMES_PIN`; delete `OBS_PIN` / `META_PIN` / `write_snapshot()` |
 | `cpf_sync/pipeline.py` | rewrite | `ThemeResult`, `run_theme()`, `build_index()`, `CPF_THEMES` handling, the partial-publish guard, the per-theme `main()` |
 | `cpf_sync/__init__.py` | modify | Provenance notes and the pin contract in the docstring |
 | `cpf-data360-sync.qmd` | rewrite | One report section per theme; reference + index written once, index last; the final cell raises |
@@ -50,7 +56,7 @@
 | `tests/test_indicator_yaml.py` | rewrite | `parse_theme()` tests |
 | `tests/test_pipeline.py` | modify | `theme` key; per-theme runs, isolation, index, `main()` |
 | `requirements.txt` | modify | `jsonschema` |
-| `README.md`, `manifest.json` | modify | Contracts, settings, runbook; regenerated manifest |
+| `README.md`, `manifest.json` | modify | Contracts, settings, runbook, DEV and PROD; regenerated manifest |
 
 ---
 
@@ -66,13 +72,15 @@
 **Interfaces:**
 - Consumes: the selection repository's layout and raw base URL (contract above).
 - Produces:
-  - `RAW_BASE_URL`, `INDEX_FILE`, `INDEX_SCHEMA_FILE`, `THEME_SCHEMA_FILE`
+  - `DEFAULT_SELECTION_REF = "main"`; `raw_base_url(ref=DEFAULT_SELECTION_REF) -> str`, the raw base URL of branch `ref`; `RAW_BASE_URL = raw_base_url()`, the `main` URL
+  - `INDEX_FILE`, `INDEX_SCHEMA_FILE`, `THEME_SCHEMA_FILE`
   - `Selection(themes: list[dict], theme_schema: dict, read: Callable[[str], str])`, a frozen dataclass. `themes` holds the `{id, name, file}` rows in index order.
   - `validate(doc, schema, what) -> None`: raises `ValueError("<what> does not match its schema at <path>: <message>")`.
-  - `selection_reader(selection_dir=None, session=None, base_url=RAW_BASE_URL) -> Callable[[str], str]`
-  - `load_selection(selection_dir=None, session=None, base_url=RAW_BASE_URL) -> Selection`: raises `ValueError` for an index that fails its schema or repeats an id. HTTP errors propagate.
+  - `selection_reader(selection_dir=None, session=None, ref=DEFAULT_SELECTION_REF) -> Callable[[str], str]`: `ref` is ignored when `selection_dir` is given
+  - `load_selection(selection_dir=None, session=None, ref=DEFAULT_SELECTION_REF) -> Selection`: raises `ValueError` for an index that fails its schema or repeats an id. HTTP errors propagate.
   - `load_theme_doc(selection, entry) -> dict`: parsed YAML, not yet validated. A missing file raises (`FileNotFoundError` locally, an HTTP error remotely).
   - Test fixtures `selection`, `theme_docs` and the constant `SELECTION_DIR` in `tests/conftest.py`.
+- Reading `CPF_SELECTION_REF` from the environment is the caller's job (`pipeline.main()` and the `.qmd`, Tasks 4 and 5).
 
 - [ ] **Step 1: Add the fixture selection checkout**
 
@@ -310,7 +318,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from cpf_sync.selection import RAW_BASE_URL, load_selection, load_theme_doc
+from cpf_sync.selection import RAW_BASE_URL, load_selection, load_theme_doc, raw_base_url
 
 SELECTION_DIR = Path(__file__).parent / "fixtures" / "selection"
 
@@ -391,6 +399,30 @@ def test_raw_base_url_points_at_main():
     )
 
 
+def test_raw_base_url_follows_the_ref():
+    assert raw_base_url() == RAW_BASE_URL
+    assert raw_base_url("DEV") == (
+        "https://raw.githubusercontent.com/WB-DECIS/cpf-indicator-selection/DEV/"
+    )
+
+
+@pytest.mark.parametrize("ref", ["main", "DEV"])
+def test_ref_selects_the_branch_read(ref):
+    session = FakeSession(base_url=raw_base_url(ref))
+    sel = load_selection(session=session, ref=ref)
+    load_theme_doc(sel, sel.themes[0])
+    assert len(session.urls) == 4
+    assert all(url.startswith(raw_base_url(ref)) for url in session.urls)
+
+
+def test_local_checkout_wins_over_the_ref():
+    session = FakeSession(base_url=raw_base_url("DEV"))
+    sel = load_selection(selection_dir=SELECTION_DIR, session=session, ref="DEV")
+    load_theme_doc(sel, sel.themes[0])
+    assert [t["id"] for t in sel.themes] == ["planet", "infrastructure"]
+    assert session.urls == []
+
+
 def test_http_error_propagates(tmp_path):
     with pytest.raises(RuntimeError, match="HTTP 404"):
         load_selection(session=FakeSession(root=tmp_path))
@@ -453,7 +485,9 @@ The sync validates against those same schema files, read from the same place as
 the lists, so the two repositories cannot drift apart.
 
 Source: a local checkout when ``selection_dir`` is given (``CPF_SELECTION_DIR``
-— tests and the local chain), else the raw files on the ``main`` branch.
+— tests and the local chain), else the raw files on branch ``ref``
+(``CPF_SELECTION_REF``: ``main`` for PROD, ``DEV`` for the DEV chain). ``ref``
+is ignored when a local checkout is given.
 """
 from __future__ import annotations
 
@@ -465,9 +499,15 @@ from pathlib import Path
 import jsonschema
 import yaml
 
-RAW_BASE_URL = (
-    "https://raw.githubusercontent.com/WB-DECIS/cpf-indicator-selection/main/"
-)
+DEFAULT_SELECTION_REF = "main"
+
+
+def raw_base_url(ref: str = DEFAULT_SELECTION_REF) -> str:
+    """The raw-file base URL of ``cpf-indicator-selection`` on branch ``ref``."""
+    return f"https://raw.githubusercontent.com/WB-DECIS/cpf-indicator-selection/{ref}/"
+
+
+RAW_BASE_URL = raw_base_url()   # the main branch (PROD)
 INDEX_FILE = "themes.yaml"
 INDEX_SCHEMA_FILE = "schema/themes-index.schema.json"
 THEME_SCHEMA_FILE = "schema/theme.schema.json"
@@ -493,8 +533,8 @@ def validate(doc, schema: dict, what: str) -> None:
 
 
 def selection_reader(selection_dir: str | Path | None = None, session=None,
-                     base_url: str = RAW_BASE_URL) -> Callable[[str], str]:
-    """Return ``read(relative_path) -> text`` over a local checkout or the raw URL."""
+                     ref: str = DEFAULT_SELECTION_REF) -> Callable[[str], str]:
+    """Return ``read(relative_path) -> text`` over a local checkout or branch ``ref``."""
     if selection_dir:
         root = Path(selection_dir)
 
@@ -506,6 +546,7 @@ def selection_reader(selection_dir: str | Path | None = None, session=None,
     import requests
 
     sess = session or requests.Session()
+    base_url = raw_base_url(ref)
 
     def read_remote(rel: str) -> str:
         resp = sess.get(base_url + rel, timeout=30)
@@ -516,7 +557,7 @@ def selection_reader(selection_dir: str | Path | None = None, session=None,
 
 
 def load_selection(selection_dir: str | Path | None = None, session=None,
-                   base_url: str = RAW_BASE_URL) -> Selection:
+                   ref: str = DEFAULT_SELECTION_REF) -> Selection:
     """
     Read and validate ``themes.yaml`` and read the theme schema.
 
@@ -524,7 +565,7 @@ def load_selection(selection_dir: str | Path | None = None, session=None,
     Theme files are read later, one at a time (``load_theme_doc``), so a broken
     or missing file fails only its own theme.
     """
-    read = selection_reader(selection_dir, session=session, base_url=base_url)
+    read = selection_reader(selection_dir, session=session, ref=ref)
     index = yaml.safe_load(read(INDEX_FILE))
     index_schema = json.loads(read(INDEX_SCHEMA_FILE))
     theme_schema = json.loads(read(THEME_SCHEMA_FILE))
@@ -547,10 +588,10 @@ def load_theme_doc(selection: Selection, entry: dict) -> dict:
 - [ ] **Step 6: Run the tests to verify they pass**
 
 Run: `python -m pytest -q tests/test_selection.py`
-Expected: `9 passed`.
+Expected: `13 passed`.
 
 Run: `python -m pytest -q`
-Expected: `68 passed`.
+Expected: `72 passed`.
 
 - [ ] **Step 7: Commit**
 
@@ -862,7 +903,7 @@ Run: `python -m pytest -q tests/test_indicator_yaml.py`
 Expected: `20 passed`.
 
 Run: `python -m pytest -q`
-Expected: `74 passed` (the 14 old `parse_indicator_selection` tests are gone; 20 new ones are in).
+Expected: `78 passed` (the 14 old `parse_indicator_selection` tests are gone; 20 new ones are in).
 
 - [ ] **Step 5: Commit**
 
@@ -883,14 +924,16 @@ git commit -m "feat: parse a theme file with sector names, sector_mean and the s
 **Interfaces:**
 - Consumes: pins-python 0.9.1 (`pins.boards.BoardRsConnect`, `board.user_name`, `pin_write` / `pin_exists` / `pin_read`).
 - Produces:
-  - `REF_PIN` (from `CPF_PIN_REFERENCE`, default `cpf_country_reference`), `THEMES_PIN` (from `CPF_PIN_THEMES`, default `cpf_themes`), `OBS_PIN_PREFIX = "cpf_observations_"`, `META_PIN_PREFIX = "cpf_metadata_"`
+  - `resolve_pin_prefix(raw) -> str`: `""` when unset; raises `ValueError` unless it matches `^[a-z0-9_]*$`
+  - `PIN_PREFIX` (from `CPF_PIN_PREFIX`), `REF_PIN` (from `CPF_PIN_REFERENCE`, default `PIN_PREFIX + "cpf_country_reference"`), `THEMES_PIN` (from `CPF_PIN_THEMES`, default `PIN_PREFIX + "cpf_themes"`), `OBS_PIN_PREFIX = "cpf_observations_"`, `META_PIN_PREFIX = "cpf_metadata_"`. An explicit `CPF_PIN_REFERENCE` / `CPF_PIN_THEMES` is used as given.
   - `qualify_pin_name(board, name) -> str`
-  - `write_theme(board, theme_id, data, metadata) -> (observations_pin, metadata_pin)`, both as written
+  - `write_theme(board, theme_id, data, metadata, prefix=PIN_PREFIX) -> (observations_pin, metadata_pin)`, both as written: `prefix + "cpf_observations_" + theme_id`, then qualified
   - `write_reference(board, ref, name=REF_PIN) -> str`
   - `write_index(board, index, name=THEMES_PIN) -> str`
   - `read_index(board, name=THEMES_PIN) -> dict | None`: `None` when there is no index yet
   - Test fixtures `FakeConnectBoard` (default `user_name="sync_owner"`), `connect_board`, `folder_board`
 - `OBS_PIN`, `META_PIN` and `write_snapshot()` stay until Task 4, for the same reason as in Task 2.
+- The pin-name settings are read once, at import. The prefix tests reload `pin_store` under a patched environment and reload it again afterwards.
 
 - [ ] **Step 1: Add the board fixtures**
 
@@ -957,13 +1000,18 @@ Create `tests/test_pin_store.py`:
 ```python
 """Tests for cpf_sync/pin_store.py — pin names and the per-theme / shared / index writes."""
 
-import pandas as pd
+import importlib
 
+import pandas as pd
+import pytest
+
+from cpf_sync import pin_store
 from cpf_sync.pin_store import (
     REF_PIN,
     THEMES_PIN,
     qualify_pin_name,
     read_index,
+    resolve_pin_prefix,
     write_index,
     write_reference,
     write_theme,
@@ -1028,6 +1076,63 @@ def test_index_on_connect_is_read_back_by_its_qualified_name(connect_board):
     write_index(connect_board, {"schema_version": 1, "themes": []})
     assert set(connect_board.pins) == {"sync_owner/cpf_themes"}
     assert read_index(connect_board) == {"schema_version": 1, "themes": []}
+
+
+# ── CPF_PIN_PREFIX (the DEV chain) ────────────────────────────────────────
+
+@pytest.fixture
+def pin_env(monkeypatch):
+    """Reload pin_store under the given pin-name env vars; restores it afterwards."""
+    def reload(**env):
+        for var in ("CPF_PIN_PREFIX", "CPF_PIN_THEMES", "CPF_PIN_REFERENCE"):
+            monkeypatch.delenv(var, raising=False)
+        for var, value in env.items():
+            monkeypatch.setenv(var, value)
+        return importlib.reload(pin_store)
+
+    yield reload
+    monkeypatch.undo()
+    importlib.reload(pin_store)
+
+
+def test_no_prefix_keeps_todays_names(pin_env, folder_board):
+    store = pin_env()
+    assert (store.PIN_PREFIX, store.THEMES_PIN, store.REF_PIN) == (
+        "", "cpf_themes", "cpf_country_reference")
+    assert store.write_theme(folder_board, "planet", _obs(), {}) == (
+        "cpf_observations_planet", "cpf_metadata_planet")
+
+
+def test_prefix_comes_before_owner_qualification(pin_env, connect_board):
+    store = pin_env(CPF_PIN_PREFIX="dev_")
+    assert store.write_index(connect_board, {"themes": []}) == "sync_owner/dev_cpf_themes"
+    assert store.write_reference(connect_board, pd.DataFrame()) == (
+        "sync_owner/dev_cpf_country_reference")
+    assert store.write_theme(connect_board, "planet", _obs(), {}) == (
+        "sync_owner/dev_cpf_observations_planet", "sync_owner/dev_cpf_metadata_planet")
+    assert store.read_index(connect_board) == {"themes": []}
+
+
+def test_prefix_on_a_folder_board(pin_env, folder_board):
+    store = pin_env(CPF_PIN_PREFIX="dev_")
+    assert store.write_theme(folder_board, "planet", _obs(), {}) == (
+        "dev_cpf_observations_planet", "dev_cpf_metadata_planet")
+    assert store.write_index(folder_board, {"themes": []}) == "dev_cpf_themes"
+    assert sorted(folder_board.pin_list()) == [
+        "dev_cpf_metadata_planet", "dev_cpf_observations_planet", "dev_cpf_themes"]
+
+
+def test_explicit_shared_names_are_not_prefixed(pin_env):
+    store = pin_env(CPF_PIN_PREFIX="dev_", CPF_PIN_THEMES="someone/cpf_themes_trial",
+                    CPF_PIN_REFERENCE="cpf_country_reference")
+    assert store.THEMES_PIN == "someone/cpf_themes_trial"
+    assert store.REF_PIN == "cpf_country_reference"
+
+
+@pytest.mark.parametrize("bad", ["DEV_", "dev-", "dev/"])
+def test_bad_prefix_is_rejected(bad):
+    with pytest.raises(ValueError, match=r"CPF_PIN_PREFIX must match \^\[a-z0-9_\]\*\$"):
+        resolve_pin_prefix(bad)
 ```
 
 - [ ] **Step 3: Run them to verify they fail**
@@ -1071,20 +1176,37 @@ Pin names follow the board: pins-python accepts only ``owner/name`` on Connect
 and only bare names on a folder board, so on Connect a bare name is qualified
 with the account the job runs as (``board.user_name``). A name that already
 contains ``/`` is kept. The shared pins' names are overridable with
-``CPF_PIN_REFERENCE`` and ``CPF_PIN_THEMES``.
+``CPF_PIN_REFERENCE`` and ``CPF_PIN_THEMES``; an explicit value is used as given.
+
+``CPF_PIN_PREFIX`` (default empty; ``dev_`` for the DEV chain) is prepended to
+every derived and default name — ``cpf_themes``, ``cpf_country_reference``,
+``cpf_observations_<id>``, ``cpf_metadata_<id>`` — before owner qualification,
+so a DEV run writes ``<owner>/dev_cpf_themes`` and never touches the PROD pins.
 """
 from __future__ import annotations
 
 import os
+import re
 
 import pandas as pd
 
 # OBS_PIN, META_PIN and write_snapshot() serve the single-theme main(); they go
 # when main() moves to per-theme pins.
 OBS_PIN = os.getenv("CPF_PIN_OBSERVATIONS", "cpf_observations")
-REF_PIN = os.getenv("CPF_PIN_REFERENCE", "cpf_country_reference")
 META_PIN = os.getenv("CPF_PIN_METADATA", "cpf_metadata")
-THEMES_PIN = os.getenv("CPF_PIN_THEMES", "cpf_themes")
+
+
+def resolve_pin_prefix(raw: str | None) -> str:
+    """Parse ``CPF_PIN_PREFIX``: unset means none; anything outside ``[a-z0-9_]`` raises."""
+    prefix = raw or ""
+    if not re.fullmatch(r"[a-z0-9_]*", prefix):
+        raise ValueError(f"CPF_PIN_PREFIX must match ^[a-z0-9_]*$, got {prefix!r}")
+    return prefix
+
+
+PIN_PREFIX = resolve_pin_prefix(os.getenv("CPF_PIN_PREFIX"))
+REF_PIN = os.getenv("CPF_PIN_REFERENCE", PIN_PREFIX + "cpf_country_reference")
+THEMES_PIN = os.getenv("CPF_PIN_THEMES", PIN_PREFIX + "cpf_themes")
 
 OBS_PIN_PREFIX = "cpf_observations_"
 META_PIN_PREFIX = "cpf_metadata_"
@@ -1124,10 +1246,11 @@ def qualify_pin_name(board, name: str) -> str:
     return f"{board.user_name}/{name}"
 
 
-def write_theme(board, theme_id: str, data: pd.DataFrame, metadata: dict) -> tuple[str, str]:
+def write_theme(board, theme_id: str, data: pd.DataFrame, metadata: dict,
+                prefix: str = PIN_PREFIX) -> tuple[str, str]:
     """Publish one theme's two pins; returns ``(observations_pin, metadata_pin)`` as written."""
-    obs_name = qualify_pin_name(board, OBS_PIN_PREFIX + theme_id)
-    meta_name = qualify_pin_name(board, META_PIN_PREFIX + theme_id)
+    obs_name = qualify_pin_name(board, prefix + OBS_PIN_PREFIX + theme_id)
+    meta_name = qualify_pin_name(board, prefix + META_PIN_PREFIX + theme_id)
     board.pin_write(data, obs_name, type="parquet",
                     description=f"CPF tidy indicator observations (Data360), theme {theme_id}")
     board.pin_write(metadata, meta_name, type="json",
@@ -1162,10 +1285,10 @@ def read_index(board, name: str = THEMES_PIN) -> dict | None:
 - [ ] **Step 5: Run the tests to verify they pass**
 
 Run: `python -m pytest -q tests/test_pin_store.py`
-Expected: `10 passed`.
+Expected: `17 passed`.
 
 Run: `python -m pytest -q`
-Expected: `84 passed`.
+Expected: `95 passed`.
 
 - [ ] **Step 6: Commit**
 
@@ -1193,7 +1316,7 @@ git commit -m "feat: write per-theme pins, the shared reference and the themes i
   - `run_theme(entry, selection, ref, board, *, session=None, time_from=DEFAULT_TIME_FROM, limit=None, on_progress=None, generated_at=None) -> ThemeResult`. It never raises for a problem with the theme itself.
   - `build_index(previous, themes, results, reference_name, generated_at) -> dict`: the contract shape; `INDEX_SCHEMA_VERSION = 1`.
   - `resolve_theme_filter(raw) -> list[str] | None`, `select_themes(themes, only) -> list[dict]` (raises on an unknown id), `check_partial_publish(board_target, limit, only, allow) -> None`, `raise_for_failed_themes(results) -> None`
-  - `main() -> list[ThemeResult]`: selection, then the reference (fetched once), then each theme, then the reference pin, then the index. It raises at the end if any theme failed.
+  - `main() -> list[ThemeResult]`: selection (`CPF_SELECTION_DIR`, else branch `CPF_SELECTION_REF`), then the reference (fetched once), then each theme, then the reference pin, then the index. It raises at the end if any theme failed.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -1562,7 +1685,9 @@ retained as a plain-CLI fallback::
 
 Environment variables:
   * ``CPF_SELECTION_DIR``   – local cpf-indicator-selection checkout (else the
-                              raw files on its ``main`` branch)
+                              raw files on branch ``CPF_SELECTION_REF``)
+  * ``CPF_SELECTION_REF``   – selection branch to read (default ``main``; ``DEV``
+                              for the DEV chain); ignored with ``CPF_SELECTION_DIR``
   * ``CPF_THEMES``          – comma-separated theme ids to refresh (default all);
                               skipped themes keep their previous index entries
   * ``CPF_TIME_FROM``       – earliest year to fetch (default 2000)
@@ -1597,7 +1722,12 @@ from cpf_sync.pin_store import (
 )
 from cpf_sync.reference import _attach_classification_codes, load_country_reference
 from cpf_sync.reference_client import fetch_reference_payloads
-from cpf_sync.selection import Selection, load_selection, load_theme_doc
+from cpf_sync.selection import (
+    DEFAULT_SELECTION_REF,
+    Selection,
+    load_selection,
+    load_theme_doc,
+)
 
 # Contract column order expected by the analysis pipeline (== old load_raw_data).
 RAW_COLUMNS = [
@@ -1924,7 +2054,8 @@ def main() -> list[ThemeResult]:
               f"(CPF_MAX_INDICATORS); pins will be PARTIAL")
 
     print("[refresh] loading the indicator selection ...")
-    selection = load_selection(os.getenv("CPF_SELECTION_DIR") or None, session=session)
+    selection = load_selection(os.getenv("CPF_SELECTION_DIR") or None, session=session,
+                               ref=os.getenv("CPF_SELECTION_REF") or DEFAULT_SELECTION_REF)
     entries = select_themes(selection.themes, only)
     print(f"[refresh] themes: {[e['id'] for e in entries]}")
 
@@ -2083,25 +2214,16 @@ Nothing uses the old loaders any more.
        )
    ```
 
-2. In `cpf_sync/pin_store.py`, replace
+2. In `cpf_sync/pin_store.py`, delete these four lines and the blank line after them:
 
    ```python
    # OBS_PIN, META_PIN and write_snapshot() serve the single-theme main(); they go
    # when main() moves to per-theme pins.
    OBS_PIN = os.getenv("CPF_PIN_OBSERVATIONS", "cpf_observations")
-   REF_PIN = os.getenv("CPF_PIN_REFERENCE", "cpf_country_reference")
    META_PIN = os.getenv("CPF_PIN_METADATA", "cpf_metadata")
-   THEMES_PIN = os.getenv("CPF_PIN_THEMES", "cpf_themes")
    ```
 
-   with
-
-   ```python
-   REF_PIN = os.getenv("CPF_PIN_REFERENCE", "cpf_country_reference")
-   THEMES_PIN = os.getenv("CPF_PIN_THEMES", "cpf_themes")
-   ```
-
-   and delete the whole `write_snapshot()` function (from `def write_snapshot(board, data: pd.DataFrame, ref: pd.DataFrame, metadata: dict) -> None:` down to its last line, `description="CPF indicator metadata + selection + fetch report")`), along with one of the two blank lines around it.
+   Then delete the whole `write_snapshot()` function (from `def write_snapshot(board, data: pd.DataFrame, ref: pd.DataFrame, metadata: dict) -> None:` down to its last line, `description="CPF indicator metadata + selection + fetch report")`), along with one of the two blank lines around it.
 
 3. Replace the whole of `cpf_sync/__init__.py` with:
 
@@ -2151,7 +2273,7 @@ Run: `python -m pytest -q tests/test_pipeline.py`
 Expected: `43 passed`.
 
 Run: `python -m pytest -q`
-Expected: `109 passed`.
+Expected: `120 passed`.
 
 - [ ] **Step 6: Commit**
 
@@ -2247,6 +2369,7 @@ from cpf_sync.pipeline import (
 from cpf_sync.reference import load_country_reference
 from cpf_sync.reference_client import fetch_reference_payloads
 from cpf_sync.pin_store import (
+    PIN_PREFIX,
     REF_PIN,
     THEMES_PIN,
     get_board,
@@ -2254,12 +2377,13 @@ from cpf_sync.pin_store import (
     write_index,
     write_reference,
 )
-from cpf_sync.selection import RAW_BASE_URL, load_selection
+from cpf_sync.selection import DEFAULT_SELECTION_REF, load_selection, raw_base_url
 
 # Run configuration (all env-driven).
 TIME_FROM = int(os.getenv("CPF_TIME_FROM", "2000"))
 BOARD_TARGET = os.getenv("CPF_PINS_BOARD", "folder")
 SELECTION_DIR = os.getenv("CPF_SELECTION_DIR") or None
+SELECTION_REF = os.getenv("CPF_SELECTION_REF") or DEFAULT_SELECTION_REF  # ignored with a dir
 MAX_INDICATORS = resolve_indicator_limit(os.getenv("CPF_MAX_INDICATORS"))  # local-testing cap
 ONLY_THEMES = resolve_theme_filter(os.getenv("CPF_THEMES"))
 PROGRESS_LOG = os.getenv("CPF_FETCH_PROGRESS_LOG")  # optional tail-able progress log
@@ -2291,7 +2415,10 @@ pd.DataFrame(
         ("Pins board (CPF_PINS_BOARD)", BOARD_TARGET),
         ("Max indicators per theme (CPF_MAX_INDICATORS)",
             MAX_INDICATORS if MAX_INDICATORS else "all (full refresh)"),
-        ("Indicator selection source", SELECTION_DIR or RAW_BASE_URL),
+        ("Selection ref (CPF_SELECTION_REF)",
+            "ignored (CPF_SELECTION_DIR is set)" if SELECTION_DIR else SELECTION_REF),
+        ("Indicator selection source", SELECTION_DIR or raw_base_url(SELECTION_REF)),
+        ("Pin prefix (CPF_PIN_PREFIX)", PIN_PREFIX or "none"),
         ("Reference pin", REF_PIN),
         ("Themes index pin", THEMES_PIN),
         ("Generated at (UTC)", GENERATED_AT),
@@ -2313,7 +2440,7 @@ if MAX_INDICATORS or ONLY_THEMES:
         print(f"`CPF_THEMES={','.join(ONLY_THEMES)}` is set, so only those themes are "
               f"refreshed. The others keep their previous pins and index entries.\n")
     if BOARD_TARGET == "connect":
-        print("**Board target is `connect` — this run overwrites production pins "
+        print("**Board target is `connect` — this run overwrites the published Connect pins "
               "(`CPF_ALLOW_PARTIAL_PUBLISH=1`).**")
     print(":::")
 ```
@@ -2322,7 +2449,7 @@ if MAX_INDICATORS or ONLY_THEMES:
 
 ```{python}
 #| label: selection
-selection = load_selection(SELECTION_DIR, session=session)
+selection = load_selection(SELECTION_DIR, session=session, ref=SELECTION_REF)
 entries = select_themes(selection.themes, ONLY_THEMES)
 ```
 
@@ -2548,9 +2675,33 @@ python -c "import pins; i = pins.board_folder('data/pins').pin_read('cpf_themes'
 
 Expected: `exit=0` and `[('planet', 1), ('infrastructure', 2)]`. Planet keeps its entry from Step 3.
 
+- [ ] **Step 5: Check the DEV settings**
+
+A `dev_` prefix renames every pin, and a local checkout overrides `CPF_SELECTION_REF`:
+
+```bash
+rm -rf data
+PYTHONPATH=/tmp/fake-render FAKE_RENDER_REPO=$PWD CPF_PIN_PREFIX=dev_ CPF_SELECTION_REF=DEV \
+  CPF_SELECTION_DIR=$PWD/tests/fixtures/selection CPF_PINS_BOARD=folder CPF_PINS_FOLDER=./data/pins \
+  quarto render cpf-data360-sync.qmd; echo "exit=$?"; ls data/pins
+```
+
+Expected: `exit=0` and
+
+```
+dev_cpf_country_reference
+dev_cpf_metadata_infrastructure
+dev_cpf_metadata_planet
+dev_cpf_observations_infrastructure
+dev_cpf_observations_planet
+dev_cpf_themes
+```
+
+In the Configuration table, "Selection ref (CPF_SELECTION_REF)" reads `ignored (CPF_SELECTION_DIR is set)`, "Pin prefix (CPF_PIN_PREFIX)" reads `dev_`, and the reference and index pins are `dev_cpf_country_reference` and `dev_cpf_themes`.
+
 Clean up: `rm -rf data .quarto cpf-data360-sync.html cpf-data360-sync.quarto_ipynb` (a failed render leaves the `.quarto_ipynb` behind, and it is not gitignored).
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 6: Commit**
 
 ```bash
 git add cpf-data360-sync.qmd
@@ -2566,7 +2717,7 @@ git commit -m "feat: render one report section per theme and fail the render whe
 - Modify: `manifest.json` (regenerated)
 
 **Interfaces:**
-- Produces: the README runbook for the "sync → api, on Connect" seam (rollout steps 2 and 4), and the settings and pin contract that `cpf-api`'s plan relies on.
+- Produces: the README runbook for the "sync → api, on Connect" seam (rollout steps 2 and 4, DEV first), the DEV and PROD contents with the branch workflow and this repository's one-time setup, and the settings and pin contract that `cpf-api`'s plan relies on.
 
 - [ ] **Step 1: Update README.md**
 
@@ -2632,7 +2783,8 @@ Apply these replacements. Each "replace" quotes the current text exactly.
    ## The selection contract (keep in sync with cpf-indicator-selection)
 
    The job reads, from a local checkout (`CPF_SELECTION_DIR`) or else straight off the
-   `main` branch of `cpf-indicator-selection`:
+   branch of `cpf-indicator-selection` named by `CPF_SELECTION_REF` (`main` by default,
+   `DEV` on the DEV content):
 
    - `themes.yaml` — the ordered index `{id, name, file}`; its order is the app's tab
      order, and listing a theme publishes it;
@@ -2664,6 +2816,12 @@ Apply these replacements. Each "replace" quotes the current text exactly.
    name with its own account (`<sync-owner>/cpf_themes`, …); on a folder board the
    names stay bare. The index lists every name **exactly as written**, and `cpf-api`
    uses them verbatim.
+
+   `CPF_PIN_PREFIX` (unset on PROD, `dev_` on DEV) is prepended to every derived and
+   default name before that qualification, so the DEV content writes
+   `<sync-owner>/dev_cpf_themes`, `dev_cpf_observations_<id>`, `dev_cpf_metadata_<id>`
+   and `dev_cpf_country_reference`, and never overwrites a PROD pin. An explicit
+   `CPF_PIN_THEMES` / `CPF_PIN_REFERENCE` value is used as given, without the prefix.
 
    In the index, `order` is the theme's 1-based position in `themes.yaml`, and each
    theme's `generated_at` is when that theme was last published. A theme this run
@@ -2799,6 +2957,9 @@ Apply these replacements. Each "replace" quotes the current text exactly.
    deployment set them. The job no longer reads them, and the last two cannot name
    per-theme pins. Leave `CPF_THEMES` and `CPF_MAX_INDICATORS` unset on the scheduled
    content: the scheduled run refreshes every listed theme.
+
+   The DEV content also sets `CPF_SELECTION_REF=DEV` and `CPF_PIN_PREFIX=dev_`; see
+   [DEV and PROD](#dev-and-prod).
    ````
 
 7. **Let cpf-api read these pins**. Replace the whole subsection:
@@ -2834,31 +2995,45 @@ Apply these replacements. Each "replace" quotes the current text exactly.
 
    1. **Viewer access to every pin it reads** — manage access on each pin like any
       other content item. Until a theme's two pins are granted, the API logs an
-      ERROR and leaves that theme out of `/themes`.
-   2. **The index name** — one env var on the *cpf-api* content; every other pin name
+      ERROR and leaves that theme out of `/themes`. `dev-cpf-api` needs the same
+      grants on the `dev_*` pins the DEV content writes.
+   2. **The index name** — one env var on each API content; every other pin name
       comes from the index, exactly as this job wrote it:
 
       ```
-      CPF_PIN_THEMES = <sync-owner>/cpf_themes
+      CPF_PIN_THEMES = <sync-owner>/cpf_themes        # cpf-api (PROD)
+      CPF_PIN_THEMES = <sync-owner>/dev_cpf_themes    # dev-cpf-api (DEV)
       ```
 
       Remove `CPF_LEGACY_PINS` (and the legacy `CPF_PIN_OBSERVATIONS` /
       `CPF_PIN_METADATA`) from the API content at the same time, then restart it.
 
-   **First multi-theme render** (design rollout step 2 — do it on the dev API first):
+   **First multi-theme render** (design rollout step 2): on the DEV chain first, then
+   promoted.
 
-   1. Deploy this job; on its content unset `CPF_PILLAR`, `CPF_PIN_OBSERVATIONS`
-      and `CPF_PIN_METADATA`; render it. Check the report: every theme published.
-   2. Grant the API viewer access to `cpf_themes`, `cpf_observations_planet`,
-      `cpf_metadata_planet` (and `cpf_country_reference`, if not already granted).
-   3. On the API set `CPF_PIN_THEMES=<sync-owner>/cpf_themes`, remove
-      `CPF_LEGACY_PINS`, restart. `GET /themes` should list Planet.
+   1. **DEV.** Merge this change into `DEV`; the DEV content redeploys (set up as in
+      [One-time setup](#one-time-setup)). Render it and check the report: every theme
+      published under a `dev_` name.
+   2. Grant `dev-cpf-api` viewer access to `dev_cpf_themes`,
+      `dev_cpf_observations_planet`, `dev_cpf_metadata_planet` and
+      `dev_cpf_country_reference`.
+   3. On `dev-cpf-api` set `CPF_PIN_THEMES=<sync-owner>/dev_cpf_themes`, remove
+      `CPF_LEGACY_PINS`, restart. `GET /themes` should list Planet; check the DEV app.
+   4. **PROD**, only once DEV checks out. Merge the PR `DEV` → `main`; the PROD
+      content redeploys. On it unset `CPF_PILLAR`, `CPF_PIN_OBSERVATIONS` and
+      `CPF_PIN_METADATA`; render it. Grant `cpf-api` viewer access to `cpf_themes`,
+      `cpf_observations_planet`, `cpf_metadata_planet` (and `cpf_country_reference`,
+      if not already granted). On `cpf-api` set
+      `CPF_PIN_THEMES=<sync-owner>/cpf_themes`, remove `CPF_LEGACY_PINS`, restart.
 
-   **Adding a theme** (rollout step 4, and every theme after it): once the theme's
-   file, `themes.yaml` entry and `CODEOWNERS` line are merged in
-   `cpf-indicator-selection`, render this job (or wait for the schedule), grant the
-   API viewer access to `cpf_observations_<id>` and `cpf_metadata_<id>`, then restart
-   the API, then the app.
+   **Adding a theme** (rollout step 4, and every theme after it): list the theme in
+   `themes.yaml` on the `DEV` branch of `cpf-indicator-selection` only (with its file
+   and `CODEOWNERS` line). Render the DEV content (or wait for its schedule), grant
+   `dev-cpf-api` viewer access to `dev_cpf_observations_<id>` and
+   `dev_cpf_metadata_<id>`, restart `dev-cpf-api`, then the DEV app, and check the
+   theme there. Then promote the selection change (`DEV` → `main`), render the PROD
+   content, grant `cpf-api` viewer access to `cpf_observations_<id>` and
+   `cpf_metadata_<id>`, and restart the API, then the app.
    ````
 
 8. **Schedule**. Replace
@@ -2906,7 +3081,8 @@ Apply these replacements. Each "replace" quotes the current text exactly.
    with
 
    ````markdown
-   | `CPF_SELECTION_DIR` | *(unset → GitHub)* | local `cpf-indicator-selection` checkout; else `themes.yaml`, the theme files and `schema/` are fetched from its `main` branch |
+   | `CPF_SELECTION_DIR` | *(unset → GitHub)* | local `cpf-indicator-selection` checkout; else `themes.yaml`, the theme files and `schema/` are fetched from the branch `CPF_SELECTION_REF` names |
+   | `CPF_SELECTION_REF` | `main` | branch of `cpf-indicator-selection` to read (`DEV` on the DEV content); ignored when `CPF_SELECTION_DIR` is set |
    | `CPF_THEMES` | *(unset → all)* | comma-separated theme ids to refresh; skipped themes keep their previous index entries |
    | `CPF_TIME_FROM` | `2000` | earliest observation year |
    | `CPF_MAX_INDICATORS` | *(unset → all)* | cap each theme to its first N indicators for local testing; a set value publishes a **partial** pin set (report shows a warning) |
@@ -2914,24 +3090,70 @@ Apply these replacements. Each "replace" quotes the current text exactly.
    | `CPF_ALLOW_PARTIAL_PUBLISH` | *(unset)* | set to `1` to allow a limited run (`CPF_THEMES` or `CPF_MAX_INDICATORS`) to publish to the `connect` board |
    | `CPF_PINS_BOARD` | `folder` | `folder` (local) or `connect` |
    | `CPF_PINS_FOLDER` | `data/pins` | local board directory (folder mode) |
-   | `CPF_PIN_REFERENCE` | `cpf_country_reference` | reference pin name (qualified with the job's account on Connect) |
-   | `CPF_PIN_THEMES` | `cpf_themes` | themes index pin name (qualified with the job's account on Connect) |
+   | `CPF_PIN_PREFIX` | *(unset → none)* | prepended to every derived and default pin name before owner qualification (`dev_` on the DEV content); must match `^[a-z0-9_]*$` |
+   | `CPF_PIN_REFERENCE` | `<prefix>cpf_country_reference` | reference pin name (qualified with the job's account on Connect); an explicit value is used as given, without the prefix |
+   | `CPF_PIN_THEMES` | `<prefix>cpf_themes` | themes index pin name (qualified with the job's account on Connect); an explicit value is used as given, without the prefix |
    ````
+
+10. **DEV and PROD** (new section). Insert directly before `## Deploy to Posit Connect`:
+
+    ````markdown
+    ## DEV and PROD
+
+    Every breaking change is tested on a DEV chain before PROD. The four repositories
+    (`cpf-indicator-selection`, `cpf-data360-sync`, `cpf-api`, `cpf-report`) each have
+    a `DEV` branch and `main`, and this job runs as two git-backed Connect contents:
+
+    | | DEV | PROD |
+    |---|---|---|
+    | Tracks branch | `DEV` | `main` |
+    | `CPF_SELECTION_REF` | `DEV` | unset (= `main`) |
+    | `CPF_PIN_PREFIX` | `dev_` | unset (no prefix) |
+    | Writes (owner-qualified on Connect) | `dev_cpf_themes`, `dev_cpf_observations_<id>`, `dev_cpf_metadata_<id>`, `dev_cpf_country_reference` | `cpf_themes`, `cpf_observations_<id>`, `cpf_metadata_<id>`, `cpf_country_reference` |
+    | Read by | `dev-cpf-api`, with `CPF_PIN_THEMES=<sync-owner>/dev_cpf_themes` | `cpf-api`, with `CPF_PIN_THEMES=<sync-owner>/cpf_themes` |
+
+    The other [content environment variables](#content-environment-variables) are the
+    same on both. Leave `CPF_PIN_THEMES` and `CPF_PIN_REFERENCE` unset on both: an
+    explicit value is used as given, without the prefix. The partial-publish guard is
+    unchanged, so the DEV content runs full renders too. The API needs no code change
+    for DEV: it reads pin names verbatim from the index, so only its `CPF_PIN_THEMES`
+    differs.
+
+    ### Branch workflow
+
+    Feature branch from `DEV` → PR into `DEV` (CI green) → Connect redeploys the DEV
+    content (git-backed, tracks `DEV`) → check the DEV chain → PR `DEV` → `main` → the
+    PROD content redeploys. Hotfixes: branch from `main`, PR into `main`, then merge
+    `main` back into `DEV`. `manifest.json` is regenerated on the feature branch and
+    travels with the PRs. Do not deploy to PROD before the change is checked on DEV.
+
+    ### One-time setup
+
+    1. Create `DEV` from `main`.
+    2. Protect `DEV` and `main`: PRs required, CI required where it exists; CODEOWNERS
+       review on both.
+    3. On Connect, create the DEV content (**Import from Git**, branch `DEV`) and set
+       `CPF_PINS_BOARD=connect`, `CPF_SELECTION_REF=DEV` and `CPF_PIN_PREFIX=dev_` on
+       it. The PROD content keeps tracking `main`.
+    4. After the first DEV render, grant `dev-cpf-api` viewer access to the `dev_*`
+       pins (manual, as for PROD; see
+       [Let cpf-api read these pins](#let-cpf-api-read-these-pins)).
+    ````
 
 Leave the "Where this fits" diagram (`indicator-selection.yaml`, `3 pins`) as it is. It mirrors `cpf-report/README.md` and is updated in all four repositories in rollout step 6.
 
-Check: `grep -n "CPF_INDICATOR_YAML\|write_snapshot\|three pins\|pillar" README.md` returns nothing, and `grep -n "CPF_PILLAR" README.md` returns only the two "unset" instructions.
+Check: `grep -n "CPF_INDICATOR_YAML\|write_snapshot\|three pins\|pillar" README.md` returns nothing, and `grep -n "CPF_PILLAR" README.md` returns only the two "unset" instructions (content variables, and the PROD step of the first multi-theme render).
 
 - [ ] **Step 2: Run the suite one last time**
 
 Run: `python -m pytest -q`
-Expected: `109 passed`.
+Expected: `120 passed`.
 
 - [ ] **Step 3: Commit the docs**
 
 ```bash
 git add README.md
-git commit -m "docs: document the selection and per-theme pin contracts, settings and access runbook"
+git commit -m "docs: document the selection and per-theme pin contracts, settings, DEV and PROD, and access runbook"
 ```
 
 - [ ] **Step 4: Regenerate the manifest**
@@ -2957,12 +3179,14 @@ Do not deploy. Deployment is rollout step 2, below.
 
 ## After the tasks
 
-- **Rollout step 2** (spec → Rollout; runbook in README → "Let cpf-api read these pins"). Prerequisites: step 0 is merged, so `themes.yaml`, `themes/planet.yaml` and `schema/` are on the selection repository's `main`, with Planet's four sector names unchanged; and step 1 is live (the theme-aware API with `CPF_LEGACY_PINS=1`). Before relying on the fixture schemas, compare them with the selection repository's `schema/*.json` (Global Constraints → Schema files). Do it on the dev API first:
-  1. Deploy this job. On its Connect content, unset `CPF_PILLAR`, `CPF_PIN_OBSERVATIONS` and `CPF_PIN_METADATA`, and leave `CPF_THEMES` / `CPF_MAX_INDICATORS` unset. Render it. The report should show Planet published and the index listing `<sync-owner>/cpf_observations_planet`, etc.
-  2. Grant the API viewer access to `cpf_themes`, `cpf_observations_planet` and `cpf_metadata_planet` (and `cpf_country_reference`, if it is not already granted).
-  3. On the API, set `CPF_PIN_THEMES=<sync-owner>/cpf_themes`, remove `CPF_LEGACY_PINS`, and restart. `GET /themes` should return one Planet entry.
+- **Rollout step 2** (spec → Rollout; runbook in README → "Let cpf-api read these pins"). It runs on the DEV chain first, is checked there, and only then is promoted. Prerequisites: README → "One-time setup" is done; step 0 is merged into the selection repository's `DEV` branch (and, for the promotion, into `main`), so `themes.yaml`, `themes/planet.yaml` and `schema/` are there, with Planet's four sector names unchanged; and step 1 is live on the matching API (`dev-cpf-api`, then `cpf-api`, each with `CPF_LEGACY_PINS=1`). Before relying on the fixture schemas, compare them with the selection repository's `schema/*.json` (Global Constraints → Schema files).
+  1. **DEV.** Merge this plan's PR into `DEV`; the DEV content redeploys. Check its variables: `CPF_SELECTION_REF=DEV`, `CPF_PIN_PREFIX=dev_`, and `CPF_THEMES` / `CPF_MAX_INDICATORS` unset. Render it. The report should show Planet published and the index listing `<sync-owner>/dev_cpf_observations_planet`, etc.
+  2. Grant `dev-cpf-api` viewer access to `dev_cpf_themes`, `dev_cpf_observations_planet`, `dev_cpf_metadata_planet` and `dev_cpf_country_reference`.
+  3. On `dev-cpf-api`, set `CPF_PIN_THEMES=<sync-owner>/dev_cpf_themes`, remove `CPF_LEGACY_PINS`, and restart. `GET /themes` should return one Planet entry. Check the DEV app.
+  4. **Promotion**, only once DEV is checked. Merge the PR `DEV` → `main`; the PROD content redeploys. On it, unset `CPF_PILLAR`, `CPF_PIN_OBSERVATIONS` and `CPF_PIN_METADATA`, leave `CPF_SELECTION_REF`, `CPF_PIN_PREFIX`, `CPF_THEMES` and `CPF_MAX_INDICATORS` unset, and render. Grant `cpf-api` viewer access to `cpf_themes`, `cpf_observations_planet` and `cpf_metadata_planet` (and `cpf_country_reference`, if it is not already granted). On `cpf-api`, set `CPF_PIN_THEMES=<sync-owner>/cpf_themes`, remove `CPF_LEGACY_PINS`, and restart. `GET /themes` should return one Planet entry.
   The legacy `cpf_observations` / `cpf_metadata` pins are no longer written. They stay on the board, unchanged, until the cleanup in step 6.
-- **The local chain** (spec → Verification, before step 3). Check out `cpf-indicator-selection` next to this repository, and add the three-indicator Infrastructure draft to its `themes.yaml` (`id: infrastructure`, `file: themes/infrastructure.yaml`, the file being the shared Infrastructure fixture). Confirm the three Data360 ids (`WB_WDI_EG_ELC_ACCS_ZS`, `WB_WDI_SH_H2O_SMDW_ZS`, `WB_WDI_IT_NET_USER_ZS` in `WB_WDI`) against the Data360 metadata endpoint first. Then:
+- **Rollout step 4** (Infrastructure, and every theme after it): the theme is listed in `themes.yaml` on the selection repository's `DEV` branch only, checked in the DEV app, then promoted (README → "Adding a theme").
+- **The local chain** (spec → Verification, before step 3). Optional, for offline work; the DEV chain is the check before PROD. Check out `cpf-indicator-selection` next to this repository, and add the three-indicator Infrastructure draft to its `themes.yaml` (`id: infrastructure`, `file: themes/infrastructure.yaml`, the file being the shared Infrastructure fixture). Confirm the three Data360 ids (`WB_WDI_EG_ELC_ACCS_ZS`, `WB_WDI_SH_H2O_SMDW_ZS`, `WB_WDI_IT_NET_USER_ZS` in `WB_WDI`) against the Data360 metadata endpoint first. Then:
 
   ```bash
   CPF_SELECTION_DIR=../cpf-indicator-selection CPF_PINS_BOARD=folder CPF_PINS_FOLDER=./data/pins \
@@ -2976,7 +3200,7 @@ Do not deploy. Deployment is rollout step 2, below.
   CPF_PINS_BOARD=folder CPF_PINS_FOLDER=../cpf-data360-sync/data/pins CPF_PIN_THEMES=cpf_themes uvicorn main:app
   ```
 
-  On Connect, set `CPF_PIN_THEMES=<sync-owner>/cpf_themes`. The API reads the index and then every pin under the name the index lists, verbatim. It never builds a name itself. A theme whose pins it cannot read (for example, access not yet granted) is logged at ERROR and left out of `/themes`.
+  On Connect, set `CPF_PIN_THEMES=<sync-owner>/dev_cpf_themes` on `dev-cpf-api` and `CPF_PIN_THEMES=<sync-owner>/cpf_themes` on `cpf-api`. The API reads the index and then every pin under the name the index lists, verbatim. It never builds a name itself. A theme whose pins it cannot read (for example, access not yet granted) is logged at ERROR and left out of `/themes`.
 - **Known follow-ups:**
   - A theme whose observations pin is written but whose metadata write then fails is reported as failed and keeps its old index entry. The API would still read the new observations under the same name with the old metadata. Writing to versioned pin names would close this gap; for now the failed render alerts the owner.
   - `cpf-api` still carries its own copy of the old `indicator_yaml.py` (refresh-only there). It no longer matches this repository's `parse_theme()` and can be deleted in the API's cleanup.
