@@ -1,6 +1,6 @@
 ---
 title: "CPF Data360 data sync"
-subtitle: "Refresh the benchmarking pins from Data360 + the FMR reference"
+subtitle: "Refresh the per-theme benchmarking pins from Data360 + the FMR reference"
 date: today
 format:
   html:
@@ -12,22 +12,31 @@ format:
 execute:
   echo: false      # this is a report, not a code walkthrough — hide code by default
   warning: true    # surface warnings in the rendered output
-  error: false     # a hard error (bad YAML / FMR / pin write) FAILS the render
-                   # → Connect emails the owner. Per-indicator failures are
-                   #   isolated in code and reported as warnings, not errors.
+  error: false     # a hard error (bad index / FMR / reference or index write) FAILS
+                   # the render → Connect emails the owner. A failing theme is
+                   # isolated: the healthy themes are published first, then the
+                   # last cell raises.
 jupyter: python3
 ---
 
-This document **is** the refresh job. Rendering it pulls the selected indicators
-from the [World Bank Data360 API](https://data360api.worldbank.org) and the
-country classification from the [WB SDMX FMR](https://fmr.worldbank.org), then
-republishes the three pins that `cpf-api` reads at startup:
+This document **is** the refresh job. For every theme listed in
+`themes.yaml` in [cpf-indicator-selection](https://github.com/WB-DECIS/cpf-indicator-selection),
+rendering it validates the theme's indicator list, pulls its indicators from the
+[World Bank Data360 API](https://data360api.worldbank.org) and publishes the
+theme's pins. It then publishes the country classification from the
+[WB SDMX FMR](https://fmr.worldbank.org), shared by every theme, and last the
+themes index that `cpf-api` reads at startup:
 
 | Pin | Type | Contents |
 |---|---|---|
-| `cpf_observations` | parquet | tidy indicator observations |
+| `cpf_observations_<theme>` | parquet | one theme's tidy indicator observations |
+| `cpf_metadata_<theme>` | json | one theme's indicator metadata + selection + fetch report |
 | `cpf_country_reference` | parquet | country → region / income-group reference |
-| `cpf_metadata` | json | indicator metadata + selection + this run's fetch report |
+| `cpf_themes` | json | the themes index: every theme's pin names, written last |
+
+A theme whose list fails validation, or one of whose sectors ends up with no
+indicator data, is **not** published: its previous pins and index entry stay as
+they were, and the render fails at the end so Connect alerts the owner.
 
 On Posit Connect this is scheduled to re-render on a cadence; each render
 re-executes the code below, so the pins stay fresh. See `README.md` for
@@ -47,29 +56,52 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from cpf_sync.pipeline import (
+    build_index,
     build_session,
-    load_indicator_document,
-    fetch_all_observations,
-    assemble_data,
-    build_snapshot_payload,
+    check_partial_publish,
     make_fetch_progress,
+    raise_for_failed_themes,
     resolve_indicator_limit,
+    resolve_theme_filter,
+    run_theme,
+    select_themes,
 )
-from cpf_sync.indicator_yaml import parse_indicator_selection
 from cpf_sync.reference import load_country_reference
 from cpf_sync.reference_client import fetch_reference_payloads
-from cpf_sync.pin_store import get_board, write_snapshot, OBS_PIN, REF_PIN, META_PIN
+from cpf_sync.pin_store import (
+    PIN_PREFIX,
+    REF_PIN,
+    THEMES_PIN,
+    get_board,
+    read_index,
+    write_index,
+    write_reference,
+)
+from cpf_sync.selection import DEFAULT_SELECTION_REF, load_selection, raw_base_url
 
-# Run configuration (all env-driven, same knobs as the original refresh job).
-PILLAR = os.getenv("CPF_PILLAR", "planet")
+# Run configuration (all env-driven).
 TIME_FROM = int(os.getenv("CPF_TIME_FROM", "2000"))
 BOARD_TARGET = os.getenv("CPF_PINS_BOARD", "folder")
-YAML_SOURCE = os.getenv("CPF_INDICATOR_YAML") or "GitHub (WB-DECIS/cpf-indicator-selection)"
+SELECTION_DIR = os.getenv("CPF_SELECTION_DIR") or None
+SELECTION_REF = os.getenv("CPF_SELECTION_REF") or DEFAULT_SELECTION_REF  # ignored with a dir
 MAX_INDICATORS = resolve_indicator_limit(os.getenv("CPF_MAX_INDICATORS"))  # local-testing cap
+ONLY_THEMES = resolve_theme_filter(os.getenv("CPF_THEMES"))
 PROGRESS_LOG = os.getenv("CPF_FETCH_PROGRESS_LOG")  # optional tail-able progress log
+
+# Refuse a partial publish to Connect before fetching anything.
+check_partial_publish(BOARD_TARGET, MAX_INDICATORS, ONLY_THEMES,
+                      os.getenv("CPF_ALLOW_PARTIAL_PUBLISH"))
 
 GENERATED_AT = datetime.now(timezone.utc).isoformat()
 session = build_session()
+board = get_board()
+
+
+def html_table(df: pd.DataFrame) -> None:
+    """Print a table as a raw HTML block, for use inside an `output: asis` cell."""
+    print("\n```{=html}")
+    print(df.to_html(index=False, border=0, na_rep="", classes="table table-sm"))
+    print("```\n")
 ```
 
 ## Configuration
@@ -78,15 +110,17 @@ session = build_session()
 #| label: tbl-config
 pd.DataFrame(
     [
-        ("Pillar", PILLAR),
+        ("Themes (CPF_THEMES)", ", ".join(ONLY_THEMES) if ONLY_THEMES else "all listed"),
         ("Earliest year (CPF_TIME_FROM)", TIME_FROM),
         ("Pins board (CPF_PINS_BOARD)", BOARD_TARGET),
-        ("Max indicators (CPF_MAX_INDICATORS)",
+        ("Max indicators per theme (CPF_MAX_INDICATORS)",
             MAX_INDICATORS if MAX_INDICATORS else "all (full refresh)"),
-        ("Indicator YAML source", YAML_SOURCE),
-        ("Observations pin", OBS_PIN),
+        ("Selection ref (CPF_SELECTION_REF)",
+            "ignored (CPF_SELECTION_DIR is set)" if SELECTION_DIR else SELECTION_REF),
+        ("Indicator selection source", SELECTION_DIR or raw_base_url(SELECTION_REF)),
+        ("Pin prefix (CPF_PIN_PREFIX)", PIN_PREFIX or "none"),
         ("Reference pin", REF_PIN),
-        ("Metadata pin", META_PIN),
+        ("Themes index pin", THEMES_PIN),
         ("Generated at (UTC)", GENERATED_AT),
     ],
     columns=["Setting", "Value"],
@@ -95,16 +129,19 @@ pd.DataFrame(
 
 ```{python}
 #| output: asis
-if MAX_INDICATORS:
+if MAX_INDICATORS or ONLY_THEMES:
     print("::: {.callout-important}")
     print("## PARTIAL RUN — this is NOT a full refresh\n")
-    print(f"`CPF_MAX_INDICATORS={MAX_INDICATORS}` is set, so only the first "
-          f"**{MAX_INDICATORS}** indicators are fetched. The pins published by "
-          f"this run will contain a **subset** of indicators. Unset "
-          f"`CPF_MAX_INDICATORS` for a complete refresh.")
+    if MAX_INDICATORS:
+        print(f"`CPF_MAX_INDICATORS={MAX_INDICATORS}` is set, so only the first "
+              f"**{MAX_INDICATORS}** indicators of each theme are fetched. The pins "
+              f"published by this run will contain a **subset** of indicators.\n")
+    if ONLY_THEMES:
+        print(f"`CPF_THEMES={','.join(ONLY_THEMES)}` is set, so only those themes are "
+              f"refreshed. The others keep their previous pins and index entries.\n")
     if BOARD_TARGET == "connect":
-        print("\n**Board target is `connect` — this would OVERWRITE production "
-              "pins with partial data.**")
+        print("**Board target is `connect` — this run overwrites the published Connect pins "
+              "(`CPF_ALLOW_PARTIAL_PUBLISH=1`).**")
     print(":::")
 ```
 
@@ -112,24 +149,19 @@ if MAX_INDICATORS:
 
 ```{python}
 #| label: selection
-doc = load_indicator_document(session)
-sel = parse_indicator_selection(doc, pillar=PILLAR)
+selection = load_selection(SELECTION_DIR, session=session, ref=SELECTION_REF)
+entries = select_themes(selection.themes, ONLY_THEMES)
 ```
 
 ```{python}
-#| label: tbl-selection
-_sel_df = pd.DataFrame(sel.records)
-_by_sector = (
-    _sel_df.groupby("sector")["short_name"].count()
-    .rename("n_indicators").reset_index()
+#| label: tbl-themes
+pd.DataFrame(
+    [
+        (order, t["id"], t["name"], t["file"], t in entries)
+        for order, t in enumerate(selection.themes, start=1)
+    ],
+    columns=["Order", "Theme", "Name", "File", "Refreshed this run"],
 )
-_by_sector
-```
-
-```{python}
-#| output: asis
-print(f"**{len(sel.selection)}** indicators selected across "
-      f"**{_sel_df['sector'].nunique()}** sectors.")
 ```
 
 ## Country reference (FMR)
@@ -149,96 +181,104 @@ print(f"**{len(country_codes)}** classified reference countries "
       f"(region + income group).")
 ```
 
-## Observations (Data360)
+## Themes
 
-Each indicator is fetched independently; a single bad indicator is isolated and
-reported below rather than failing the run.
+Each theme is validated, fetched and published on its own. Within a theme, each
+indicator is fetched independently; a single bad indicator is isolated and
+reported rather than failing the theme — unless it leaves its sector with no
+data.
 
 ```{python}
-#| label: observations
+#| label: themes
 #| output: false
-data, report = fetch_all_observations(
-    sel.fetch_specs, country_codes, session=session, time_from=TIME_FROM,
-    limit=MAX_INDICATORS, on_progress=make_fetch_progress(PROGRESS_LOG),
-)
+progress = make_fetch_progress(PROGRESS_LOG)
+results = [
+    run_theme(entry, selection, ref, board, session=session, time_from=TIME_FROM,
+              limit=MAX_INDICATORS, on_progress=progress)
+    for entry in entries
+]
 ```
 
 ```{python}
-#| label: tbl-fetch-report
-report_df = pd.DataFrame(report).reindex(
-    columns=["short_name", "status", "n_rows", "n_countries", "error"]
-)
-report_df
+#| label: theme-reports
+#| output: asis
+for r in results:
+    print(f"\n### {r.theme_name} (`{r.theme_id}`)\n")
+    if r.ok:
+        print(f"Published **{r.observations_pin}** and **{r.metadata_pin}**: "
+              f"{r.n_rows} observation rows, {len(r.metadata['selection'])} of "
+              f"{len(r.sel.selection)} indicators with data.\n")
+    else:
+        print("::: {.callout-warning}")
+        print("## Not published — previous pins and index entry kept\n")
+        print(f"{r.error}")
+        print(":::\n")
+
+    if r.sel is not None:
+        sel_df = pd.DataFrame(r.sel.records)
+        html_table(
+            sel_df.groupby("sector", sort=False)["short_name"].count()
+            .rename("n_indicators").reset_index()
+        )
+    if r.report:
+        html_table(pd.DataFrame(r.report).reindex(
+            columns=["short_name", "status", "n_rows", "n_countries", "error"]
+        ))
+        no_data = [x["short_name"] for x in r.report if x["status"] != "ok"]
+        if no_data:
+            print("Indicators with no usable data: "
+                  + ", ".join(f"`{n}`" for n in no_data) + "\n")
 ```
 
-```{python}
-#| label: assemble
-data = assemble_data(data, ref, sel.metadata)
-```
+## Publish shared pins
 
-## Publish pins
+The reference is shared by every theme. The themes index is written **last**,
+so `cpf-api` never sees an index naming pins this run has not finished writing.
 
 ```{python}
 #| label: publish
-if MAX_INDICATORS and BOARD_TARGET == "connect" and os.getenv("CPF_ALLOW_PARTIAL_PUBLISH") != "1":
-    raise RuntimeError(
-        "Refusing to publish a PARTIAL indicator set to the 'connect' board: "
-        "CPF_MAX_INDICATORS is set with CPF_PINS_BOARD=connect, which would "
-        "overwrite production pins with a subset. "
-        "Set CPF_ALLOW_PARTIAL_PUBLISH=1 to override."
-    )
-metadata = build_snapshot_payload(
-    sel, data, report, PILLAR, len(country_codes), GENERATED_AT,
-)
-board = get_board()
-write_snapshot(board, data, ref, metadata)
+reference_name = write_reference(board, ref)
+index = build_index(read_index(board), selection.themes, results, reference_name,
+                    datetime.now(timezone.utc).isoformat())
+index_name = write_index(board, index)
 ```
 
 ```{python}
 #| output: asis
-print(f"Published **{OBS_PIN}**, **{REF_PIN}**, **{META_PIN}** "
-      f"to the `{BOARD_TARGET}` board.")
+print(f"Published **{reference_name}** and **{index_name}** to the "
+      f"`{BOARD_TARGET}` board. The index lists: "
+      + (", ".join(f"`{t['theme_id']}`" for t in index["themes"]) or "no themes") + ".")
 ```
 
 ## Summary
 
 ```{python}
 #| label: tbl-summary
-_status_counts = report_df["status"].value_counts().to_dict()
 pd.DataFrame(
     [
-        ("Observation rows published", int(len(data))),
-        ("Active indicators (with data)", len(metadata["selection"])),
-        ("Indicators OK", int(_status_counts.get("ok", 0))),
-        ("Indicators empty", int(_status_counts.get("empty", 0))),
-        ("Indicators errored", int(_status_counts.get("error", 0))),
-        ("Reference countries", len(country_codes)),
+        (
+            r.theme_id,
+            "published" if r.ok else "FAILED",
+            r.n_rows,
+            len(r.metadata["selection"]) if r.ok else 0,
+            sum(x["status"] == "ok" for x in r.report),
+            sum(x["status"] == "empty" for x in r.report),
+            sum(x["status"] == "error" for x in r.report),
+        )
+        for r in results
     ],
-    columns=["Metric", "Count"],
+    columns=["Theme", "Status", "Observation rows", "Active indicators",
+             "Indicators OK", "Indicators empty", "Indicators errored"],
 )
 ```
 
 ```{python}
+#| label: fail-on-failed-themes
 #| output: asis
-_no_data = [r["short_name"] for r in report if r["status"] != "ok"]
-_errored = [(r["short_name"], r.get("error")) for r in report if r["status"] == "error"]
-
-print("")  # ensure a blank line before the callout fence
-if _errored:
-    print("::: {.callout-warning}")
-    print("## Indicators that errored\n")
-    for name, err in _errored:
-        print(f"- `{name}` — {err}")
-    print(":::")
-    print("")
-
-if _no_data:
-    print("::: {.callout-warning}")
-    print("## Indicators with no usable data\n")
-    print(", ".join(f"`{n}`" for n in _no_data))
-    print(":::")
-else:
-    print("::: {.callout-note}")
-    print("All selected indicators returned data. Pins refreshed successfully.")
-    print(":::")
+# Last cell: the healthy themes are already published. If any theme failed,
+# raise, which fails the render so Connect alerts the owner.
+raise_for_failed_themes(results)
+print("::: {.callout-note}")
+print("Every refreshed theme was published. Pins refreshed successfully.")
+print(":::")
 ```
