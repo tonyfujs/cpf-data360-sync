@@ -160,6 +160,9 @@ def load_country_reference(payloads: dict[str, dict]) -> pd.DataFrame:
 
     Only countries classified into both a top-level region and an income group
     appear. Sub-regions (AFE, AFW) are excluded so each country maps to one region.
+
+    Raises ``ValueError`` if a region has no English name in the region codelist,
+    so the refresh fails before publishing a reference cpf-api cannot serve.
     """
     economies = _parse_economies(payloads["economies"])
     regions = _parse_regions(payloads["regions"])
@@ -174,6 +177,11 @@ def load_country_reference(payloads: dict[str, dict]) -> pd.DataFrame:
         .merge(income_class, on="country_code", how="inner")
         .merge(income_groups, on="income_group_code", how="left")
     )
+    unnamed = sorted(df.loc[df["region"].isna(), "region_code"].unique())
+    if unnamed:
+        raise ValueError(
+            f"No English name in the FMR region codelist for region(s): {', '.join(unnamed)}"
+        )
     return df[
         ["country_code", "country_name",
          "region_code", "region",

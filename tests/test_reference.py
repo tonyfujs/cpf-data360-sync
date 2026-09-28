@@ -167,6 +167,16 @@ def test_load_country_reference_columns_and_inner_join(payloads):
     assert aaa["income_group"] == "Group One"
 
 
+@pytest.mark.parametrize("regions", [
+    _codelist([("R2", "Region Two")]),                                   # R1 not listed
+    {"Codelist": [{"items": [{"id": "R1", "names": [{"locale": "fr", "value": "Région Un"}]}]}]},
+])
+def test_load_country_reference_raises_on_region_without_name(payloads, regions):
+    """A region the API would serve with no name fails the refresh instead."""
+    with pytest.raises(ValueError, match="R1"):
+        load_country_reference({**payloads, "regions": regions})
+
+
 # ── _attach_classification_codes ────────────────────────────────────────────
 
 def _make_ref():
