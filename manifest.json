@@ -20,19 +20,19 @@
   },
   "files": {
     "requirements.txt": {
-      "checksum": "6c466dbef50c51cf6ad6ef9b669a76c7"
+      "checksum": "05ad4d56d5fa698bf3e3b819c51f63ad"
     },
     ".gitignore": {
-      "checksum": "d2b3caffeb51bbcc209f01abb7e00fa9"
+      "checksum": "640235114e2e878bbe79fe25bfbb6a0d"
     },
     "README.md": {
-      "checksum": "f3547b31b6ede8998bddb3af41645852"
+      "checksum": "f511118d8d2cdedfc07a91884d844695"
     },
     "_quarto.yml": {
       "checksum": "2268c4d1b12a1ee808e3096cc4704880"
     },
     "cpf-data360-sync.qmd": {
-      "checksum": "ba5c0c6650da7a60aeeab5a5c39b806d"
+      "checksum": "116724132b84cd4365eddba1c585650e"
     },
     "cpf_sync/__init__.py": {
       "checksum": "b2b907d689527e74b6fce237886c6c1a"
@@ -44,19 +44,19 @@
       "checksum": "fdf5dfba0d4906e37140c2ba698c3373"
     },
     "cpf_sync/pin_store.py": {
-      "checksum": "54eede185cea6598e03ab636b369d63c"
+      "checksum": "49b63358ad62b52201a59067ff70800c"
     },
     "cpf_sync/pipeline.py": {
-      "checksum": "393dba506ecfd81f6862f841702abc4d"
+      "checksum": "35b3be1dde19a76c43e23ddceba63e25"
     },
     "cpf_sync/reference.py": {
-      "checksum": "16f9fcef64047b42dcdcd91ad8032473"
+      "checksum": "0e9d7eff5e0113f2e2bb6a6290059287"
     },
     "cpf_sync/reference_client.py": {
-      "checksum": "688a62f1b30267357a07d5f5b92da523"
+      "checksum": "dd71b2601b11f4ac09122d33701ae6eb"
     },
     "cpf_sync/selection.py": {
-      "checksum": "9926ab8742fff6d36947e7efc87b0934"
+      "checksum": "860ffc4357d139215d612f0d2b6b7eaa"
     },
     "pyproject.toml": {
       "checksum": "d5dfaa3e98d35b1283a9ad447d95cb3a"
@@ -65,7 +65,7 @@
       "checksum": "37cbb15d10b73bcf4569bb755ed64190"
     },
     "specs/2026-09-25-multi-theme-sync-plan.md": {
-      "checksum": "f7947b98c9816abf7d378122a6d4a71d"
+      "checksum": "553afc7d4d97f7db72bcd3fd8d9ad3b7"
     },
     "tests/conftest.py": {
       "checksum": "80c7fab83bbf07e11052fb88ae966515"
@@ -95,16 +95,16 @@
       "checksum": "22fcb822d9010f729cba1ad5fad5146b"
     },
     "tests/test_pipeline.py": {
-      "checksum": "4d4e39d58172894f53617bc9471bdb10"
+      "checksum": "12ca9b53cee0ad2d0e8fe52645786944"
     },
     "tests/test_reference.py": {
-      "checksum": "d85af8a826590aa2e519a1568f8c91f0"
+      "checksum": "dedc40f05dca4ab5160e1edfccdcc8f3"
     },
     "tests/test_reference_client.py": {
-      "checksum": "9e68d8cd3affcb94fcfd8ee8d28d008b"
+      "checksum": "7b973c96921524e00259150b7b73abdc"
     },
     "tests/test_selection.py": {
-      "checksum": "fda1781f200a325dd9bce1bfcd3673a4"
+      "checksum": "bf745d53af0cc2b21e729a8d2ccde6a6"
     }
   }
 }
