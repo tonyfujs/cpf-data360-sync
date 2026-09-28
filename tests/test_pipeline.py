@@ -279,6 +279,19 @@ def test_theme_failing_validation_is_not_published(monkeypatch, selection, folde
     assert folder_board.pin_list() == []
 
 
+def test_theme_file_outside_the_selection_is_not_read(monkeypatch, selection, folder_board,
+                                                      tmp_path):
+    # The file's content must not surface in the error the report prints.
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", fake_data360())
+    secret = tmp_path / "secret.env"
+    secret.write_text("SENTINEL=1\n", encoding="utf-8")
+    result = run_theme(dict(selection.themes[0], file=str(secret)), selection, _ref(),
+                       folder_board)
+    assert not result.ok and "must be relative to the selection root" in result.error
+    assert "SENTINEL" not in result.error
+    assert folder_board.pin_list() == []
+
+
 def test_limit_checks_only_the_sectors_it_fetched(monkeypatch, selection, folder_board):
     # CPF_MAX_INDICATORS=2 fetches only Agriculture; the untouched sectors do not fail it.
     monkeypatch.setattr(pipeline, "fetch_indicator_observations", fake_data360())

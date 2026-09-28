@@ -83,7 +83,9 @@ branch of `cpf-indicator-selection` named by `CPF_SELECTION_REF` (`main` by defa
 On top of the schemas the job checks the rules a schema cannot express: theme ids
 unique in the index; within a file, `short_name`s unique and sector names unique
 ignoring case, spaces and underscores. A broken index fails the run; a broken
-theme file fails only that theme.
+theme file fails only that theme. So does a listed `file` that is not a
+`/`-separated path inside the repository (absolute, or with a `..` part): it is
+refused, not read.
 
 ## The pin contract (keep in sync with cpf-api)
 

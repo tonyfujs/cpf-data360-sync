@@ -133,3 +133,53 @@ def test_missing_theme_file_fails_only_when_read(selection_copy):
     sel = load_selection(selection_dir=selection_copy)   # the index itself is fine
     with pytest.raises(FileNotFoundError):
         load_theme_doc(sel, sel.themes[1])
+
+
+# ── listed paths stay inside the selection root ───────────────────────────
+
+@pytest.fixture
+def outside(tmp_path):
+    """A file next to the selection copy (tmp_path / "selection"), outside its root."""
+    path = tmp_path / "outside.yaml"
+    path.write_text("sectors: []\n", encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize("bad", [
+    "../outside.yaml", "themes/../../outside.yaml", "ABSOLUTE",
+    "C:/outside.yaml", "themes\\planet.yaml",
+])
+def test_theme_file_outside_the_root_is_refused(bad, outside, selection_copy):
+    sel = load_selection(selection_dir=selection_copy)
+    path = str(outside) if bad == "ABSOLUTE" else bad
+    with pytest.raises(ValueError, match="must be relative to the selection root"):
+        load_theme_doc(sel, dict(sel.themes[0], file=path))
+
+
+def test_symlink_out_of_the_checkout_is_refused(outside, selection_copy):
+    link = selection_copy / "themes" / "linked.yaml"
+    try:
+        link.symlink_to(outside)
+    except OSError:
+        pytest.skip("cannot create symlinks here")
+    sel = load_selection(selection_dir=selection_copy)
+    with pytest.raises(ValueError, match="resolves outside the selection root"):
+        load_theme_doc(sel, dict(sel.themes[0], file="themes/linked.yaml"))
+
+
+def test_symlinked_selection_root_still_reads(tmp_path, selection_copy):
+    link = tmp_path / "selection-link"
+    try:
+        link.symlink_to(selection_copy, target_is_directory=True)
+    except OSError:
+        pytest.skip("cannot create symlinks here")
+    sel = load_selection(selection_dir=link)
+    assert "sectors" in load_theme_doc(sel, sel.themes[1])
+
+
+def test_remote_read_refuses_a_path_outside_the_root():
+    session = FakeSession()
+    sel = load_selection(session=session)
+    with pytest.raises(ValueError, match="must be relative to the selection root"):
+        load_theme_doc(sel, dict(sel.themes[0], file="../other-repo/main/x.yaml"))
+    assert len(session.urls) == 3        # the index and the two schemas; nothing for the bad path
