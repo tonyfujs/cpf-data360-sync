@@ -20,19 +20,19 @@
   },
   "files": {
     "requirements.txt": {
-      "checksum": "c8f97d0d5d0110f6d9e9fb2e3215ed02"
+      "checksum": "6c466dbef50c51cf6ad6ef9b669a76c7"
     },
     ".gitignore": {
-      "checksum": "640235114e2e878bbe79fe25bfbb6a0d"
+      "checksum": "d2b3caffeb51bbcc209f01abb7e00fa9"
     },
     "README.md": {
-      "checksum": "5b5e7e71473eab7faa4e6283792b3d5a"
+      "checksum": "1b048f5cf7968185e1cdaef8d8227aa9"
     },
     "_quarto.yml": {
       "checksum": "2268c4d1b12a1ee808e3096cc4704880"
     },
     "cpf-data360-sync.qmd": {
-      "checksum": "6998bf23cdf7db0c0c643f811cb3ee98"
+      "checksum": "02a958de97b16d104b1da10e4dc2ca78"
     },
     "cpf_sync/__init__.py": {
       "checksum": "b2b907d689527e74b6fce237886c6c1a"
@@ -44,10 +44,10 @@
       "checksum": "fdf5dfba0d4906e37140c2ba698c3373"
     },
     "cpf_sync/pin_store.py": {
-      "checksum": "d6787b9a183de340004762d91c75c55f"
+      "checksum": "54eede185cea6598e03ab636b369d63c"
     },
     "cpf_sync/pipeline.py": {
-      "checksum": "10a0b89e678af973635fc4e111e956bd"
+      "checksum": "393dba506ecfd81f6862f841702abc4d"
     },
     "cpf_sync/reference.py": {
       "checksum": "91bf4871c790ee3aaf5e3e70495f1b8c"
@@ -56,7 +56,7 @@
       "checksum": "d6ee9e56b59a72dedc03dab4d226f78d"
     },
     "cpf_sync/selection.py": {
-      "checksum": "a28a01cf7671c7f4d19117a8b8102120"
+      "checksum": "9926ab8742fff6d36947e7efc87b0934"
     },
     "pyproject.toml": {
       "checksum": "d5dfaa3e98d35b1283a9ad447d95cb3a"
@@ -65,7 +65,7 @@
       "checksum": "37cbb15d10b73bcf4569bb755ed64190"
     },
     "specs/2026-09-25-multi-theme-sync-plan.md": {
-      "checksum": "553afc7d4d97f7db72bcd3fd8d9ad3b7"
+      "checksum": "f7947b98c9816abf7d378122a6d4a71d"
     },
     "tests/conftest.py": {
       "checksum": "80c7fab83bbf07e11052fb88ae966515"
@@ -95,7 +95,7 @@
       "checksum": "22fcb822d9010f729cba1ad5fad5146b"
     },
     "tests/test_pipeline.py": {
-      "checksum": "f1b2b849367bdeb48076e0bb06dfca33"
+      "checksum": "4d4e39d58172894f53617bc9471bdb10"
     },
     "tests/test_reference.py": {
       "checksum": "d85af8a826590aa2e519a1568f8c91f0"
@@ -104,7 +104,7 @@
       "checksum": "9e68d8cd3affcb94fcfd8ee8d28d008b"
     },
     "tests/test_selection.py": {
-      "checksum": "52c31f7bd91f1d139a7cc30b36cabf04"
+      "checksum": "fda1781f200a325dd9bce1bfcd3673a4"
     }
   }
 }
