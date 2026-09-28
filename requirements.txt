@@ -1,3 +1,6 @@
+# Keep this file ASCII: on Windows, `rsconnect write-manifest` reads it as cp1252,
+# so any other character gets a wrong checksum in manifest.json.
+
 # --- Refresh runtime -------------------------------------------------------
 pandas>=2.2
 requests>=2.31
@@ -9,7 +12,7 @@ python-dotenv>=1   # load local .env for `quarto render` (no-op when .env absent
 
 # --- Quarto Python render engine ------------------------------------------
 # Quarto's jupyter engine needs only the execution stack below, NOT the full
-# `jupyter` metapackage — the metapackage drags in JupyterLab, whose deeply
+# `jupyter` metapackage -- the metapackage drags in JupyterLab, whose deeply
 # nested assets fail to install on Windows without long-path support. This lean
 # set renders the .qmd on both Windows (local dry-run) and Connect (Linux).
 # Do NOT add jupyter-cache: a scheduled job must re-execute every run (no
