@@ -107,7 +107,7 @@ def _parse_economies(payload: dict) -> pd.DataFrame:
 
 
 def _parse_regions(payload: dict) -> pd.DataFrame:
-    """region_code, region from CL_REF_REGION."""
+    """region_code, region from CL_AREA."""
     df = _parse_codelist_items(payload)
     return df.rename(columns={"id": "region_code", "name": "region"})
 
