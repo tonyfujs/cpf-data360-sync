@@ -1,18 +1,29 @@
 """Tests for cpf_sync/pipeline.py orchestration helpers (Data360 fetch is mocked)."""
 
+from pathlib import Path
+
 import pandas as pd
+import pins
 import pytest
 
 from cpf_sync import pipeline
 from cpf_sync.indicator_yaml import IndicatorSelection
 from cpf_sync.pipeline import (
     RAW_COLUMNS,
+    ThemeResult,
     assemble_data,
+    build_index,
     build_snapshot_payload,
+    check_partial_publish,
     fetch_all_observations,
     make_fetch_progress,
     resolve_indicator_limit,
+    resolve_theme_filter,
+    run_theme,
+    select_themes,
 )
+
+SELECTION_DIR = Path(__file__).parent / "fixtures" / "selection"
 
 
 def _specs(n):
@@ -171,7 +182,7 @@ def test_build_snapshot_payload_drops_indicators_without_data():
                          "year": [2020], "value": [1.0]})
     payload = build_snapshot_payload(
         _sel(), data, report=[{"short_name": "b", "status": "empty"}],
-        pillar="planet", n_ref_countries=1, generated_at="2026-07-15T00:00:00+00:00",
+        theme="planet", n_ref_countries=1, generated_at="2026-07-15T00:00:00+00:00",
     )
     # 'b' returned no data → dropped from selection and records, kept in metadata.
     assert payload["selection"] == ["a"]
@@ -179,5 +190,279 @@ def test_build_snapshot_payload_drops_indicators_without_data():
     # indicator_id must survive the `present` filter — it is what /indicators serves.
     assert payload["records"][0]["indicator_id"] == "IA"
     assert set(payload["indicator_metadata"]) == {"a", "b"}
-    assert payload["pillar"] == "planet"
+    assert payload["theme"] == "planet"
+    assert "pillar" not in payload
     assert payload["n_countries_reference"] == 1
+
+
+def test_build_snapshot_payload_keeps_list_order_of_surviving_records():
+    # List order is display order, and it is not alphabetical here.
+    meta = {s: {"direction": "higher_is_better", "sector": "S", "full_name": s,
+                "sub_category": "G", "label": s, "sector_mean": True}
+            for s in ["zeta", "alpha", "mu", "beta"]}
+    records = [{"short_name": s, "indicator_id": s.upper(), "full_name": s, "sector": "S",
+                "direction": "higher_is_better", "sub_category": "G", "label": s}
+               for s in meta]
+    sel = IndicatorSelection(selection=list(meta), metadata=meta, fetch_specs=[],
+                             records=records)
+    data = pd.DataFrame({"indicator_short": ["beta", "zeta", "mu"], "country_code": ["PER"] * 3,
+                         "year": [2020] * 3, "value": [1.0] * 3})
+    payload = build_snapshot_payload(sel, data, [], "planet", 1, "2026-09-25T00:00:00+00:00")
+    assert [r["short_name"] for r in payload["records"]] == ["zeta", "mu", "beta"]
+    assert payload["selection"] == ["zeta", "mu", "beta"]
+    assert payload["indicator_metadata"]["alpha"]["sector_mean"] is True
+
+
+# ── multi-theme runs ──────────────────────────────────────────────────────
+
+def fake_data360(no_data=()):
+    """A fetch_indicator_observations stand-in: one PER row per indicator, except `no_data`."""
+    def fetch(db, ind, time_from=None, session=None):
+        if ind in no_data:
+            return pd.DataFrame(columns=["REF_AREA", "TIME_PERIOD", "OBS_VALUE"])
+        return pd.DataFrame([{"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0"}])
+    return fetch
+
+
+def _entry(selection, theme_id):
+    return next(t for t in selection.themes if t["id"] == theme_id)
+
+
+def test_run_theme_publishes_both_pins(monkeypatch, selection, folder_board):
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", fake_data360())
+    result = run_theme(_entry(selection, "planet"), selection, _ref(), folder_board,
+                       generated_at="2026-09-25T00:00:00+00:00")
+    assert result.ok and result.error is None
+    assert (result.observations_pin, result.metadata_pin) == (
+        "cpf_observations_planet", "cpf_metadata_planet")
+    meta = folder_board.pin_read("cpf_metadata_planet")
+    assert meta["theme"] == "planet"
+    assert meta["generated_at"] == result.generated_at == "2026-09-25T00:00:00+00:00"
+    assert meta["indicator_metadata"]["total_ghg_emissions"]["sector_mean"] is False
+    assert [r["short_name"] for r in meta["records"]] == [
+        "cereal_yield", "food_price_inflation", "consecutive_dry_days",
+        "total_ghg_emissions", "safely_managed_drinking_water",
+    ]
+    obs = folder_board.pin_read("cpf_observations_planet")
+    assert list(obs.columns) == RAW_COLUMNS + ["region_code", "income_group_code"]
+    assert len(obs) == result.n_rows == 5
+
+
+def test_same_short_name_in_two_themes_stays_per_theme(monkeypatch, selection, folder_board):
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", fake_data360())
+    for theme_id in ("planet", "infrastructure"):
+        assert run_theme(_entry(selection, theme_id), selection, _ref(), folder_board).ok
+    short = "safely_managed_drinking_water"
+    planet = folder_board.pin_read("cpf_metadata_planet")["indicator_metadata"][short]
+    infra = folder_board.pin_read("cpf_metadata_infrastructure")["indicator_metadata"][short]
+    assert (planet["label"], infra["label"]) == (
+        "Safely managed drinking water services", "Safe drinking water")
+    infra_obs = folder_board.pin_read("cpf_observations_infrastructure")
+    assert set(infra_obs["sector"]) == {"Energy", "Water", "ICT and digital"}
+
+
+def test_theme_with_an_empty_sector_is_not_published(monkeypatch, selection, folder_board):
+    # Infrastructure's only Water indicator returns nothing → its Water sector is empty.
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations",
+                        fake_data360(no_data={"WB_WDI_SH_H2O_SMDW_ZS"}))
+    result = run_theme(_entry(selection, "infrastructure"), selection, _ref(), folder_board)
+    assert not result.ok
+    assert "no indicator data for sector(s): ['Water']" in result.error
+    assert folder_board.pin_list() == []
+
+
+def test_theme_failing_validation_is_not_published(monkeypatch, selection, folder_board):
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", fake_data360())
+    broken = dict(selection.themes[0], file="themes/missing.yaml")
+    result = run_theme(broken, selection, _ref(), folder_board)
+    assert not result.ok and "FileNotFoundError" in result.error
+    assert folder_board.pin_list() == []
+
+
+def test_theme_file_outside_the_selection_is_not_read(monkeypatch, selection, folder_board,
+                                                      tmp_path):
+    # The file's content must not surface in the error the report prints.
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", fake_data360())
+    secret = tmp_path / "secret.env"
+    secret.write_text("SENTINEL=1\n", encoding="utf-8")
+    result = run_theme(dict(selection.themes[0], file=str(secret)), selection, _ref(),
+                       folder_board)
+    assert not result.ok and "must be relative to the selection root" in result.error
+    assert "SENTINEL" not in result.error
+    assert folder_board.pin_list() == []
+
+
+def test_limit_checks_only_the_sectors_it_fetched(monkeypatch, selection, folder_board):
+    # CPF_MAX_INDICATORS=2 fetches only Agriculture; the untouched sectors do not fail it.
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", fake_data360())
+    result = run_theme(_entry(selection, "planet"), selection, _ref(), folder_board, limit=2)
+    assert result.ok
+    assert folder_board.pin_read("cpf_metadata_planet")["selection"] == [
+        "cereal_yield", "food_price_inflation"]
+
+
+THEMES = [
+    {"id": "planet", "name": "Planet", "file": "themes/planet.yaml"},
+    {"id": "infrastructure", "name": "Infrastructure", "file": "themes/infrastructure.yaml"},
+]
+
+
+def _published(theme_id, owner="", at="2026-09-25T10:00:00+00:00"):
+    return ThemeResult(theme_id=theme_id, theme_name=theme_id.title(), ok=True,
+                       observations_pin=f"{owner}cpf_observations_{theme_id}",
+                       metadata_pin=f"{owner}cpf_metadata_{theme_id}", generated_at=at)
+
+
+def test_build_index_lists_names_as_written_in_index_order():
+    index = build_index(
+        None, THEMES,
+        [_published("infrastructure", "sync_owner/"), _published("planet", "sync_owner/")],
+        "sync_owner/cpf_country_reference", "2026-09-25T10:05:00+00:00",
+    )
+    assert index == {
+        "schema_version": 1,
+        "generated_at": "2026-09-25T10:05:00+00:00",
+        "reference_pin": "sync_owner/cpf_country_reference",
+        "themes": [
+            {"theme_id": "planet", "theme_name": "Planet", "order": 1,
+             "observations_pin": "sync_owner/cpf_observations_planet",
+             "metadata_pin": "sync_owner/cpf_metadata_planet",
+             "generated_at": "2026-09-25T10:00:00+00:00"},
+            {"theme_id": "infrastructure", "theme_name": "Infrastructure", "order": 2,
+             "observations_pin": "sync_owner/cpf_observations_infrastructure",
+             "metadata_pin": "sync_owner/cpf_metadata_infrastructure",
+             "generated_at": "2026-09-25T10:00:00+00:00"},
+        ],
+    }
+
+
+def test_build_index_keeps_the_previous_entry_of_a_failed_or_skipped_theme():
+    previous = build_index(None, list(reversed(THEMES)),
+                           [_published("planet", at="old"), _published("infrastructure", at="old")],
+                           "cpf_country_reference", "old")
+    failed = ThemeResult(theme_id="infrastructure", theme_name="Infrastructure", ok=False,
+                         error="ValueError: boom")
+    index = build_index(previous, THEMES, [_published("planet", at="new"), failed],
+                        "cpf_country_reference", "new")
+    assert [(t["theme_id"], t["order"], t["generated_at"]) for t in index["themes"]] == [
+        ("planet", 1, "new"), ("infrastructure", 2, "old"),   # order re-numbered from THEMES
+    ]
+    # CPF_THEMES skipped planet: no result at all, previous entry kept.
+    index = build_index(previous, THEMES, [], "cpf_country_reference", "new")
+    assert [t["generated_at"] for t in index["themes"]] == ["old", "old"]
+
+
+def test_build_index_drops_themes_no_longer_listed():
+    previous = build_index(None, THEMES, [_published("planet"), _published("infrastructure")],
+                           "cpf_country_reference", "old")
+    index = build_index(previous, THEMES[:1], [], "cpf_country_reference", "new")
+    assert [t["theme_id"] for t in index["themes"]] == ["planet"]
+
+
+def test_build_index_leaves_out_a_new_theme_that_failed():
+    failed = ThemeResult(theme_id="infrastructure", theme_name="Infrastructure", ok=False,
+                         error="ValueError: boom")
+    index = build_index(None, THEMES, [_published("planet"), failed], "cpf_country_reference", "t")
+    assert [t["theme_id"] for t in index["themes"]] == ["planet"]
+
+
+@pytest.mark.parametrize("raw,expected", [
+    (None, None), ("", None), (" , ", None),
+    ("planet", ["planet"]), (" planet , infrastructure ", ["planet", "infrastructure"]),
+])
+def test_resolve_theme_filter(raw, expected):
+    assert resolve_theme_filter(raw) == expected
+
+
+def test_select_themes_keeps_index_order_and_rejects_unknown_ids():
+    assert [t["id"] for t in select_themes(THEMES, ["infrastructure", "planet"])] == [
+        "planet", "infrastructure"]
+    assert select_themes(THEMES, None) == THEMES
+    with pytest.raises(ValueError, match=r"unknown theme id\(s\) in CPF_THEMES: \['people'\]"):
+        select_themes(THEMES, ["people"])
+
+
+@pytest.mark.parametrize("board,limit,only,allow,refused", [
+    ("connect", 5, None, None, True),
+    ("connect", None, ["planet"], None, True),
+    ("connect", None, ["planet"], "1", False),
+    ("connect", None, None, None, False),
+    ("folder", 5, ["planet"], None, False),
+])
+def test_check_partial_publish(board, limit, only, allow, refused):
+    if refused:
+        with pytest.raises(RuntimeError, match="CPF_ALLOW_PARTIAL_PUBLISH=1"):
+            check_partial_publish(board, limit, only, allow)
+    else:
+        check_partial_publish(board, limit, only, allow)
+
+
+# ── main(): the whole run against a folder board ──────────────────────────
+
+@pytest.fixture
+def run_env(monkeypatch, tmp_path):
+    """Env for main() on a folder board; the board records the order of its writes."""
+    # Unversioned: two runs within one second would otherwise leave pin_read()
+    # choosing between versions with the same timestamp.
+    board = pins.board_folder(tmp_path / "pins", versioned=False)
+    board.written = []
+    write = board.pin_write
+
+    def recording_write(x, name, **kwargs):
+        board.written.append(name)
+        return write(x, name, **kwargs)
+
+    board.pin_write = recording_write
+    monkeypatch.setattr(pipeline, "get_board", lambda: board)
+    monkeypatch.setenv("CPF_SELECTION_DIR", str(SELECTION_DIR))
+    monkeypatch.setenv("CPF_PINS_BOARD", "folder")
+    for var in ("CPF_THEMES", "CPF_MAX_INDICATORS", "CPF_ALLOW_PARTIAL_PUBLISH",
+                "CPF_FETCH_PROGRESS_LOG"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setattr(pipeline, "fetch_reference_payloads", lambda session=None: {})
+    monkeypatch.setattr(pipeline, "load_country_reference", lambda payloads: _ref())
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", fake_data360())
+    return board
+
+
+def test_main_publishes_every_theme_then_the_index(run_env):
+    results = pipeline.main()
+    assert [r.theme_id for r in results] == ["planet", "infrastructure"]
+    index = run_env.pin_read("cpf_themes")
+    assert index["reference_pin"] == "cpf_country_reference"
+    assert [(t["theme_id"], t["order"], t["observations_pin"]) for t in index["themes"]] == [
+        ("planet", 1, "cpf_observations_planet"),
+        ("infrastructure", 2, "cpf_observations_infrastructure"),
+    ]
+    assert run_env.written == [
+        "cpf_observations_planet", "cpf_metadata_planet",
+        "cpf_observations_infrastructure", "cpf_metadata_infrastructure",
+        "cpf_country_reference", "cpf_themes",                  # the index is written last
+    ]
+
+
+def test_main_isolates_a_failing_theme_and_raises_at_the_end(monkeypatch, run_env):
+    pipeline.main()
+    before = run_env.pin_read("cpf_themes")["themes"]
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations",
+                        fake_data360(no_data={"WB_WDI_EG_ELC_ACCS_ZS"}))
+    with pytest.raises(RuntimeError, match="infrastructure: ValueError: no indicator data"):
+        pipeline.main()
+    after = run_env.pin_read("cpf_themes")["themes"]
+    assert after[1] == before[1]                                   # previous entry kept as it was
+    assert after[0]["generated_at"] > before[0]["generated_at"]    # planet was republished
+    assert run_env.written[-2:] == ["cpf_country_reference", "cpf_themes"]
+
+
+def test_main_cpf_themes_restricts_the_run(monkeypatch, run_env):
+    monkeypatch.setenv("CPF_THEMES", "infrastructure")
+    results = pipeline.main()
+    assert [r.theme_id for r in results] == ["infrastructure"]
+    assert [t["theme_id"] for t in run_env.pin_read("cpf_themes")["themes"]] == ["infrastructure"]
+
+
+def test_main_refuses_a_partial_publish_to_connect(monkeypatch, run_env):
+    monkeypatch.setenv("CPF_PINS_BOARD", "connect")
+    monkeypatch.setenv("CPF_THEMES", "planet")
+    with pytest.raises(RuntimeError, match="Refusing to publish a PARTIAL run"):
+        pipeline.main()

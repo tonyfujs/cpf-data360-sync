@@ -4,11 +4,14 @@ A standalone, **scheduled Posit Connect job** that refreshes the data pins the
 [`cpf-api`](https://github.com/WB-DECIS/cpf-api) benchmarking API reads at startup.
 
 The job is a single Quarto document — [`cpf-data360-sync.qmd`](cpf-data360-sync.qmd).
-Rendering it pulls the selected indicators from the **World Bank Data360 API** and
-the country classification from the **WB SDMX FMR**, then publishes three pins.
-On Connect the document is scheduled to re-render on a cadence; each render
-re-executes the code, so the pins stay fresh. It renders an HTML report of what
-it did (per-indicator fetch status, row counts, timestamp).
+Rendering it reads the themes listed in `cpf-indicator-selection`'s `themes.yaml`
+and, for each theme, validates its indicator list, pulls its indicators from the
+**World Bank Data360 API** and publishes the theme's two pins. It then publishes
+the country classification from the **WB SDMX FMR**, shared by every theme, and
+last the themes index `cpf-api` reads. On Connect the document is scheduled to
+re-render on a cadence; each render re-executes the code, so the pins stay fresh.
+It renders an HTML report of what it did (one section per theme: fetch status,
+row counts, timestamp).
 
 The refresh runs on its own schedule, fully decoupled from the API.
 
@@ -64,30 +67,85 @@ flowchart LR
 > `cpf-api`. That service loads the pins once at process start, so the Connect content has to
 > be restarted before new data reaches the app.
 
+## The selection contract (keep in sync with cpf-indicator-selection)
+
+The job reads, from a local checkout (`CPF_SELECTION_DIR`) or else straight off the
+branch of `cpf-indicator-selection` named by `CPF_SELECTION_REF` (`main` by default,
+`DEV` on the DEV content):
+
+- `themes.yaml` — the ordered index `{id, name, file}`; its order is the app's tab
+  order, and listing a theme publishes it;
+- `themes/<id>.yaml` — one theme's `sectors`, each with a display `name` and its
+  `indicators` (seven fields plus an optional boolean `sector_mean`, default `true`);
+- `schema/themes-index.schema.json` and `schema/theme.schema.json` — the JSON Schemas
+  both files are validated against, read from the same place as the lists.
+
+On top of the schemas the job checks the rules a schema cannot express: theme ids
+unique in the index; within a file, `short_name`s unique and sector names unique
+ignoring case, spaces and underscores. A broken index fails the run; a broken
+theme file fails only that theme. So does a listed `file` that is not a
+`/`-separated path inside the repository (absolute, or with a `..` part): it is
+refused, not read.
+
 ## The pin contract (keep in sync with cpf-api)
 
-The API and this job share **no code at runtime** — only a data contract. The job
-must publish exactly these three pins in these shapes (this is what
-`cpf-api`'s `read_snapshot` expects):
+The API and this job share **no code at runtime** — only a data contract. Per theme
+`<id>` the job publishes two pins, then the shared reference, then **last** the
+themes index, which `cpf-api` reads first (by the name in its `CPF_PIN_THEMES`):
 
 | Pin | Type | Shape |
 |---|---|---|
-| `cpf_observations` | parquet | columns `sector, indicator, indicator_short, country_code, country, year, value, region_code, income_group_code` |
+| `cpf_observations_<id>` | parquet | columns `sector, indicator, indicator_short, country_code, country, year, value, region_code, income_group_code` |
+| `cpf_metadata_<id>` | json | keys `indicator_metadata, selection, records, generated_at, theme, n_countries_reference, fetch_report` |
 | `cpf_country_reference` | parquet | columns `country_code, country_name, region_code, region, income_group_code, income_group` |
-| `cpf_metadata` | json | keys `indicator_metadata, selection, records, generated_at, pillar, n_countries_reference, fetch_report` |
+| `cpf_themes` | json | `{schema_version: 1, generated_at, reference_pin, themes: [{theme_id, theme_name, order, observations_pin, metadata_pin, generated_at}]}` |
+
+**Pin names follow the board.** pins-python accepts only `owner/name` on Connect
+and only bare names on a folder board. On Connect the job qualifies every bare
+name with its own account (`<sync-owner>/cpf_themes`, …); on a folder board the
+names stay bare. The index lists every name **exactly as written**, and `cpf-api`
+uses them verbatim.
+
+`CPF_PIN_PREFIX` (unset on PROD, `dev_` on DEV) is prepended to every derived and
+default name before that qualification, so the DEV content writes
+`<sync-owner>/dev_cpf_themes`, `dev_cpf_observations_<id>`, `dev_cpf_metadata_<id>`
+and `dev_cpf_country_reference`, and never overwrites a PROD pin. An explicit
+`CPF_PIN_THEMES` / `CPF_PIN_REFERENCE` value is used as given, without the prefix.
+
+In the index, `order` is the theme's 1-based position in `themes.yaml`, and each
+theme's `generated_at` is when that theme was last published. A theme this run
+did not publish — it failed, or `CPF_THEMES` skipped it — keeps its previous
+entry; a theme no longer listed in `themes.yaml` is dropped (delete its old pins
+by hand).
 
 `selection` / `records` are intersected with the indicators that actually returned
 data, so observations, selection, and records stay mutually consistent.
 
-Inside `cpf_metadata`:
+**Known gap: a theme's two writes are not atomic.** If a pin write fails, the
+theme is reported as failed and keeps its previous index entry, but
+`cpf_observations_<id>` may already hold the new version while
+`cpf_metadata_<id>` does not. The index lists stable names, so a cpf-api process
+that starts before the next successful render reads the new observations with the
+previous metadata. The render fails, so Connect alerts the owner: re-render until
+it succeeds before restarting cpf-api. The fix is deferred because it changes the
+contract with cpf-api: record each pin's version in the index, and have cpf-api
+read `pin_read(name, version=...)`. Run-specific pin names would pile up Connect
+content items that each need their access set, and pins cannot put a Connect pin
+back to its previous version (Connect refuses to delete the latest one).
+
+Inside `cpf_metadata_<id>`:
 
 - `records` rows — served verbatim by cpf-api's `GET /indicators` — carry
-  `short_name, indicator_id, full_name, sector, direction, sub_category, label`.
-  `indicator_id` is the Data360 indicator code (e.g. `WB_WDI_AG_YLD_CREL_KG`); the
-  report links each indicator name to `data360.worldbank.org/en/int/indicator/<id>`.
+  `short_name, indicator_id, full_name, sector, direction, sub_category, label`,
+  **in list order** (sectors, then indicators, as in the theme file). The app takes
+  its display order from them. `indicator_id` is the Data360 indicator code (e.g.
+  `WB_WDI_AG_YLD_CREL_KG`); the report links each indicator name to
+  `data360.worldbank.org/en/int/indicator/<id>`.
 - `indicator_metadata` values carry `direction, sector, full_name, sub_category,
-  label` — the fields the analysis layer computes with. It deliberately does **not**
-  carry `indicator_id`, which is presentation-only and belongs on `records`.
+  label, sector_mean` — the fields the analysis layer computes with.
+  `sector_mean: false` keeps an indicator out of its sector's average. It
+  deliberately does **not** carry `indicator_id`, which is presentation-only and
+  belongs on `records`.
 
 ## Repository layout
 
@@ -97,11 +155,13 @@ cpf_sync/                # vendored refresh pipeline
   __init__.py            # package marker + provenance notes
   data360_client.py      # Data360 HTTP client   (verbatim from cpf-api/src)
   reference_client.py    # FMR HTTP client        (verbatim from cpf-api/src)
-  indicator_yaml.py      # enriched-YAML loader    (verbatim from cpf-api/src)
+  selection.py           # loads themes.yaml, theme files + schemas (local checkout or raw URL)
+  indicator_yaml.py      # parse_theme: one theme file -> IndicatorSelection
   reference.py           # FMR/SDMX parsing + load_country_reference (trimmed data_inputs)
-  pin_store.py           # get_board + write_snapshot (trimmed)
-  pipeline.py            # the refresh functions (cpf-api/src/refresh.py, imports rewired)
-tests/                   # unit tests for cpf_sync/ (moved from cpf-api + reference coverage)
+  pin_store.py           # get_board, pin names, per-theme / reference / index writes
+  pipeline.py            # per-theme refresh, themes index, main()
+tests/                   # unit tests for cpf_sync/ (no network)
+  fixtures/selection/    # a copy of the cpf-indicator-selection layout (2 themes + schemas)
 requirements.txt
 requirements-dev.txt     # pytest, pytest-cov
 ```
@@ -116,18 +176,28 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 uv pip install -r requirements.txt
 
 # render to a LOCAL folder board (needs network to Data360 / FMR / GitHub).
-# Writes cpf_observations / cpf_country_reference / cpf_metadata under ./data/pins/.
+# Writes cpf_observations_<id> / cpf_metadata_<id> per theme, then
+# cpf_country_reference and cpf_themes, under ./data/pins/.
 CPF_PINS_BOARD=folder CPF_PINS_FOLDER=./data/pins quarto render cpf-data360-sync.qmd
+
+# the same against a LOCAL cpf-indicator-selection checkout instead of its main
+# branch — e.g. one whose themes.yaml lists a draft theme (the local chain)
+CPF_SELECTION_DIR=../cpf-indicator-selection CPF_PINS_BOARD=folder \
+  CPF_PINS_FOLDER=./data/pins quarto render cpf-data360-sync.qmd
 ```
 
-The full fetch (~all indicators) is slow. For a fast local smoke test, cap the
-run with `CPF_MAX_INDICATORS` — this writes a **partial** pin set (fine for the
-local folder board; the report flags it, and publishing a partial set to the
-`connect` board is refused unless `CPF_ALLOW_PARTIAL_PUBLISH=1`):
+The full fetch (~all indicators of every theme) is slow. For a fast local smoke
+test, cap each theme with `CPF_MAX_INDICATORS`, or refresh only some themes with
+`CPF_THEMES` — both write a **partial** pin set (fine for the local folder board;
+the report flags it, and publishing a partial run to the `connect` board is
+refused unless `CPF_ALLOW_PARTIAL_PUBLISH=1`):
 
 ```bash
-# Fetch only the first 5 indicators (writes PARTIAL pins to ./data/pins).
+# Fetch only the first 5 indicators of each theme (writes PARTIAL pins to ./data/pins).
 CPF_MAX_INDICATORS=5 CPF_PINS_BOARD=folder quarto render cpf-data360-sync.qmd
+
+# Refresh only Infrastructure; Planet keeps its previous pins and index entry.
+CPF_THEMES=infrastructure CPF_PINS_BOARD=folder quarto render cpf-data360-sync.qmd
 ```
 
 The fetch prints one line per indicator to stderr, so progress is visible when
@@ -154,9 +224,11 @@ Point a local cpf-api at the folder board this job just wrote and confirm it
 loads without error:
 
 ```bash
-# in the cpf-api repo, against ../cpf-data360-sync/data/pins
-CPF_PINS_BOARD=folder CPF_PINS_FOLDER=../cpf-data360-sync/data/pins uvicorn main:app
-# then: GET http://127.0.0.1:8000/get_data?country=JOR  → 200
+# in the cpf-api repo, against ../cpf-data360-sync/data/pins (bare names on a folder board)
+CPF_PINS_BOARD=folder CPF_PINS_FOLDER=../cpf-data360-sync/data/pins \
+  CPF_PIN_THEMES=cpf_themes uvicorn main:app
+# then: GET http://127.0.0.1:8000/themes                             → one entry per theme
+#       GET http://127.0.0.1:8000/get_data?country=JOR&theme=planet  → 200
 ```
 
 ## Tests
@@ -170,6 +242,52 @@ gets its own tests so this repo stays self-verifying against drift in its copy.
 uv pip install -r requirements-dev.txt
 pytest
 ```
+
+## DEV and PROD
+
+Every breaking change is tested on a DEV chain before PROD. The four repositories
+(`cpf-indicator-selection`, `cpf-data360-sync`, `cpf-api`, `cpf-report`) each have
+a `DEV` branch and `main`, and this job runs as two git-backed Connect contents:
+
+| | DEV | PROD |
+|---|---|---|
+| Tracks branch | `DEV` | `main` |
+| `CPF_SELECTION_REF` | `DEV` | unset (= `main`) |
+| `CPF_PIN_PREFIX` | `dev_` | unset (no prefix) |
+| Writes (owner-qualified on Connect) | `dev_cpf_themes`, `dev_cpf_observations_<id>`, `dev_cpf_metadata_<id>`, `dev_cpf_country_reference` | `cpf_themes`, `cpf_observations_<id>`, `cpf_metadata_<id>`, `cpf_country_reference` |
+| Read by | `dev-cpf-api`, with `CPF_PIN_THEMES=<sync-owner>/dev_cpf_themes` | `cpf-api`, with `CPF_PIN_THEMES=<sync-owner>/cpf_themes` |
+
+The other [content environment variables](#content-environment-variables) are the
+same on both. Leave `CPF_PIN_THEMES` and `CPF_PIN_REFERENCE` unset on both: an
+explicit value is used as given, without the prefix. The partial-publish guard is
+unchanged, so the DEV content runs full renders too. The API needs no code change
+for DEV: it reads pin names verbatim from the index, so only its `CPF_PIN_THEMES`
+differs.
+
+### Branch workflow
+
+Feature branch from `DEV` → PR into `DEV` (CI green) → Connect redeploys the DEV
+content (git-backed, tracks `DEV`) → check the DEV chain → PR `DEV` → `main` → the
+PROD content redeploys. Hotfixes: branch from `main`, PR into `main`, then merge
+`main` back into `DEV`. `manifest.json` is regenerated on the feature branch and
+travels with the PRs. Do not deploy to PROD before the change is checked on DEV.
+
+### One-time setup
+
+1. Create `DEV` from `main`.
+2. Protect `DEV` and `main`: PRs required, CI required where it exists; CODEOWNERS
+   review on both.
+3. On Connect, create the DEV content (**Import from Git**, branch `DEV`) and set
+   `CPF_PINS_BOARD=connect`, `CPF_SELECTION_REF=DEV` and `CPF_PIN_PREFIX=dev_` on
+   it. The PROD content keeps tracking `main`. **Do not schedule or render it yet.**
+   A build without `CPF_PIN_PREFIX` support ignores the prefix and overwrites the
+   PROD pins. Wait until that support is merged into `DEV` and the content has
+   redeployed from that commit. Make the first render a manual "Render now", then
+   check in Connect that only `dev_*` pins have a new version before adding a
+   schedule.
+4. After the first DEV render, grant `dev-cpf-api` viewer access to the `dev_*`
+   pins (manual, as for PROD; see
+   [Let cpf-api read these pins](#let-cpf-api-read-these-pins)).
 
 ## Deploy to Posit Connect
 
@@ -230,8 +348,15 @@ Set on the deployed content (Connect dashboard → **Vars**):
 | Var | Value | Notes |
 |---|---|---|
 | `CPF_PINS_BOARD` | `connect` | switches `pin_write` to the Connect board |
-| `CPF_PILLAR` | `planet` | *(optional)* pillar to refresh |
 | `CPF_TIME_FROM` | `2000` | *(optional)* earliest year to fetch |
+
+**Unset `CPF_PILLAR`, `CPF_PIN_OBSERVATIONS` and `CPF_PIN_METADATA`** if an older
+deployment set them. The job no longer reads them, and the last two cannot name
+per-theme pins. Leave `CPF_THEMES` and `CPF_MAX_INDICATORS` unset on the scheduled
+content: the scheduled run refreshes every listed theme.
+
+The DEV content also sets `CPF_SELECTION_REF=DEV` and `CPF_PIN_PREFIX=dev_`; see
+[DEV and PROD](#dev-and-prod).
 
 **Do not set `CONNECT_SERVER` / `CONNECT_API_KEY`.** Connect auto-injects both
 into deployed content at run time, so `pins.board_connect()` authenticates as this
@@ -240,44 +365,81 @@ injection.)
 
 ### Let cpf-api read these pins
 
-Because this job owns the pins under **its** content identity, the API (a
-different identity) must:
+This job owns the pins under **its** content identity (`<sync-owner>`, the
+username that published it), and Connect creates each new pin visible to its
+owner only. The API, a different identity, therefore needs:
 
-1. **Be granted viewer access** to the three pins in Connect (manage access on
-   each pin like any other content item).
-2. **Read them by qualified name** — set these env vars on the *cpf-api* content
-   (no cpf-api code change; the API already honors them):
+1. **Viewer access to every pin it reads** — manage access on each pin like any
+   other content item. Until a theme's two pins are granted, the API logs an
+   ERROR and leaves that theme out of `/themes`. `dev-cpf-api` needs the same
+   grants on the `dev_*` pins the DEV content writes.
+2. **The index name** — one env var on each API content; every other pin name
+   comes from the index, exactly as this job wrote it:
 
    ```
-   CPF_PIN_OBSERVATIONS = <sync-owner>/cpf_observations
-   CPF_PIN_REFERENCE    = <sync-owner>/cpf_country_reference
-   CPF_PIN_METADATA     = <sync-owner>/cpf_metadata
+   CPF_PIN_THEMES = <sync-owner>/cpf_themes        # cpf-api (PROD)
+   CPF_PIN_THEMES = <sync-owner>/dev_cpf_themes    # dev-cpf-api (DEV)
    ```
 
-   where `<sync-owner>` is the username that published this job.
+   Remove `CPF_LEGACY_PINS` (and the legacy `CPF_PIN_OBSERVATIONS` /
+   `CPF_PIN_METADATA`) from the API content at the same time, then restart it.
+
+**First multi-theme render** (design rollout step 2): on the DEV chain first, then
+promoted.
+
+1. **DEV.** Merge this change into `DEV`; the DEV content redeploys (set up as in
+   [One-time setup](#one-time-setup)). Render it and check the report: every theme
+   published under a `dev_` name.
+2. Grant `dev-cpf-api` viewer access to `dev_cpf_themes`,
+   `dev_cpf_observations_planet`, `dev_cpf_metadata_planet` and
+   `dev_cpf_country_reference`.
+3. On `dev-cpf-api` set `CPF_PIN_THEMES=<sync-owner>/dev_cpf_themes`, remove
+   `CPF_LEGACY_PINS`, restart. `GET /themes` should list Planet; check the DEV app.
+4. **PROD**, only once DEV checks out. Merge the PR `DEV` → `main`; the PROD
+   content redeploys. On it unset `CPF_PILLAR`, `CPF_PIN_OBSERVATIONS` and
+   `CPF_PIN_METADATA`; render it. Grant `cpf-api` viewer access to `cpf_themes`,
+   `cpf_observations_planet`, `cpf_metadata_planet` (and `cpf_country_reference`,
+   if not already granted). On `cpf-api` set
+   `CPF_PIN_THEMES=<sync-owner>/cpf_themes`, remove `CPF_LEGACY_PINS`, restart.
+
+**Adding a theme** (rollout step 4, and every theme after it): list the theme in
+`themes.yaml` on the `DEV` branch of `cpf-indicator-selection` only (with its file
+and `CODEOWNERS` line). Render the DEV content (or wait for its schedule), grant
+`dev-cpf-api` viewer access to `dev_cpf_observations_<id>` and
+`dev_cpf_metadata_<id>`, restart `dev-cpf-api`, then the DEV app, and check the
+theme there. Then promote the selection change (`DEV` → `main`), render the PROD
+content, grant `cpf-api` viewer access to `cpf_observations_<id>` and
+`cpf_metadata_<id>`, and restart the API, then the app.
 
 ## Schedule
 
 Scheduling is configured in the Connect dashboard, **not** in the `.qmd`. On the
 content's **Schedule** panel, pick a cadence (e.g. weekly). Each scheduled render
 re-executes the code and republishes the pins. Connect emails the owner and
-collaborators if a render **fails** — which happens on any hard error (bad YAML,
-FMR down, pin-write failure). Per-indicator fetch failures are isolated and shown
-as warnings in the report; they do not fail the run.
+collaborators if a render **fails** — which happens on any hard error (bad
+`themes.yaml`, FMR down, reference or index write failure) and when any theme was
+not published. A theme is not published if its file fails validation, one of
+its sectors ends up with no indicator data, or one of its pin writes fails; the
+healthy themes are still published, the failed one keeps its previous pins and
+index entry (after a failed write, see the known gap under
+[The pin contract](#the-pin-contract-keep-in-sync-with-cpf-api)), and the last
+cell of the report raises. Per-indicator fetch failures that leave their sector
+with some data are shown as warnings in the report; they do not fail the run.
 
 ## Environment variables (full reference)
 
 | Var | Default | Purpose |
 |---|---|---|
-| `CPF_INDICATOR_YAML` | *(unset → GitHub)* | local enriched-YAML path; else fetched from `WB-DECIS/cpf-indicator-selection` |
-| `CPF_PILLAR` | `planet` | pillar to refresh |
+| `CPF_SELECTION_DIR` | *(unset → GitHub)* | local `cpf-indicator-selection` checkout; else `themes.yaml`, the theme files and `schema/` are fetched from the branch `CPF_SELECTION_REF` names |
+| `CPF_SELECTION_REF` | `main` | branch of `cpf-indicator-selection` to read (`DEV` on the DEV content); ignored when `CPF_SELECTION_DIR` is set |
+| `CPF_THEMES` | *(unset → all)* | comma-separated theme ids to refresh; skipped themes keep their previous index entries |
 | `CPF_TIME_FROM` | `2000` | earliest observation year |
-| `CPF_MAX_INDICATORS` | *(unset → all)* | cap the run to the first N indicators for local testing; a set value publishes a **partial** pin set (report shows a warning) |
+| `CPF_MAX_INDICATORS` | *(unset → all)* | cap each theme to its first N indicators for local testing; a set value publishes a **partial** pin set (report shows a warning) |
 | `CPF_FETCH_PROGRESS_LOG` | *(unset)* | optional file path; also append per-indicator fetch progress here so a `tail -f` can watch a full render live (local testing) |
-| `CPF_ALLOW_PARTIAL_PUBLISH` | *(unset)* | set to `1` to allow a limited run (`CPF_MAX_INDICATORS`) to publish to the `connect` board |
+| `CPF_ALLOW_PARTIAL_PUBLISH` | *(unset)* | set to `1` to allow a limited run (`CPF_THEMES` or `CPF_MAX_INDICATORS`) to publish to the `connect` board |
 | `CPF_PINS_BOARD` | `folder` | `folder` (local) or `connect` |
 | `CPF_PINS_FOLDER` | `data/pins` | local board directory (folder mode) |
-| `CPF_PIN_OBSERVATIONS` | `cpf_observations` | observations pin name |
-| `CPF_PIN_REFERENCE` | `cpf_country_reference` | reference pin name |
-| `CPF_PIN_METADATA` | `cpf_metadata` | metadata pin name |
+| `CPF_PIN_PREFIX` | *(unset → none)* | prepended to every derived and default pin name before owner qualification (`dev_` on the DEV content); must match `^[a-z0-9_]*$` |
+| `CPF_PIN_REFERENCE` | `<prefix>cpf_country_reference` | reference pin name (qualified with the job's account on Connect); an explicit value is used as given, without the prefix |
+| `CPF_PIN_THEMES` | `<prefix>cpf_themes` | themes index pin name (qualified with the job's account on Connect); an explicit value is used as given, without the prefix |
 | `CONNECT_SERVER` / `CONNECT_API_KEY` | *(auto-injected on Connect)* | read by `pins.board_connect()` |

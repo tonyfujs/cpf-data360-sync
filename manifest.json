@@ -20,34 +20,34 @@
   },
   "files": {
     "requirements.txt": {
-      "checksum": "3a1915e6410231d59bd1fd1b74b2ab68"
+      "checksum": "6c466dbef50c51cf6ad6ef9b669a76c7"
     },
     ".gitignore": {
-      "checksum": "02a86ad4d55739793cac0a9513eaf553"
+      "checksum": "d2b3caffeb51bbcc209f01abb7e00fa9"
     },
     "README.md": {
-      "checksum": "aeed58a504fc9df32be513008dc8d756"
+      "checksum": "1b048f5cf7968185e1cdaef8d8227aa9"
     },
     "_quarto.yml": {
       "checksum": "2268c4d1b12a1ee808e3096cc4704880"
     },
     "cpf-data360-sync.qmd": {
-      "checksum": "14592d66f4f6bd2515bbdbfbfe648fb6"
+      "checksum": "02a958de97b16d104b1da10e4dc2ca78"
     },
     "cpf_sync/__init__.py": {
-      "checksum": "0d87f22f6bfa3efa7512e13fe29fa94a"
+      "checksum": "b2b907d689527e74b6fce237886c6c1a"
     },
     "cpf_sync/data360_client.py": {
       "checksum": "f071d90d2890282a9d741d61ca793716"
     },
     "cpf_sync/indicator_yaml.py": {
-      "checksum": "8f1ba660b2c84a954bb713b9ab2cf69f"
+      "checksum": "fdf5dfba0d4906e37140c2ba698c3373"
     },
     "cpf_sync/pin_store.py": {
-      "checksum": "1ab00574918894c04fbafa8dc48a147a"
+      "checksum": "54eede185cea6598e03ab636b369d63c"
     },
     "cpf_sync/pipeline.py": {
-      "checksum": "008ca6c28a8a27f278e3ee4f22a4a369"
+      "checksum": "393dba506ecfd81f6862f841702abc4d"
     },
     "cpf_sync/reference.py": {
       "checksum": "91bf4871c790ee3aaf5e3e70495f1b8c"
@@ -55,29 +55,56 @@
     "cpf_sync/reference_client.py": {
       "checksum": "d6ee9e56b59a72dedc03dab4d226f78d"
     },
+    "cpf_sync/selection.py": {
+      "checksum": "9926ab8742fff6d36947e7efc87b0934"
+    },
     "pyproject.toml": {
       "checksum": "d5dfaa3e98d35b1283a9ad447d95cb3a"
     },
     "requirements-dev.txt": {
       "checksum": "37cbb15d10b73bcf4569bb755ed64190"
     },
-    "tests/fixtures/enriched_planet.yaml": {
-      "checksum": "5953786b23b1b8f4ea3a8132f0edf6f8"
+    "specs/2026-09-25-multi-theme-sync-plan.md": {
+      "checksum": "f7947b98c9816abf7d378122a6d4a71d"
+    },
+    "tests/conftest.py": {
+      "checksum": "80c7fab83bbf07e11052fb88ae966515"
+    },
+    "tests/fixtures/selection/schema/theme.schema.json": {
+      "checksum": "0e123c657b28f09025b917a7130e5689"
+    },
+    "tests/fixtures/selection/schema/themes-index.schema.json": {
+      "checksum": "6d78824789fc141b8d5be9708279681e"
+    },
+    "tests/fixtures/selection/themes.yaml": {
+      "checksum": "04881427239a2b55869e809da07cf9eb"
+    },
+    "tests/fixtures/selection/themes/infrastructure.yaml": {
+      "checksum": "b432af91f7526ad1f117ade4dc8a4e66"
+    },
+    "tests/fixtures/selection/themes/planet.yaml": {
+      "checksum": "7e1920b9b10b652cf0476a4748533a75"
     },
     "tests/test_data360_client.py": {
       "checksum": "c49262d58a3a31cacb33fb5a6ec1d22d"
     },
     "tests/test_indicator_yaml.py": {
-      "checksum": "6b2bc77deaad55742281e8065d0ceef4"
+      "checksum": "7639dfe7b10f6c1b4b23aee2fa2a33ba"
+    },
+    "tests/test_pin_store.py": {
+      "checksum": "22fcb822d9010f729cba1ad5fad5146b"
     },
     "tests/test_pipeline.py": {
-      "checksum": "6f97b24930463109da9572d231cc6428"
+      "checksum": "4d4e39d58172894f53617bc9471bdb10"
     },
     "tests/test_reference.py": {
       "checksum": "d85af8a826590aa2e519a1568f8c91f0"
     },
     "tests/test_reference_client.py": {
       "checksum": "9e68d8cd3affcb94fcfd8ee8d28d008b"
+    },
+    "tests/test_selection.py": {
+      "checksum": "fda1781f200a325dd9bce1bfcd3673a4"
     }
   }
 }

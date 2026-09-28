@@ -24,3 +24,5 @@ fetch-progress.log
 # OS cruft
 .DS_Store
 Thumbs.db
+
+**/*.quarto_ipynb
