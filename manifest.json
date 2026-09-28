@@ -26,13 +26,13 @@
       "checksum": "d2b3caffeb51bbcc209f01abb7e00fa9"
     },
     "README.md": {
-      "checksum": "1b048f5cf7968185e1cdaef8d8227aa9"
+      "checksum": "f3547b31b6ede8998bddb3af41645852"
     },
     "_quarto.yml": {
       "checksum": "2268c4d1b12a1ee808e3096cc4704880"
     },
     "cpf-data360-sync.qmd": {
-      "checksum": "02a958de97b16d104b1da10e4dc2ca78"
+      "checksum": "ba5c0c6650da7a60aeeab5a5c39b806d"
     },
     "cpf_sync/__init__.py": {
       "checksum": "b2b907d689527e74b6fce237886c6c1a"
@@ -50,10 +50,10 @@
       "checksum": "393dba506ecfd81f6862f841702abc4d"
     },
     "cpf_sync/reference.py": {
-      "checksum": "91bf4871c790ee3aaf5e3e70495f1b8c"
+      "checksum": "16f9fcef64047b42dcdcd91ad8032473"
     },
     "cpf_sync/reference_client.py": {
-      "checksum": "d6ee9e56b59a72dedc03dab4d226f78d"
+      "checksum": "688a62f1b30267357a07d5f5b92da523"
     },
     "cpf_sync/selection.py": {
       "checksum": "9926ab8742fff6d36947e7efc87b0934"
