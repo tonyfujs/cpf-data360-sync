@@ -168,7 +168,7 @@ pd.DataFrame(
 ## Country reference (FMR)
 
 A failure here aborts the whole run — the reference is required to filter and
-classify observations.
+classify observations. So does a region with no name in the FMR region codelist.
 
 ```{python}
 #| label: reference

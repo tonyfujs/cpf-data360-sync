@@ -18,9 +18,11 @@ FMR_BASE = "https://fmr.worldbank.org/FMR/ws/public/sdmxapi/rest"
 
 # logical name -> SDMX REST path (structure-type/agency/id/version).
 # Keys match the argument names of reference.load_country_reference(payloads).
+# Region names come from CL_AREA, the codelist H_WB_REGIONS draws its codes from
+# (CL_REF_REGION dropped SSF). "~" is the latest version; "latest" is deprecated.
 FMR_STRUCTURES = {
     "economies": "codelist/WB/CL_REF_ECONOMY/1.0",
-    "regions": "codelist/WB/CL_REF_REGION/2.0",
+    "regions": "codelist/WB/CL_AREA/~",
     "income_groups": "codelist/WB/CL_REF_INCOME_LEVEL/1.0",
     "region_classification": "hierarchy/WB/H_WB_REGIONS/2.1",
     "income_classification": "hierarchy/WB/H_WB_INCOME/2.0",

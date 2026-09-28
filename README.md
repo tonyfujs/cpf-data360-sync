@@ -417,8 +417,8 @@ Scheduling is configured in the Connect dashboard, **not** in the `.qmd`. On the
 content's **Schedule** panel, pick a cadence (e.g. weekly). Each scheduled render
 re-executes the code and republishes the pins. Connect emails the owner and
 collaborators if a render **fails** — which happens on any hard error (bad
-`themes.yaml`, FMR down, reference or index write failure) and when any theme was
-not published. A theme is not published if its file fails validation, one of
+`themes.yaml`, FMR down, a region with no name in the FMR, reference or index
+write failure) and when any theme was not published. A theme is not published if its file fails validation, one of
 its sectors ends up with no indicator data, or one of its pin writes fails; the
 healthy themes are still published, the failed one keeps its previous pins and
 index entry (after a failed write, see the known gap under
