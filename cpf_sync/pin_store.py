@@ -82,7 +82,13 @@ def qualify_pin_name(board, name: str) -> str:
 
 def write_theme(board, theme_id: str, data: pd.DataFrame, metadata: dict,
                 prefix: str = PIN_PREFIX) -> tuple[str, str]:
-    """Publish one theme's two pins; returns ``(observations_pin, metadata_pin)`` as written."""
+    """
+    Publish one theme's two pins; returns ``(observations_pin, metadata_pin)`` as written.
+
+    The two writes are independent, not atomic: if either fails, the
+    observations pin may already hold the new version while the metadata pin
+    does not (README → "The pin contract", known gap).
+    """
     obs_name = qualify_pin_name(board, prefix + OBS_PIN_PREFIX + theme_id)
     meta_name = qualify_pin_name(board, prefix + META_PIN_PREFIX + theme_id)
     board.pin_write(data, obs_name, type="parquet",

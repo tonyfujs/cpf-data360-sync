@@ -121,6 +121,18 @@ by hand).
 `selection` / `records` are intersected with the indicators that actually returned
 data, so observations, selection, and records stay mutually consistent.
 
+**Known gap: a theme's two writes are not atomic.** If a pin write fails, the
+theme is reported as failed and keeps its previous index entry, but
+`cpf_observations_<id>` may already hold the new version while
+`cpf_metadata_<id>` does not. The index lists stable names, so a cpf-api process
+that starts before the next successful render reads the new observations with the
+previous metadata. The render fails, so Connect alerts the owner: re-render until
+it succeeds before restarting cpf-api. The fix is deferred because it changes the
+contract with cpf-api: record each pin's version in the index, and have cpf-api
+read `pin_read(name, version=...)`. Run-specific pin names would pile up Connect
+content items that each need their access set, and pins cannot put a Connect pin
+back to its previous version (Connect refuses to delete the latest one).
+
 Inside `cpf_metadata_<id>`:
 
 - `records` rows — served verbatim by cpf-api's `GET /indicators` — carry
@@ -406,9 +418,11 @@ content's **Schedule** panel, pick a cadence (e.g. weekly). Each scheduled rende
 re-executes the code and republishes the pins. Connect emails the owner and
 collaborators if a render **fails** — which happens on any hard error (bad
 `themes.yaml`, FMR down, reference or index write failure) and when any theme was
-not published. A theme is not published if its file fails validation or one of
-its sectors ends up with no indicator data; the healthy themes are still
-published, the failed one keeps its previous pins and index entry, and the last
+not published. A theme is not published if its file fails validation, one of
+its sectors ends up with no indicator data, or one of its pin writes fails; the
+healthy themes are still published, the failed one keeps its previous pins and
+index entry (after a failed write, see the known gap under
+[The pin contract](#the-pin-contract-keep-in-sync-with-cpf-api)), and the last
 cell of the report raises. Per-indicator fetch failures that leave their sector
 with some data are shown as warnings in the report; they do not fail the run.
 

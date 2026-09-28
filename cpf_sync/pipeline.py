@@ -94,7 +94,7 @@ def build_session():
 
 @dataclass
 class ThemeResult:
-    """What ``run_theme`` did for one theme; ``ok`` is False when nothing was published."""
+    """What ``run_theme`` did for one theme; ``ok=False`` keeps its previous index entry."""
 
     theme_id: str
     theme_name: str
@@ -302,7 +302,9 @@ def run_theme(entry: dict, selection: Selection, ref: pd.DataFrame, board, *,
 
     Never raises for a problem with the theme itself: a validation error, an
     unreadable file, a sector with no data or a failed write is returned as
-    ``ok=False`` with nothing published for the theme.
+    ``ok=False``, and the index keeps the theme's previous entry. Only a failed
+    write can have published anything: the two pin writes are not atomic, so
+    the observations pin may already hold this run's data (``write_theme``).
     """
     result = ThemeResult(theme_id=entry["id"], theme_name=entry["name"], ok=False)
     try:
