@@ -76,7 +76,8 @@ branch of `cpf-indicator-selection` named by `CPF_SELECTION_REF` (`main` by defa
 - `themes.yaml` — the ordered index `{id, name, file}`; its order is the app's tab
   order, and listing a theme publishes it;
 - `themes/<id>.yaml` — one theme's `sectors`, each with a display `name` and its
-  `indicators` (seven fields plus an optional boolean `sector_mean`, default `true`);
+  `indicators` (seven fields plus the optional `sector_mean` (default `true`),
+  `dimensions` and `most_recent` (default `false`));
 - `schema/themes-index.schema.json` and `schema/theme.schema.json` — the JSON Schemas
   both files are validated against, read from the same place as the lists.
 
@@ -86,6 +87,23 @@ ignoring case, spaces and underscores. A broken index fails the run; a broken
 theme file fails only that theme. So does a listed `file` that is not a
 `/`-separated path inside the repository (absolute, or with a `..` part): it is
 refused, not read.
+
+How the per-indicator options shape the observations (`normalize_observations`):
+
+- **`dimensions`** keeps only the rows with the given code in each given dimension
+  (`UNIT_MEASURE`, `SEX`, `AGE`, `URBANISATION`, `COMP_BREAKDOWN_1..3`), before the
+  automatic total filter. A dimension missing from the data, or a code with no rows,
+  fails the indicator with the codes present.
+- **Several series are never averaged.** An indicator that, after `dimensions` and the
+  total filter, still holds several codes of one of those dimensions for a country and
+  period fails with `several series per country and period (<dimension>: <codes>)`: it
+  is reported as `error` in the fetch report and left out of the pins. Fix it by
+  setting `dimensions` in its theme file. Aggregate areas (WLD, regions) are dropped
+  before this check.
+- **`most_recent: true`** keeps each country-year's latest period (the latest month of
+  a monthly series) instead of the year's mean, comparing `TIME_PERIOD` as text, which
+  is right for zero-padded periods such as `2019-01-01`. The flag is also published in
+  `indicator_metadata` for cpf-api, which then always uses the country's latest year.
 
 ## The pin contract (keep in sync with cpf-api)
 
@@ -142,10 +160,11 @@ Inside `cpf_metadata_<id>`:
   `WB_WDI_AG_YLD_CREL_KG`); the report links each indicator name to
   `data360.worldbank.org/en/int/indicator/<id>`.
 - `indicator_metadata` values carry `direction, sector, full_name, sub_category,
-  label, sector_mean` — the fields the analysis layer computes with.
-  `sector_mean: false` keeps an indicator out of its sector's average. It
-  deliberately does **not** carry `indicator_id`, which is presentation-only and
-  belongs on `records`.
+  label, sector_mean, most_recent` — the fields the analysis layer computes with.
+  `sector_mean: false` keeps an indicator out of its sector's average;
+  `most_recent: true` makes cpf-api always use the country's latest year, with no
+  80-country rule and no `>2010` average. `indicator_metadata` deliberately does
+  **not** carry `indicator_id`, which is presentation-only and belongs on `records`.
 
 ## Repository layout
 

@@ -50,6 +50,7 @@ def test_metadata_shape_carries_sector_mean(planet):
         "sub_category": "Production",
         "label": "Cereal yield",
         "sector_mean": True,
+        "most_recent": False,
     }
 
 
@@ -66,8 +67,24 @@ def test_fetch_specs_carry_dataset_and_indicator_ids(planet):
         "short_name": "cereal_yield",
         "dataset_id": "WB_WDI",
         "indicator_id": "WB_WDI_AG_YLD_CREL_KG",
+        "dimensions": {},
+        "most_recent": False,
     }
     assert [s["short_name"] for s in planet.fetch_specs] == planet.selection
+
+
+def test_dimensions_and_most_recent_reach_fetch_specs_and_metadata(selection, theme_docs):
+    doc = copy.deepcopy(theme_docs["planet"])
+    entry = doc["sectors"][0]["indicators"][1]
+    assert entry["short_name"] == "food_price_inflation"
+    entry["dimensions"] = {"UNIT_MEASURE": "PT_GDP", "COMP_BREAKDOWN_1": "_T"}
+    entry["most_recent"] = True
+    sel = _parse(doc, selection)
+    assert sel.fetch_specs[1]["dimensions"] == {"UNIT_MEASURE": "PT_GDP", "COMP_BREAKDOWN_1": "_T"}
+    assert sel.fetch_specs[1]["most_recent"] is True
+    # cpf-api reads most_recent from the metadata pin; dimensions stay in the sync.
+    assert sel.metadata["food_price_inflation"]["most_recent"] is True
+    assert "dimensions" not in sel.metadata["food_price_inflation"]
 
 
 def test_records_keep_the_indicators_endpoint_keys(planet):
@@ -118,6 +135,13 @@ def test_invalid_direction_raises(selection, theme_docs):
 def test_unknown_field_raises(selection, theme_docs):
     bad = copy.deepcopy(theme_docs["planet"])
     bad["sectors"][0]["indicators"][0]["unit"] = "kg"
+    with pytest.raises(ValueError, match="Additional properties are not allowed"):
+        _parse(bad, selection)
+
+
+def test_unknown_dimension_raises(selection, theme_docs):
+    bad = copy.deepcopy(theme_docs["planet"])
+    bad["sectors"][0]["indicators"][0]["dimensions"] = {"UNIT": "PT_GDP"}
     with pytest.raises(ValueError, match="Additional properties are not allowed"):
         _parse(bad, selection)
 

@@ -206,7 +206,15 @@ def fetch_all_observations(
                 spec["dataset_id"], spec["indicator_id"],
                 time_from=time_from, session=session,
             )
-            tidy = normalize_observations(raw, short)
+            if not raw.empty:
+                # Before normalising, so aggregates (WLD, regions) neither drive
+                # the total filter nor trip the several-series check.
+                raw = raw[raw["REF_AREA"].isin(country_codes)]
+            tidy = normalize_observations(
+                raw, short,
+                dimensions=spec.get("dimensions"),
+                most_recent=spec.get("most_recent", False),
+            )
         except Exception as exc:  # isolate one bad indicator from the whole run
             report.append({
                 "short_name": short, "status": "error",
@@ -218,7 +226,6 @@ def fetch_all_observations(
                              "status": "error", "n_rows": 0})
             continue
 
-        tidy = tidy[tidy["country_code"].isin(country_codes)]
         n_rows = int(len(tidy))
         status = "ok" if n_rows else "empty"
         report.append({

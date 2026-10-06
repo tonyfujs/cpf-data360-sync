@@ -18,6 +18,9 @@ Theme file shape (checked against that repository's
             direction: higher_is_better
             label: Cereal yield
             sector_mean: false       # optional, default true
+            dimensions:              # optional: the Data360 series to keep
+              UNIT_MEASURE: PT_GDP
+            most_recent: true        # optional, default false
 
 ``parse_theme`` turns one theme file into the four structures the rest of the
 pipeline consumes.
@@ -35,8 +38,9 @@ class IndicatorSelection:
 
     selection: list[str]          # ordered short_names (list order)
     metadata: dict[str, dict]     # short_name -> {direction, sector, full_name, sub_category,
-                                  #                label, sector_mean}
-    fetch_specs: list[dict]       # [{short_name, dataset_id, indicator_id}]
+                                  #                label, sector_mean, most_recent}
+    fetch_specs: list[dict]       # [{short_name, dataset_id, indicator_id,
+                                  #   dimensions, most_recent}]
     records: list[dict]           # /indicators payload rows:
                                   # [{short_name, indicator_id, full_name, sector,
                                   #   direction, sub_category, label}]
@@ -88,11 +92,14 @@ def parse_theme(doc: dict, theme_id: str, schema: dict) -> IndicatorSelection:
                 "sub_category": entry["group"],
                 "label": entry["label"],
                 "sector_mean": entry.get("sector_mean", True),
+                "most_recent": entry.get("most_recent", False),
             }
             fetch_specs.append({
                 "short_name": short,
                 "dataset_id": entry["dataset_id"],
                 "indicator_id": entry["indicator_id"],
+                "dimensions": entry.get("dimensions", {}),
+                "most_recent": entry.get("most_recent", False),
             })
             records.append({
                 "short_name": short,

@@ -133,3 +133,131 @@ def test_normalize_drops_unparseable_values():
 def test_normalize_empty_returns_empty_with_columns():
     out = normalize_observations(pd.DataFrame(), "ind")
     assert out.empty and list(out.columns) == TIDY_COLUMNS
+
+
+# ── several series per country and period ───────────────────────────────────
+# Shapes from the Infrastructure indicators: a _T total next to its parts,
+# two units, and a raw value / score / rank triple.
+
+_TOTAL_AND_PARTS = [_obs("AAA", "2018", "100", COMP_BREAKDOWN_1="_T")] + [
+    _obs("AAA", "2018", "10", COMP_BREAKDOWN_1=f"UNDRR_C2_{k}") for k in range(7)
+]
+_TWO_UNITS = [
+    _obs("AAA", "2018", "2.5", UNIT_MEASURE="PT_GDP"),
+    _obs("AAA", "2018", "900", UNIT_MEASURE="USD_K_2021"),
+]
+_VALUE_SCORE_RANK = [
+    _obs("AAA", "2018", "0.8", COMP_BREAKDOWN_1="WEF_TTDI_VAL"),
+    _obs("AAA", "2018", "4", COMP_BREAKDOWN_1="WEF_TTDI_SCR"),
+    _obs("AAA", "2018", "60", COMP_BREAKDOWN_1="WEF_TTDI_RNK"),
+]
+_SERIES_CASES = [
+    (_TOTAL_AND_PARTS, {"COMP_BREAKDOWN_1": "_T"}, 100.0),
+    (_TWO_UNITS, {"UNIT_MEASURE": "PT_GDP"}, 2.5),
+    (_VALUE_SCORE_RANK, {"COMP_BREAKDOWN_1": "WEF_TTDI_SCR"}, 4.0),
+]
+
+
+@pytest.mark.parametrize("rows,dimensions,expected", _SERIES_CASES)
+def test_several_series_raise_without_dimensions(rows, dimensions, expected):
+    dim = next(iter(dimensions))
+    with pytest.raises(ValueError, match=rf"several series per country and period \({dim}: "):
+        normalize_observations(pd.DataFrame(rows), "ind")
+
+
+@pytest.mark.parametrize("rows,dimensions,expected", _SERIES_CASES)
+def test_dimensions_select_one_series(rows, dimensions, expected):
+    out = normalize_observations(pd.DataFrame(rows), "ind", dimensions=dimensions)
+    assert len(out) == 1
+    assert out["value"].iloc[0] == pytest.approx(expected)
+
+
+def test_two_dimensions_select_one_series():
+    rows = pd.DataFrame([
+        _obs("AAA", "2018", value, UNIT_MEASURE=unit, COMP_BREAKDOWN_1=part)
+        for unit, part, value in [
+            ("DT", "_T", "120"), ("PS", "_T", "100"), ("10P5PS", "_T", "1.2"),
+            ("10P5PS", "UNDRR_DT", "1.0"), ("10P5PS", "UNDRR_MPS", "0.2"),
+        ]
+    ])
+    out = normalize_observations(
+        rows, "ind", dimensions={"UNIT_MEASURE": "10P5PS", "COMP_BREAKDOWN_1": "_T"},
+    )
+    assert len(out) == 1 and out["value"].iloc[0] == pytest.approx(1.2)
+    # Fixing the unit alone still leaves the deaths / missing / total breakdown.
+    with pytest.raises(ValueError, match=r"\(COMP_BREAKDOWN_1: UNDRR_DT, UNDRR_MPS, _T\)"):
+        normalize_observations(rows, "ind", dimensions={"UNIT_MEASURE": "10P5PS"})
+
+
+def test_dimension_not_in_data_raises():
+    with pytest.raises(ValueError, match="dimension UNIT_MEASURE is not in the data"):
+        normalize_observations(
+            pd.DataFrame([_obs("AAA", "2018", "1")]), "ind", dimensions={"UNIT_MEASURE": "PT_GDP"},
+        )
+
+
+def test_dimension_code_without_rows_raises():
+    with pytest.raises(ValueError, match="no rows with UNIT_MEASURE=PCT; codes present: PT_GDP, USD_K_2021"):
+        normalize_observations(pd.DataFrame(_TWO_UNITS), "ind", dimensions={"UNIT_MEASURE": "PCT"})
+
+
+def test_selection_runs_before_the_total_filter():
+    df = pd.DataFrame([
+        _obs("AAA", "2018", "10", SEX="_T"),
+        _obs("AAA", "2018", "9", SEX="F"),
+        _obs("AAA", "2018", "11", SEX="M"),
+    ])
+    out = normalize_observations(df, "ind", dimensions={"SEX": "F"})
+    assert out["value"].iloc[0] == pytest.approx(9.0)
+
+
+def test_missing_dimension_value_counts_as_a_series():
+    df = pd.DataFrame([
+        _obs("AAA", "2018", "2.5", UNIT_MEASURE="PT_GDP"),
+        _obs("AAA", "2018", "900", UNIT_MEASURE=None),
+    ])
+    with pytest.raises(ValueError, match=r"UNIT_MEASURE: \(missing\), PT_GDP"):
+        normalize_observations(df, "ind")
+
+
+def test_series_without_values_do_not_count():
+    df = pd.DataFrame([
+        _obs("AAA", "2018", "4", COMP_BREAKDOWN_1="WEF_TTDI_SCR"),
+        _obs("AAA", "2018", None, COMP_BREAKDOWN_1="WEF_TTDI_RNK"),
+    ])
+    assert normalize_observations(df, "ind")["value"].iloc[0] == pytest.approx(4.0)
+
+
+def test_rows_differing_only_in_attributes_are_averaged():
+    df = pd.DataFrame([
+        _obs("AAA", "2018", "10", UNIT_MEASURE="PT", OBS_STATUS="A"),
+        _obs("AAA", "2018", "20", UNIT_MEASURE="PT", OBS_STATUS="E"),
+    ])
+    assert normalize_observations(df, "ind")["value"].iloc[0] == pytest.approx(15.0)
+
+
+# ── most_recent ─────────────────────────────────────────────────────────────
+
+def test_most_recent_keeps_each_years_latest_month():
+    rows = [_obs("AAA", f"2018-{m:02d}-01", str(m)) for m in range(1, 13)]
+    rows += [_obs("AAA", "2019-01-01", "50"), _obs("AAA", "2019-02-01", "60")]
+    df = pd.DataFrame(rows)
+    out = normalize_observations(df, "food_price_inflation", most_recent=True)
+    assert out.set_index("year")["value"].to_dict() == {2018: 12.0, 2019: 60.0}
+    # Without the flag the months average out.
+    out = normalize_observations(df, "food_price_inflation")
+    assert out.set_index("year")["value"].to_dict() == {2018: 6.5, 2019: 55.0}
+
+
+def test_most_recent_skips_a_latest_month_without_value():
+    df = pd.DataFrame([_obs("AAA", "2018-11-01", "11"), _obs("AAA", "2018-12-01", "nan")])
+    out = normalize_observations(df, "ind", most_recent=True)
+    assert out["value"].iloc[0] == pytest.approx(11.0)
+
+
+def test_most_recent_leaves_annual_data_unchanged():
+    df = pd.DataFrame([_obs("AAA", "2018", "1"), _obs("AAA", "2019", "2"), _obs("BBB", "2019", "3")])
+    pd.testing.assert_frame_equal(
+        normalize_observations(df, "ind", most_recent=True),
+        normalize_observations(df, "ind"),
+    )
