@@ -26,7 +26,7 @@
       "checksum": "640235114e2e878bbe79fe25bfbb6a0d"
     },
     "README.md": {
-      "checksum": "f511118d8d2cdedfc07a91884d844695"
+      "checksum": "84c9a6ddaf09b01a381c9c2dc047bb61"
     },
     "_quarto.yml": {
       "checksum": "2268c4d1b12a1ee808e3096cc4704880"
@@ -38,16 +38,16 @@
       "checksum": "b2b907d689527e74b6fce237886c6c1a"
     },
     "cpf_sync/data360_client.py": {
-      "checksum": "f071d90d2890282a9d741d61ca793716"
+      "checksum": "bcda2b2d80007b0713ad7ecaafc00368"
     },
     "cpf_sync/indicator_yaml.py": {
-      "checksum": "fdf5dfba0d4906e37140c2ba698c3373"
+      "checksum": "01b8bc42caafc587c12871486f2651ba"
     },
     "cpf_sync/pin_store.py": {
       "checksum": "49b63358ad62b52201a59067ff70800c"
     },
     "cpf_sync/pipeline.py": {
-      "checksum": "35b3be1dde19a76c43e23ddceba63e25"
+      "checksum": "69af9a2a32643c3763bdc4a0bca7b2d1"
     },
     "cpf_sync/reference.py": {
       "checksum": "0e9d7eff5e0113f2e2bb6a6290059287"
@@ -71,7 +71,7 @@
       "checksum": "80c7fab83bbf07e11052fb88ae966515"
     },
     "tests/fixtures/selection/schema/theme.schema.json": {
-      "checksum": "0e123c657b28f09025b917a7130e5689"
+      "checksum": "142d6f6c06933eb58314aa648867f840"
     },
     "tests/fixtures/selection/schema/themes-index.schema.json": {
       "checksum": "6d78824789fc141b8d5be9708279681e"
@@ -86,16 +86,16 @@
       "checksum": "7e1920b9b10b652cf0476a4748533a75"
     },
     "tests/test_data360_client.py": {
-      "checksum": "c49262d58a3a31cacb33fb5a6ec1d22d"
+      "checksum": "5c98c8a2fcbce4590cce829e973dc5cf"
     },
     "tests/test_indicator_yaml.py": {
-      "checksum": "7639dfe7b10f6c1b4b23aee2fa2a33ba"
+      "checksum": "5d619fe8d3a3c597ad6c86c701da5e25"
     },
     "tests/test_pin_store.py": {
       "checksum": "22fcb822d9010f729cba1ad5fad5146b"
     },
     "tests/test_pipeline.py": {
-      "checksum": "12ca9b53cee0ad2d0e8fe52645786944"
+      "checksum": "8e5156f52addbba5937f593ac9f7f624"
     },
     "tests/test_reference.py": {
       "checksum": "dedc40f05dca4ab5160e1edfccdcc8f3"

@@ -76,6 +76,57 @@ def test_fetch_all_observations_marks_empty(monkeypatch):
     assert data.empty and report[0]["status"] == "empty"
 
 
+def test_fetch_all_observations_skips_an_indicator_with_several_series(monkeypatch):
+    def fake_fetch(db, ind, time_from=None, session=None):
+        return pd.DataFrame([
+            {"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "2.5", "UNIT_MEASURE": "PT_GDP"},
+            {"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "900", "UNIT_MEASURE": "USD_K_2021"},
+        ])
+
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", fake_fetch)
+    specs = [
+        {"short_name": "a", "dataset_id": "D", "indicator_id": "I"},
+        {"short_name": "b", "dataset_id": "D", "indicator_id": "I",
+         "dimensions": {"UNIT_MEASURE": "PT_GDP"}},
+    ]
+    data, report = fetch_all_observations(specs, country_codes={"PER"})
+    assert report[0]["status"] == "error"
+    assert "several series" in report[0]["error"] and "UNIT_MEASURE" in report[0]["error"]
+    assert report[1]["status"] == "ok"
+    assert data.to_dict("records") == [
+        {"indicator_short": "b", "country_code": "PER", "year": 2020, "value": 2.5},
+    ]
+
+
+def test_fetch_all_observations_aggregates_cannot_trip_the_series_check(monkeypatch):
+    def fake_fetch(db, ind, time_from=None, session=None):
+        return pd.DataFrame([
+            {"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0", "UNIT_MEASURE": "PT"},
+            {"REF_AREA": "WLD", "TIME_PERIOD": "2020", "OBS_VALUE": "9.0", "UNIT_MEASURE": "PT"},
+            {"REF_AREA": "WLD", "TIME_PERIOD": "2020", "OBS_VALUE": "8.0", "UNIT_MEASURE": "NUM"},
+        ])
+
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", fake_fetch)
+    data, report = fetch_all_observations(
+        [{"short_name": "a", "dataset_id": "D", "indicator_id": "I"}], country_codes={"PER"},
+    )
+    assert report[0]["status"] == "ok"
+    assert data["value"].tolist() == [1.0]
+
+
+def test_fetch_all_observations_passes_most_recent(monkeypatch):
+    monkeypatch.setattr(
+        pipeline, "fetch_indicator_observations",
+        lambda *a, **k: pd.DataFrame([
+            {"REF_AREA": "PER", "TIME_PERIOD": "2020-01-01", "OBS_VALUE": "1.0"},
+            {"REF_AREA": "PER", "TIME_PERIOD": "2020-02-01", "OBS_VALUE": "3.0"},
+        ]),
+    )
+    spec = {"short_name": "a", "dataset_id": "D", "indicator_id": "I", "most_recent": True}
+    data, _ = fetch_all_observations([spec], country_codes={"PER"})
+    assert data["value"].tolist() == [3.0]
+
+
 def test_fetch_all_observations_respects_limit(monkeypatch):
     calls = []
 
