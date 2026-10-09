@@ -189,6 +189,13 @@ indicator is fetched independently; a single bad indicator is isolated and
 reported rather than failing the theme — unless it leaves its sector with no
 data.
 
+Each theme's indicator table shows the query behind every indicator.
+`dataset_id` and `indicator_id` are the `DATABASE_ID` and `INDICATOR` requested
+from Data360, from the earliest year in the configuration. `dimensions` is not
+sent to Data360: it is the theme file's series filter, applied to the downloaded
+rows. Blank means none is set; either way, the automatic total filter (`_T` /
+`_Z`) still applies to the dimensions not listed.
+
 ```{python}
 #| label: themes
 #| output: false
@@ -223,7 +230,8 @@ for r in results:
         )
     if r.report:
         html_table(pd.DataFrame(r.report).reindex(
-            columns=["short_name", "status", "n_rows", "n_countries", "error"]
+            columns=["short_name", "dataset_id", "indicator_id", "dimensions",
+                     "status", "n_rows", "n_countries", "error"]
         ))
         no_data = [x["short_name"] for x in r.report if x["status"] != "ok"]
         if no_data:

@@ -10,8 +10,8 @@ and, for each theme, validates its indicator list, pulls its indicators from the
 the country classification from the **WB SDMX FMR**, shared by every theme, and
 last the themes index `cpf-api` reads. On Connect the document is scheduled to
 re-render on a cadence; each render re-executes the code, so the pins stay fresh.
-It renders an HTML report of what it did (one section per theme: fetch status,
-row counts, timestamp).
+It renders an HTML report of what it did (one section per theme: each
+indicator's Data360 query, fetch status and row counts, timestamp).
 
 The refresh runs on its own schedule, fully decoupled from the API.
 
@@ -165,6 +165,13 @@ Inside `cpf_metadata_<id>`:
   `most_recent: true` makes cpf-api always use the country's latest year, with no
   80-country rule and no `>2010` average. `indicator_metadata` deliberately does
   **not** carry `indicator_id`, which is presentation-only and belongs on `records`.
+- `fetch_report` rows — one per indicator fetched, in list order — carry
+  `short_name, dataset_id, indicator_id, dimensions, status, n_rows, n_countries`,
+  plus `error` when `status` is `error`. `dataset_id` / `indicator_id` are the
+  Data360 `DATABASE_ID` / `INDICATOR` requested; `dimensions` is the theme file's
+  series filter on the downloaded rows, as text (`UNIT_MEASURE=PT_GDP; SEX=_T`, `""`
+  when none is set). They record the query for review, not for computing with; the
+  report's per-theme tables show the same rows.
 
 ## Repository layout
 

@@ -187,7 +187,10 @@ def fetch_all_observations(
 
     Returns the concatenated tidy frame
     ``[indicator_short, country_code, year, value]`` and a per-indicator
-    ``fetch_report``. Per-indicator failures are isolated and reported.
+    ``fetch_report``. Per-indicator failures are isolated and reported. Each
+    report row records the query next to its outcome: ``dataset_id`` and
+    ``indicator_id`` as sent to Data360, and ``dimensions``, the theme file's
+    series filter on the downloaded rows, as ``"DIM=code; DIM=code"`` text.
 
     ``limit`` (if set) caps the run to the first N ``fetch_specs`` — a local
     testing knob (see ``CPF_MAX_INDICATORS``). ``on_progress`` (if set) is called
@@ -201,9 +204,17 @@ def fetch_all_observations(
 
     for i, spec in enumerate(specs, start=1):
         short = spec["short_name"]
+        dimensions = spec.get("dimensions") or {}
+        # The report records the query as used: e.g. "UNIT_MEASURE=PT_GDP; SEX=_T"
+        # (theme-file order) for the dimensions, "" when none is set.
+        query = {
+            "dataset_id": spec["dataset_id"],
+            "indicator_id": spec["indicator_id"],
+            "dimensions": "; ".join(f"{dim}={code}" for dim, code in dimensions.items()),
+        }
         try:
             raw = fetch_indicator_observations(
-                spec["dataset_id"], spec["indicator_id"],
+                query["dataset_id"], query["indicator_id"],
                 time_from=time_from, session=session,
             )
             if not raw.empty:
@@ -212,12 +223,12 @@ def fetch_all_observations(
                 raw = raw[raw["REF_AREA"].isin(country_codes)]
             tidy = normalize_observations(
                 raw, short,
-                dimensions=spec.get("dimensions"),
+                dimensions=dimensions,
                 most_recent=spec.get("most_recent", False),
             )
         except Exception as exc:  # isolate one bad indicator from the whole run
             report.append({
-                "short_name": short, "status": "error",
+                "short_name": short, **query, "status": "error",
                 "error": f"{type(exc).__name__}: {exc}",
                 "n_rows": 0, "n_countries": 0,
             })
@@ -230,6 +241,7 @@ def fetch_all_observations(
         status = "ok" if n_rows else "empty"
         report.append({
             "short_name": short,
+            **query,
             "status": status,
             "n_rows": n_rows,
             "n_countries": int(tidy["country_code"].nunique()),

@@ -127,6 +127,40 @@ def test_fetch_all_observations_passes_most_recent(monkeypatch):
     assert data["value"].tolist() == [3.0]
 
 
+def test_fetch_report_rows_carry_the_query(monkeypatch):
+    requested = []
+
+    def fake_fetch(db, ind, time_from=None, session=None):
+        requested.append((db, ind))
+        if ind == "I_DOWN":
+            raise RuntimeError("network down")
+        if ind == "I_EMPTY":
+            return pd.DataFrame(columns=["REF_AREA", "TIME_PERIOD", "OBS_VALUE"])
+        return pd.DataFrame([{"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0",
+                              "UNIT_MEASURE": "PT", "SEX": "_T"}])
+
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", fake_fetch)
+    specs = [
+        {"short_name": "a", "dataset_id": "D1", "indicator_id": "I_OK",
+         "dimensions": {"UNIT_MEASURE": "PT", "SEX": "_T"}},
+        {"short_name": "b", "dataset_id": "D2", "indicator_id": "I_EMPTY"},
+        {"short_name": "c", "dataset_id": "D3", "indicator_id": "I_DOWN"},
+        {"short_name": "d", "dataset_id": "D1", "indicator_id": "I_OK",
+         "dimensions": {"UNIT_MEASURE": "XX"}},              # no such code: an error row
+    ]
+    _, report = fetch_all_observations(specs, country_codes={"PER"})
+    # Every outcome reports the request actually sent.
+    assert [(r["dataset_id"], r["indicator_id"]) for r in report] == requested
+    assert [(r["status"], r["dimensions"]) for r in report] == [
+        ("ok", "UNIT_MEASURE=PT; SEX=_T"), ("empty", ""),
+        ("error", ""), ("error", "UNIT_MEASURE=XX"),
+    ]
+    assert report[0] == {
+        "short_name": "a", "dataset_id": "D1", "indicator_id": "I_OK",
+        "dimensions": "UNIT_MEASURE=PT; SEX=_T", "status": "ok", "n_rows": 1, "n_countries": 1,
+    }
+
+
 def test_fetch_all_observations_respects_limit(monkeypatch):
     calls = []
 
@@ -294,6 +328,12 @@ def test_run_theme_publishes_both_pins(monkeypatch, selection, folder_board):
         "cereal_yield", "food_price_inflation", "consecutive_dry_days",
         "total_ghg_emissions", "safely_managed_drinking_water",
     ]
+    # The fetch report reaches the pin with each indicator's query.
+    assert meta["fetch_report"][0] == {
+        "short_name": "cereal_yield", "dataset_id": "WB_WDI",
+        "indicator_id": "WB_WDI_AG_YLD_CREL_KG", "dimensions": "",
+        "status": "ok", "n_rows": 1, "n_countries": 1,
+    }
     obs = folder_board.pin_read("cpf_observations_planet")
     assert list(obs.columns) == RAW_COLUMNS + ["region_code", "income_group_code"]
     assert len(obs) == result.n_rows == 5
