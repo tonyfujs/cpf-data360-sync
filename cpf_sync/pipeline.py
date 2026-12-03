@@ -105,7 +105,9 @@ class ThemeResult:
     metadata: dict | None = None
     n_rows: int = 0
     observations_pin: str | None = None
+    observations_version: str | None = None
     metadata_pin: str | None = None
+    metadata_version: str | None = None
     generated_at: str | None = None
 
 
@@ -323,7 +325,8 @@ def run_theme(entry: dict, selection: Selection, ref: pd.DataFrame, board, *,
     unreadable file, a sector with no data or a failed write is returned as
     ``ok=False``, and the index keeps the theme's previous entry. Only a failed
     write can have published anything: the two pin writes are not atomic, so
-    the observations pin may already hold this run's data (``write_theme``).
+    the observations pin may already hold a new version (``write_theme``). The
+    previous entry names the previous versions, so cpf-api is not affected.
     """
     result = ThemeResult(theme_id=entry["id"], theme_name=entry["name"], ok=False)
     try:
@@ -344,9 +347,9 @@ def run_theme(entry: dict, selection: Selection, ref: pd.DataFrame, board, *,
             result.sel, data, result.report, entry["id"], len(country_codes),
             result.generated_at,
         )
-        result.observations_pin, result.metadata_pin = write_theme(
-            board, entry["id"], data, result.metadata,
-        )
+        ((result.observations_pin, result.observations_version),
+         (result.metadata_pin, result.metadata_version)) = write_theme(
+            board, entry["id"], data, result.metadata)
         result.n_rows = int(len(data))
         result.ok = True
     except Exception as exc:  # isolate one bad theme from the others
@@ -355,14 +358,15 @@ def run_theme(entry: dict, selection: Selection, ref: pd.DataFrame, board, *,
 
 
 def build_index(previous: dict | None, themes: list[dict], results: list[ThemeResult],
-                reference_name: str, generated_at: str) -> dict:
+                reference_name: str, reference_version: str, generated_at: str) -> dict:
     """
     The themes index pin payload.
 
     One entry per theme listed in ``themes`` (``themes.yaml`` order, ``order``
-    1-based): this run's pin names for a theme it published, else the theme's
-    entry from the ``previous`` index (failed or skipped this run). A listed
-    theme with neither is left out; a theme no longer listed is dropped.
+    1-based): this run's pin names and versions for a theme it published, else
+    the theme's entry from the ``previous`` index, versions included (failed or
+    skipped this run). A listed theme with neither is left out; a theme no
+    longer listed is dropped.
     """
     previous_entries = {t["theme_id"]: t for t in (previous or {}).get("themes", [])}
     published = {r.theme_id: r for r in results if r.ok}
@@ -372,7 +376,9 @@ def build_index(previous: dict | None, themes: list[dict], results: list[ThemeRe
             r = published[theme["id"]]
             entry = {
                 "theme_id": theme["id"], "theme_name": theme["name"], "order": order,
-                "observations_pin": r.observations_pin, "metadata_pin": r.metadata_pin,
+                "observations_pin": r.observations_pin,
+                "observations_version": r.observations_version,
+                "metadata_pin": r.metadata_pin, "metadata_version": r.metadata_version,
                 "generated_at": r.generated_at,
             }
         elif theme["id"] in previous_entries:
@@ -384,6 +390,7 @@ def build_index(previous: dict | None, themes: list[dict], results: list[ThemeRe
         "schema_version": INDEX_SCHEMA_VERSION,
         "generated_at": generated_at,
         "reference_pin": reference_name,
+        "reference_version": reference_version,
         "themes": entries,
     }
 
@@ -434,8 +441,9 @@ def main() -> list[ThemeResult]:
             print(f"[refresh] theme {entry['id']}: NOT published - {result.error}")
         results.append(result)
 
-    reference_name = write_reference(board, ref)
-    index = build_index(read_index(board), selection.themes, results, reference_name,
+    reference_name, reference_version = write_reference(board, ref)
+    index = build_index(read_index(board), selection.themes, results,
+                        reference_name, reference_version,
                         datetime.now(timezone.utc).isoformat())
     index_name = write_index(board, index)
     print(f"[refresh] published {reference_name} and {index_name}: "

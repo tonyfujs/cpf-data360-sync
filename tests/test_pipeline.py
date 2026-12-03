@@ -320,6 +320,9 @@ def test_run_theme_publishes_both_pins(monkeypatch, selection, folder_board):
     assert result.ok and result.error is None
     assert (result.observations_pin, result.metadata_pin) == (
         "cpf_observations_planet", "cpf_metadata_planet")
+    assert result.observations_version == (
+        folder_board.pin_meta("cpf_observations_planet").version.version)
+    assert result.metadata_version == folder_board.pin_meta("cpf_metadata_planet").version.version
     meta = folder_board.pin_read("cpf_metadata_planet")
     assert meta["theme"] == "planet"
     assert meta["generated_at"] == result.generated_at == "2026-09-25T00:00:00+00:00"
@@ -398,31 +401,42 @@ THEMES = [
 ]
 
 
+REF = ("cpf_country_reference", "ref-v1")
+
+
 def _published(theme_id, owner="", at="2026-09-25T10:00:00+00:00"):
     return ThemeResult(theme_id=theme_id, theme_name=theme_id.title(), ok=True,
                        observations_pin=f"{owner}cpf_observations_{theme_id}",
-                       metadata_pin=f"{owner}cpf_metadata_{theme_id}", generated_at=at)
+                       observations_version=f"obs-{at}",
+                       metadata_pin=f"{owner}cpf_metadata_{theme_id}",
+                       metadata_version=f"meta-{at}", generated_at=at)
 
 
-def test_build_index_lists_names_as_written_in_index_order():
+def test_build_index_lists_names_and_versions_as_written_in_index_order():
     index = build_index(
         None, THEMES,
         [_published("infrastructure", "sync_owner/"), _published("planet", "sync_owner/")],
-        "sync_owner/cpf_country_reference", "2026-09-25T10:05:00+00:00",
+        "sync_owner/cpf_country_reference", "ref-v1", "2026-09-25T10:05:00+00:00",
     )
+    at = "2026-09-25T10:00:00+00:00"
     assert index == {
         "schema_version": 1,
         "generated_at": "2026-09-25T10:05:00+00:00",
         "reference_pin": "sync_owner/cpf_country_reference",
+        "reference_version": "ref-v1",
         "themes": [
             {"theme_id": "planet", "theme_name": "Planet", "order": 1,
              "observations_pin": "sync_owner/cpf_observations_planet",
+             "observations_version": f"obs-{at}",
              "metadata_pin": "sync_owner/cpf_metadata_planet",
-             "generated_at": "2026-09-25T10:00:00+00:00"},
+             "metadata_version": f"meta-{at}",
+             "generated_at": at},
             {"theme_id": "infrastructure", "theme_name": "Infrastructure", "order": 2,
              "observations_pin": "sync_owner/cpf_observations_infrastructure",
+             "observations_version": f"obs-{at}",
              "metadata_pin": "sync_owner/cpf_metadata_infrastructure",
-             "generated_at": "2026-09-25T10:00:00+00:00"},
+             "metadata_version": f"meta-{at}",
+             "generated_at": at},
         ],
     }
 
@@ -430,30 +444,34 @@ def test_build_index_lists_names_as_written_in_index_order():
 def test_build_index_keeps_the_previous_entry_of_a_failed_or_skipped_theme():
     previous = build_index(None, list(reversed(THEMES)),
                            [_published("planet", at="old"), _published("infrastructure", at="old")],
-                           "cpf_country_reference", "old")
+                           *REF, "old")
     failed = ThemeResult(theme_id="infrastructure", theme_name="Infrastructure", ok=False,
                          error="ValueError: boom")
-    index = build_index(previous, THEMES, [_published("planet", at="new"), failed],
-                        "cpf_country_reference", "new")
+    index = build_index(previous, THEMES, [_published("planet", at="new"), failed], *REF, "new")
     assert [(t["theme_id"], t["order"], t["generated_at"]) for t in index["themes"]] == [
         ("planet", 1, "new"), ("infrastructure", 2, "old"),   # order re-numbered from THEMES
     ]
+    # The failed theme keeps the versions of its last publish: if its observations
+    # write succeeded this run, cpf-api still reads the old, matching pair.
+    assert [(t["observations_version"], t["metadata_version"]) for t in index["themes"]] == [
+        ("obs-new", "meta-new"), ("obs-old", "meta-old"),
+    ]
     # CPF_THEMES skipped planet: no result at all, previous entry kept.
-    index = build_index(previous, THEMES, [], "cpf_country_reference", "new")
+    index = build_index(previous, THEMES, [], *REF, "new")
     assert [t["generated_at"] for t in index["themes"]] == ["old", "old"]
 
 
 def test_build_index_drops_themes_no_longer_listed():
     previous = build_index(None, THEMES, [_published("planet"), _published("infrastructure")],
-                           "cpf_country_reference", "old")
-    index = build_index(previous, THEMES[:1], [], "cpf_country_reference", "new")
+                           *REF, "old")
+    index = build_index(previous, THEMES[:1], [], *REF, "new")
     assert [t["theme_id"] for t in index["themes"]] == ["planet"]
 
 
 def test_build_index_leaves_out_a_new_theme_that_failed():
     failed = ThemeResult(theme_id="infrastructure", theme_name="Infrastructure", ok=False,
                          error="ValueError: boom")
-    index = build_index(None, THEMES, [_published("planet"), failed], "cpf_country_reference", "t")
+    index = build_index(None, THEMES, [_published("planet"), failed], *REF, "t")
     assert [t["theme_id"] for t in index["themes"]] == ["planet"]
 
 
@@ -525,6 +543,11 @@ def test_main_publishes_every_theme_then_the_index(run_env):
         ("planet", 1, "cpf_observations_planet"),
         ("infrastructure", 2, "cpf_observations_infrastructure"),
     ]
+    latest = lambda name: run_env.pin_meta(name).version.version  # noqa: E731
+    assert index["reference_version"] == latest("cpf_country_reference")
+    for t in index["themes"]:
+        assert t["observations_version"] == latest(t["observations_pin"])
+        assert t["metadata_version"] == latest(t["metadata_pin"])
     assert run_env.written == [
         "cpf_observations_planet", "cpf_metadata_planet",
         "cpf_observations_infrastructure", "cpf_metadata_infrastructure",

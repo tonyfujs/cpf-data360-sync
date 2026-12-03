@@ -246,8 +246,9 @@ so `cpf-api` never sees an index naming pins this run has not finished writing.
 
 ```{python}
 #| label: publish
-reference_name = write_reference(board, ref)
-index = build_index(read_index(board), selection.themes, results, reference_name,
+reference_name, reference_version = write_reference(board, ref)
+index = build_index(read_index(board), selection.themes, results,
+                    reference_name, reference_version,
                     datetime.now(timezone.utc).isoformat())
 index_name = write_index(board, index)
 ```

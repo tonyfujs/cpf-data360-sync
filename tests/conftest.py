@@ -1,6 +1,7 @@
 """Shared fixtures: the fixture selection checkout and its parsed theme files."""
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pins
 import pytest
@@ -32,9 +33,13 @@ class FakeConnectBoard(BoardRsConnect):
     def __init__(self, user_name: str = "sync_owner"):
         self.user_name = user_name   # shadows the cached property that calls the API
         self.pins: dict[str, object] = {}
+        self.writes: dict[str, int] = {}
 
     def pin_write(self, x, name, type=None, **kwargs):
+        """Store ``x``; like pins, return the written version (``v1``, ``v2``, ... per name)."""
         self.pins[name] = x
+        self.writes[name] = self.writes.get(name, 0) + 1
+        return SimpleNamespace(version=SimpleNamespace(version=f"v{self.writes[name]}"))
 
     def pin_exists(self, name):
         return name in self.pins

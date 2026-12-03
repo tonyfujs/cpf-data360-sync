@@ -13,7 +13,8 @@ and, once per run, shared by every theme:
 
   * ``cpf_country_reference``  – country reference table (parquet)
   * ``cpf_themes``             – the themes index (json), written LAST; it lists
-                                 every pin name exactly as written, and cpf-api
+                                 every pin name exactly as written, with the
+                                 version holding this run's content, and cpf-api
                                  reads the pins through it
 
 Board selection is by environment variable so the same code path serves local
@@ -60,6 +61,15 @@ OBS_PIN_PREFIX = "cpf_observations_"
 META_PIN_PREFIX = "cpf_metadata_"
 
 
+def _write(board, x, name: str, type: str, description: str) -> str:
+    """
+    ``pin_write`` ``x`` as ``name``; returns the version holding it. When the content
+    is unchanged, pins stores no new version and returns the latest one, so the
+    version always exists.
+    """
+    return board.pin_write(x, name, type=type, description=description).version.version
+
+
 def get_board():
     """Return the configured pins board (local folder by default)."""
     import pins
@@ -81,29 +91,29 @@ def qualify_pin_name(board, name: str) -> str:
 
 
 def write_theme(board, theme_id: str, data: pd.DataFrame, metadata: dict,
-                prefix: str = PIN_PREFIX) -> tuple[str, str]:
+                prefix: str = PIN_PREFIX) -> tuple[tuple[str, str], tuple[str, str]]:
     """
-    Publish one theme's two pins; returns ``(observations_pin, metadata_pin)`` as written.
+    Publish one theme's two pins; returns ``((observations_pin, version),
+    (metadata_pin, version))`` as written.
 
-    The two writes are independent, not atomic: if either fails, the
-    observations pin may already hold the new version while the metadata pin
-    does not (README → "The pin contract", known gap).
+    The two writes are independent, not atomic: if the second fails, the
+    observations pin already holds a new version. The index still names the
+    previous versions, so cpf-api keeps reading a matching pair (README →
+    "The pin contract").
     """
     obs_name = qualify_pin_name(board, prefix + OBS_PIN_PREFIX + theme_id)
     meta_name = qualify_pin_name(board, prefix + META_PIN_PREFIX + theme_id)
-    board.pin_write(data, obs_name, type="parquet",
-                    description=f"CPF tidy indicator observations (Data360), theme {theme_id}")
-    board.pin_write(metadata, meta_name, type="json",
-                    description=f"CPF indicator metadata + selection + fetch report, theme {theme_id}")
-    return obs_name, meta_name
+    obs_version = _write(board, data, obs_name, "parquet",
+                         f"CPF tidy indicator observations (Data360), theme {theme_id}")
+    meta_version = _write(board, metadata, meta_name, "json",
+                          f"CPF indicator metadata + selection + fetch report, theme {theme_id}")
+    return (obs_name, obs_version), (meta_name, meta_version)
 
 
-def write_reference(board, ref: pd.DataFrame, name: str = REF_PIN) -> str:
-    """Publish the shared country reference; returns the name written."""
+def write_reference(board, ref: pd.DataFrame, name: str = REF_PIN) -> tuple[str, str]:
+    """Publish the shared country reference; returns ``(name, version)`` as written."""
     name = qualify_pin_name(board, name)
-    board.pin_write(ref, name, type="parquet",
-                    description="CPF country classification reference (FMR)")
-    return name
+    return name, _write(board, ref, name, "parquet", "CPF country classification reference (FMR)")
 
 
 def write_index(board, index: dict, name: str = THEMES_PIN) -> str:
