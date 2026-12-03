@@ -7,6 +7,7 @@ import pins
 import pytest
 
 from cpf_sync import pipeline
+from cpf_sync.data360_client import DATA_URL
 from cpf_sync.indicator_yaml import IndicatorSelection
 from cpf_sync.pipeline import (
     RAW_COLUMNS,
@@ -17,6 +18,7 @@ from cpf_sync.pipeline import (
     check_partial_publish,
     fetch_all_observations,
     make_fetch_progress,
+    resolve_data360_url,
     resolve_indicator_limit,
     resolve_theme_filter,
     run_theme,
@@ -40,7 +42,7 @@ def _ref():
 
 
 def test_fetch_all_observations_filters_aggregates_and_reports(monkeypatch):
-    def fake_fetch(db, ind, time_from=None, session=None):
+    def fake_fetch(db, ind, time_from=None, session=None, base_url=None):
         return pd.DataFrame([
             {"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0"},
             {"REF_AREA": "WLD", "TIME_PERIOD": "2020", "OBS_VALUE": "9.0"},  # aggregate
@@ -77,7 +79,7 @@ def test_fetch_all_observations_marks_empty(monkeypatch):
 
 
 def test_fetch_all_observations_skips_an_indicator_with_several_series(monkeypatch):
-    def fake_fetch(db, ind, time_from=None, session=None):
+    def fake_fetch(db, ind, time_from=None, session=None, base_url=None):
         return pd.DataFrame([
             {"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "2.5", "UNIT_MEASURE": "PT_GDP"},
             {"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "900", "UNIT_MEASURE": "USD_K_2021"},
@@ -99,7 +101,7 @@ def test_fetch_all_observations_skips_an_indicator_with_several_series(monkeypat
 
 
 def test_fetch_all_observations_aggregates_cannot_trip_the_series_check(monkeypatch):
-    def fake_fetch(db, ind, time_from=None, session=None):
+    def fake_fetch(db, ind, time_from=None, session=None, base_url=None):
         return pd.DataFrame([
             {"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0", "UNIT_MEASURE": "PT"},
             {"REF_AREA": "WLD", "TIME_PERIOD": "2020", "OBS_VALUE": "9.0", "UNIT_MEASURE": "PT"},
@@ -130,7 +132,7 @@ def test_fetch_all_observations_passes_most_recent(monkeypatch):
 def test_fetch_report_rows_carry_the_query(monkeypatch):
     requested = []
 
-    def fake_fetch(db, ind, time_from=None, session=None):
+    def fake_fetch(db, ind, time_from=None, session=None, base_url=None):
         requested.append((db, ind))
         if ind == "I_DOWN":
             raise RuntimeError("network down")
@@ -164,7 +166,7 @@ def test_fetch_report_rows_carry_the_query(monkeypatch):
 def test_fetch_all_observations_respects_limit(monkeypatch):
     calls = []
 
-    def fake_fetch(db, ind, time_from=None, session=None):
+    def fake_fetch(db, ind, time_from=None, session=None, base_url=None):
         calls.append(ind)
         return pd.DataFrame([{"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0"}])
 
@@ -184,7 +186,7 @@ def test_fetch_all_observations_limit_none_runs_all(monkeypatch):
 
 
 def test_on_progress_called_once_per_spec_including_errors(monkeypatch):
-    def fetch(db, ind, time_from=None, session=None):
+    def fetch(db, ind, time_from=None, session=None, base_url=None):
         if ind == "I1":
             raise RuntimeError("boom")
         return pd.DataFrame([{"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0"}])
@@ -204,6 +206,45 @@ def test_on_progress_called_once_per_spec_including_errors(monkeypatch):
 ])
 def test_resolve_indicator_limit(raw, expected):
     assert resolve_indicator_limit(raw) == expected
+
+
+PORTAL_URL = "https://data360api.worldbank.org/data360/portal/v1/data"
+
+
+@pytest.mark.parametrize("raw,expected", [
+    (None, DATA_URL), ("", DATA_URL), ("  ", DATA_URL),
+    (PORTAL_URL, PORTAL_URL), (f"  {PORTAL_URL}\n", PORTAL_URL),
+    ("http://localhost:8080/data", "http://localhost:8080/data"),
+])
+def test_resolve_data360_url(raw, expected):
+    assert resolve_data360_url(raw) == expected
+
+
+@pytest.mark.parametrize("raw", ["data360api.worldbank.org/data360/data", "ftp://x/data"])
+def test_resolve_data360_url_rejects_non_http(raw):
+    with pytest.raises(ValueError, match="CPF_DATA360_URL must be an http"):
+        resolve_data360_url(raw)
+
+
+def _url_recording_fetch(urls):
+    def fetch(db, ind, time_from=None, session=None, base_url=None):
+        urls.append(base_url)
+        return pd.DataFrame([{"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0"}])
+    return fetch
+
+
+def test_fetch_all_observations_uses_default_data_url(monkeypatch):
+    urls = []
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _url_recording_fetch(urls))
+    fetch_all_observations(_specs(2), country_codes={"PER"})
+    assert urls == [DATA_URL, DATA_URL]
+
+
+def test_fetch_all_observations_sends_given_data_url(monkeypatch):
+    urls = []
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _url_recording_fetch(urls))
+    fetch_all_observations(_specs(2), country_codes={"PER"}, data_url=PORTAL_URL)
+    assert urls == [PORTAL_URL, PORTAL_URL]
 
 
 def test_make_fetch_progress_writes_stderr(capsys):
@@ -302,7 +343,7 @@ def test_build_snapshot_payload_keeps_list_order_of_surviving_records():
 
 def fake_data360(no_data=()):
     """A fetch_indicator_observations stand-in: one PER row per indicator, except `no_data`."""
-    def fetch(db, ind, time_from=None, session=None):
+    def fetch(db, ind, time_from=None, session=None, base_url=None):
         if ind in no_data:
             return pd.DataFrame(columns=["REF_AREA", "TIME_PERIOD", "OBS_VALUE"])
         return pd.DataFrame([{"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0"}])
@@ -337,6 +378,15 @@ def test_run_theme_publishes_both_pins(monkeypatch, selection, folder_board):
     obs = folder_board.pin_read("cpf_observations_planet")
     assert list(obs.columns) == RAW_COLUMNS + ["region_code", "income_group_code"]
     assert len(obs) == result.n_rows == 5
+
+
+def test_run_theme_fetches_from_given_data_url(monkeypatch, selection, folder_board):
+    urls = []
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _url_recording_fetch(urls))
+    result = run_theme(_entry(selection, "planet"), selection, _ref(), folder_board,
+                       data_url=PORTAL_URL)
+    assert result.ok
+    assert urls and set(urls) == {PORTAL_URL}
 
 
 def test_same_short_name_in_two_themes_stays_per_theme(monkeypatch, selection, folder_board):

@@ -460,6 +460,7 @@ with some data are shown as warnings in the report; they do not fail the run.
 | `CPF_SELECTION_REF` | `main` | branch of `cpf-indicator-selection` to read (`DEV` on the DEV content); ignored when `CPF_SELECTION_DIR` is set |
 | `CPF_THEMES` | *(unset → all)* | comma-separated theme ids to refresh; skipped themes keep their previous index entries |
 | `CPF_TIME_FROM` | `2000` | earliest observation year |
+| `CPF_DATA360_URL` | `https://data360api.worldbank.org/data360/data` | full Data360 data endpoint URL, used as given (e.g. `https://data360api.worldbank.org/data360/portal/v1/data`); must start with `http://` or `https://` |
 | `CPF_MAX_INDICATORS` | *(unset → all)* | cap each theme to its first N indicators for local testing; a set value publishes a **partial** pin set (report shows a warning) |
 | `CPF_FETCH_PROGRESS_LOG` | *(unset)* | optional file path; also append per-indicator fetch progress here so a `tail -f` can watch a full render live (local testing) |
 | `CPF_ALLOW_PARTIAL_PUBLISH` | *(unset)* | set to `1` to allow a limited run (`CPF_THEMES` or `CPF_MAX_INDICATORS`) to publish to the `connect` board |

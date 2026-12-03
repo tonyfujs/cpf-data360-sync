@@ -61,6 +61,7 @@ from cpf_sync.pipeline import (
     check_partial_publish,
     make_fetch_progress,
     raise_for_failed_themes,
+    resolve_data360_url,
     resolve_indicator_limit,
     resolve_theme_filter,
     run_theme,
@@ -88,6 +89,7 @@ SELECTION_REF = os.getenv("CPF_SELECTION_REF") or DEFAULT_SELECTION_REF  # ignor
 MAX_INDICATORS = resolve_indicator_limit(os.getenv("CPF_MAX_INDICATORS"))  # local-testing cap
 ONLY_THEMES = resolve_theme_filter(os.getenv("CPF_THEMES"))
 PROGRESS_LOG = os.getenv("CPF_FETCH_PROGRESS_LOG")  # optional tail-able progress log
+DATA360_URL = resolve_data360_url(os.getenv("CPF_DATA360_URL"))  # fails here on a bad URL
 
 # Refuse a partial publish to Connect before fetching anything.
 check_partial_publish(BOARD_TARGET, MAX_INDICATORS, ONLY_THEMES,
@@ -113,6 +115,7 @@ pd.DataFrame(
     [
         ("Themes (CPF_THEMES)", ", ".join(ONLY_THEMES) if ONLY_THEMES else "all listed"),
         ("Earliest year (CPF_TIME_FROM)", TIME_FROM),
+        ("Data360 endpoint (CPF_DATA360_URL)", DATA360_URL),
         ("Pins board (CPF_PINS_BOARD)", BOARD_TARGET),
         ("Max indicators per theme (CPF_MAX_INDICATORS)",
             MAX_INDICATORS if MAX_INDICATORS else "all (full refresh)"),
@@ -202,7 +205,7 @@ rows. Blank means none is set; either way, the automatic total filter (`_T` /
 progress = make_fetch_progress(PROGRESS_LOG)
 results = [
     run_theme(entry, selection, ref, board, session=session, time_from=TIME_FROM,
-              limit=MAX_INDICATORS, on_progress=progress)
+              limit=MAX_INDICATORS, on_progress=progress, data_url=DATA360_URL)
     for entry in entries
 ]
 ```
