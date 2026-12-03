@@ -26,6 +26,8 @@ Environment variables:
   * ``CPF_THEMES``          – comma-separated theme ids to refresh (default all);
                               skipped themes keep their previous index entries
   * ``CPF_TIME_FROM``       – earliest year to fetch (default 2000)
+  * ``CPF_DATA360_URL``     – full Data360 data endpoint URL, used as given
+                              (default ``data360_client.DATA_URL``)
   * ``CPF_MAX_INDICATORS``  – cap each theme to its first N indicators for local
                               testing (unset/<=0 = all). A set value publishes a
                               PARTIAL pin set — see the qmd report warning.
@@ -46,7 +48,11 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from cpf_sync.data360_client import fetch_indicator_observations, normalize_observations
+from cpf_sync.data360_client import (
+    DATA_URL,
+    fetch_indicator_observations,
+    normalize_observations,
+)
 from cpf_sync.indicator_yaml import IndicatorSelection, parse_theme
 from cpf_sync.pin_store import (
     get_board,
@@ -136,6 +142,21 @@ def check_partial_publish(board_target: str, limit: int | None,
         )
 
 
+def resolve_data360_url(raw: str | None) -> str:
+    """
+    Parse ``CPF_DATA360_URL``, the full Data360 data endpoint URL. Unset/blank
+    means ``DATA_URL``. Anything not ``http(s)://`` raises ``ValueError`` before
+    any fetch: the per-indicator isolation would otherwise hide a bad URL behind
+    every theme failing for lack of data.
+    """
+    url = (raw or "").strip()
+    if not url:
+        return DATA_URL
+    if not url.startswith(("http://", "https://")):
+        raise ValueError(f"CPF_DATA360_URL must be an http(s):// URL, got {url!r}")
+    return url
+
+
 def resolve_indicator_limit(raw: str | None) -> int | None:
     """
     Parse ``CPF_MAX_INDICATORS``. A positive int caps the run to the first N
@@ -181,6 +202,7 @@ def fetch_all_observations(
     time_from: int = DEFAULT_TIME_FROM,
     limit: int | None = None,
     on_progress: Callable[[dict], None] | None = None,
+    data_url: str = DATA_URL,
 ) -> tuple[pd.DataFrame, list[dict]]:
     """
     Fetch + normalise every indicator, filtered to reference countries.
@@ -195,7 +217,8 @@ def fetch_all_observations(
     ``limit`` (if set) caps the run to the first N ``fetch_specs`` — a local
     testing knob (see ``CPF_MAX_INDICATORS``). ``on_progress`` (if set) is called
     once per indicator with an event dict ``{i, n, short_name, status, n_rows}``
-    (``n`` is the post-limit count); see ``make_fetch_progress``.
+    (``n`` is the post-limit count); see ``make_fetch_progress``. ``data_url``
+    is the Data360 data endpoint (see ``CPF_DATA360_URL``).
     """
     specs = fetch_specs if limit is None else fetch_specs[:limit]
     n = len(specs)
@@ -215,7 +238,7 @@ def fetch_all_observations(
         try:
             raw = fetch_indicator_observations(
                 query["dataset_id"], query["indicator_id"],
-                time_from=time_from, session=session,
+                time_from=time_from, session=session, base_url=data_url,
             )
             if not raw.empty:
                 # Before normalising, so aggregates (WLD, regions) neither drive
@@ -315,7 +338,7 @@ def sectors_without_data(sel, data: pd.DataFrame, report: list[dict]) -> list[st
 def run_theme(entry: dict, selection: Selection, ref: pd.DataFrame, board, *,
               session=None, time_from: int = DEFAULT_TIME_FROM, limit: int | None = None,
               on_progress: Callable[[dict], None] | None = None,
-              generated_at: str | None = None) -> ThemeResult:
+              generated_at: str | None = None, data_url: str = DATA_URL) -> ThemeResult:
     """
     Validate, fetch and publish one theme (``entry`` is its ``themes.yaml`` row).
 
@@ -332,7 +355,7 @@ def run_theme(entry: dict, selection: Selection, ref: pd.DataFrame, board, *,
         country_codes = set(ref["country_code"].dropna())
         data, result.report = fetch_all_observations(
             result.sel.fetch_specs, country_codes, session=session, time_from=time_from,
-            limit=limit, on_progress=on_progress,
+            limit=limit, on_progress=on_progress, data_url=data_url,
         )
         data = assemble_data(data, ref, result.sel.metadata)
         empty = sectors_without_data(result.sel, data, result.report)
@@ -405,6 +428,8 @@ def main() -> list[ThemeResult]:
     limit = resolve_indicator_limit(os.getenv("CPF_MAX_INDICATORS"))
     only = resolve_theme_filter(os.getenv("CPF_THEMES"))
     check_partial_publish(board_target, limit, only, os.getenv("CPF_ALLOW_PARTIAL_PUBLISH"))
+    data_url = resolve_data360_url(os.getenv("CPF_DATA360_URL"))
+    print(f"[refresh] Data360 endpoint: {data_url}")
     if limit is not None:
         print(f"[refresh] LIMIT ACTIVE - first {limit} indicators per theme "
               f"(CPF_MAX_INDICATORS); pins will be PARTIAL")
@@ -425,7 +450,7 @@ def main() -> list[ThemeResult]:
     for entry in entries:
         print(f"[refresh] theme {entry['id']}: fetching Data360 observations ...")
         result = run_theme(entry, selection, ref, board, session=session, limit=limit,
-                           on_progress=progress)
+                           on_progress=progress, data_url=data_url)
         if result.ok:
             print(f"[refresh] theme {entry['id']}: published {result.observations_pin}, "
                   f"{result.metadata_pin} ({result.n_rows} rows, "

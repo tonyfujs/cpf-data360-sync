@@ -26,13 +26,13 @@
       "checksum": "640235114e2e878bbe79fe25bfbb6a0d"
     },
     "README.md": {
-      "checksum": "e8bdc6321de4dc3dffac0fcc7406e077"
+      "checksum": "b89d3b3bc1a0f1b58e4396b40d636910"
     },
     "_quarto.yml": {
       "checksum": "2268c4d1b12a1ee808e3096cc4704880"
     },
     "cpf-data360-sync.qmd": {
-      "checksum": "73e0682444364eb35a1bec4519ebbf86"
+      "checksum": "6e52ad5a5024aba78ff3e221eea19b97"
     },
     "cpf_sync/__init__.py": {
       "checksum": "b2b907d689527e74b6fce237886c6c1a"
@@ -47,7 +47,7 @@
       "checksum": "49b63358ad62b52201a59067ff70800c"
     },
     "cpf_sync/pipeline.py": {
-      "checksum": "bb48f8decb76259d541a903b22d6b11e"
+      "checksum": "f728725522b42db3b6702ff183277335"
     },
     "cpf_sync/reference.py": {
       "checksum": "0e9d7eff5e0113f2e2bb6a6290059287"
@@ -95,7 +95,7 @@
       "checksum": "22fcb822d9010f729cba1ad5fad5146b"
     },
     "tests/test_pipeline.py": {
-      "checksum": "14e7862d08a9c963fcd33eaf1aa54842"
+      "checksum": "f380b274a69529e290de43e2fe6f36ab"
     },
     "tests/test_reference.py": {
       "checksum": "dedc40f05dca4ab5160e1edfccdcc8f3"
