@@ -63,9 +63,11 @@ flowchart LR
 > changes, and the known sharp edges — is documented once, in
 > [cpf-report → System architecture](https://github.com/WB-DECIS/cpf-report#system-architecture).**
 >
-> The one most likely to bite you here: a green render **does not** refresh a running
-> `cpf-api`. That service loads the pins once at process start, so the Connect content has to
-> be restarted before new data reaches the app.
+> The one most likely to bite you here: a green render reaches a running `cpf-api` only once
+> it reloads. `cpf-api` checks this job's themes index every `CPF_RELOAD_SECONDS` (default 300)
+> and reloads when it changes; a `cpf-api` from before that change loads the pins once at
+> process start and has to be restarted. `cpf-report` still loads its theme and indicator
+> lists once per process: restart it after adding a theme or a sector.
 
 ## The selection contract (keep in sync with cpf-indicator-selection)
 
@@ -116,13 +118,20 @@ themes index, which `cpf-api` reads first (by the name in its `CPF_PIN_THEMES`):
 | `cpf_observations_<id>` | parquet | columns `sector, indicator, indicator_short, country_code, country, year, value, region_code, income_group_code` |
 | `cpf_metadata_<id>` | json | keys `indicator_metadata, selection, records, generated_at, theme, n_countries_reference, fetch_report` |
 | `cpf_country_reference` | parquet | columns `country_code, country_name, region_code, region, income_group_code, income_group` |
-| `cpf_themes` | json | `{schema_version: 1, generated_at, reference_pin, themes: [{theme_id, theme_name, order, observations_pin, metadata_pin, generated_at}]}` |
+| `cpf_themes` | json | `{schema_version: 1, generated_at, reference_pin, reference_version, themes: [{theme_id, theme_name, order, observations_pin, observations_version, metadata_pin, metadata_version, generated_at}]}` |
 
 **Pin names follow the board.** pins-python accepts only `owner/name` on Connect
 and only bare names on a folder board. On Connect the job qualifies every bare
 name with its own account (`<sync-owner>/cpf_themes`, …); on a folder board the
 names stay bare. The index lists every name **exactly as written**, and `cpf-api`
 uses them verbatim.
+
+**The index pins each version.** Next to every pin name, the index records the
+version that holds this run's content (`*_version`), and `cpf-api` reads each pin
+at that version, not the latest one. A pin whose content did not change gets no new
+version: pins skips the write and the index names the existing version. An index
+written before versions were recorded has no `*_version` keys; `cpf-api` then reads
+the latest version.
 
 `CPF_PIN_PREFIX` (unset on PROD, `dev_` on DEV) is prepended to every derived and
 default name before that qualification, so the DEV content writes
@@ -139,17 +148,14 @@ by hand).
 `selection` / `records` are intersected with the indicators that actually returned
 data, so observations, selection, and records stay mutually consistent.
 
-**Known gap: a theme's two writes are not atomic.** If a pin write fails, the
-theme is reported as failed and keeps its previous index entry, but
-`cpf_observations_<id>` may already hold the new version while
-`cpf_metadata_<id>` does not. The index lists stable names, so a cpf-api process
-that starts before the next successful render reads the new observations with the
-previous metadata. The render fails, so Connect alerts the owner: re-render until
-it succeeds before restarting cpf-api. The fix is deferred because it changes the
-contract with cpf-api: record each pin's version in the index, and have cpf-api
-read `pin_read(name, version=...)`. Run-specific pin names would pile up Connect
-content items that each need their access set, and pins cannot put a Connect pin
-back to its previous version (Connect refuses to delete the latest one).
+**A theme's two writes are not atomic, but its index entry is.** If a pin write
+fails, the theme is reported as failed and keeps its previous index entry, versions
+included. `cpf_observations_<id>` may already hold a new version, but the index
+still names the previous one, so `cpf-api` keeps reading the previous, matching
+pair. The render fails, so Connect alerts the owner; the next successful render
+publishes both pins and a new entry. Pinning versions in the index, rather than
+writing run-specific pin names, avoids piling up Connect content items that each
+need their access set.
 
 Inside `cpf_metadata_<id>`:
 
@@ -432,10 +438,11 @@ promoted.
 `themes.yaml` on the `DEV` branch of `cpf-indicator-selection` only (with its file
 and `CODEOWNERS` line). Render the DEV content (or wait for its schedule), grant
 `dev-cpf-api` viewer access to `dev_cpf_observations_<id>` and
-`dev_cpf_metadata_<id>`, restart `dev-cpf-api`, then the DEV app, and check the
-theme there. Then promote the selection change (`DEV` → `main`), render the PROD
-content, grant `cpf-api` viewer access to `cpf_observations_<id>` and
-`cpf_metadata_<id>`, and restart the API, then the app.
+`dev_cpf_metadata_<id>`, wait for `dev-cpf-api` to reload (up to its
+`CPF_RELOAD_SECONDS`; restart it if it predates the reload), restart the DEV app,
+and check the theme there. Then promote the selection change (`DEV` → `main`),
+render the PROD content, grant `cpf-api` viewer access to `cpf_observations_<id>`
+and `cpf_metadata_<id>`, wait for the API to reload, and restart the app.
 
 ## Schedule
 
@@ -447,7 +454,7 @@ collaborators if a render **fails** — which happens on any hard error (bad
 write failure) and when any theme was not published. A theme is not published if its file fails validation, one of
 its sectors ends up with no indicator data, or one of its pin writes fails; the
 healthy themes are still published, the failed one keeps its previous pins and
-index entry (after a failed write, see the known gap under
+index entry (after a failed write, see
 [The pin contract](#the-pin-contract-keep-in-sync-with-cpf-api)), and the last
 cell of the report raises. Per-indicator fetch failures that leave their sector
 with some data are shown as warnings in the report; they do not fail the run.

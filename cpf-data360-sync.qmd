@@ -246,15 +246,15 @@ so `cpf-api` never sees an index naming pins this run has not finished writing.
 
 ```{python}
 #| label: publish
-reference_name = write_reference(board, ref)
-index = build_index(read_index(board), selection.themes, results, reference_name,
+reference = write_reference(board, ref)
+index = build_index(read_index(board), selection.themes, results, reference,
                     datetime.now(timezone.utc).isoformat())
 index_name = write_index(board, index)
 ```
 
 ```{python}
 #| output: asis
-print(f"Published **{reference_name}** and **{index_name}** to the "
+print(f"Published **{reference.name}** and **{index_name}** to the "
       f"`{BOARD_TARGET}` board. The index lists: "
       + (", ".join(f"`{t['theme_id']}`" for t in index["themes"]) or "no themes") + ".")
 ```
