@@ -22,7 +22,6 @@ from cpf_sync.pipeline import (
     run_theme,
     select_themes,
 )
-from cpf_sync.pin_store import WrittenPin
 
 SELECTION_DIR = Path(__file__).parent / "fixtures" / "selection"
 
@@ -402,7 +401,7 @@ THEMES = [
 ]
 
 
-REF = WrittenPin("cpf_country_reference", "ref-v1")
+REF = ("cpf_country_reference", "ref-v1")
 
 
 def _published(theme_id, owner="", at="2026-09-25T10:00:00+00:00"):
@@ -417,7 +416,7 @@ def test_build_index_lists_names_and_versions_as_written_in_index_order():
     index = build_index(
         None, THEMES,
         [_published("infrastructure", "sync_owner/"), _published("planet", "sync_owner/")],
-        WrittenPin("sync_owner/cpf_country_reference", "ref-v1"), "2026-09-25T10:05:00+00:00",
+        "sync_owner/cpf_country_reference", "ref-v1", "2026-09-25T10:05:00+00:00",
     )
     at = "2026-09-25T10:00:00+00:00"
     assert index == {
@@ -445,10 +444,10 @@ def test_build_index_lists_names_and_versions_as_written_in_index_order():
 def test_build_index_keeps_the_previous_entry_of_a_failed_or_skipped_theme():
     previous = build_index(None, list(reversed(THEMES)),
                            [_published("planet", at="old"), _published("infrastructure", at="old")],
-                           REF, "old")
+                           *REF, "old")
     failed = ThemeResult(theme_id="infrastructure", theme_name="Infrastructure", ok=False,
                          error="ValueError: boom")
-    index = build_index(previous, THEMES, [_published("planet", at="new"), failed], REF, "new")
+    index = build_index(previous, THEMES, [_published("planet", at="new"), failed], *REF, "new")
     assert [(t["theme_id"], t["order"], t["generated_at"]) for t in index["themes"]] == [
         ("planet", 1, "new"), ("infrastructure", 2, "old"),   # order re-numbered from THEMES
     ]
@@ -458,21 +457,21 @@ def test_build_index_keeps_the_previous_entry_of_a_failed_or_skipped_theme():
         ("obs-new", "meta-new"), ("obs-old", "meta-old"),
     ]
     # CPF_THEMES skipped planet: no result at all, previous entry kept.
-    index = build_index(previous, THEMES, [], REF, "new")
+    index = build_index(previous, THEMES, [], *REF, "new")
     assert [t["generated_at"] for t in index["themes"]] == ["old", "old"]
 
 
 def test_build_index_drops_themes_no_longer_listed():
     previous = build_index(None, THEMES, [_published("planet"), _published("infrastructure")],
-                           REF, "old")
-    index = build_index(previous, THEMES[:1], [], REF, "new")
+                           *REF, "old")
+    index = build_index(previous, THEMES[:1], [], *REF, "new")
     assert [t["theme_id"] for t in index["themes"]] == ["planet"]
 
 
 def test_build_index_leaves_out_a_new_theme_that_failed():
     failed = ThemeResult(theme_id="infrastructure", theme_name="Infrastructure", ok=False,
                          error="ValueError: boom")
-    index = build_index(None, THEMES, [_published("planet"), failed], REF, "t")
+    index = build_index(None, THEMES, [_published("planet"), failed], *REF, "t")
     assert [t["theme_id"] for t in index["themes"]] == ["planet"]
 
 

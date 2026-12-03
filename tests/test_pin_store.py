@@ -9,7 +9,6 @@ from cpf_sync import pin_store
 from cpf_sync.pin_store import (
     REF_PIN,
     THEMES_PIN,
-    WrittenPin,
     qualify_pin_name,
     read_index,
     resolve_pin_prefix,
@@ -26,7 +25,7 @@ def _obs():
 
 def _names(written):
     """The names of a ``write_theme`` result."""
-    return tuple(pin.name for pin in written)
+    return tuple(name for name, _ in written)
 
 
 def test_default_shared_pin_names():
@@ -47,19 +46,20 @@ def test_connect_board_keeps_names_that_already_have_an_owner(connect_board):
 
 
 def test_write_theme_on_a_folder_board(folder_board):
-    obs, meta = write_theme(folder_board, "planet", _obs(), {"theme": "planet"})
-    assert (obs.name, meta.name) == ("cpf_observations_planet", "cpf_metadata_planet")
-    assert obs.version == folder_board.pin_meta("cpf_observations_planet").version.version
-    assert meta.version == folder_board.pin_meta("cpf_metadata_planet").version.version
-    assert folder_board.pin_read("cpf_observations_planet", version=obs.version).equals(_obs())
-    assert folder_board.pin_read("cpf_metadata_planet", version=meta.version) == {"theme": "planet"}
+    (obs_name, obs_version), (meta_name, meta_version) = write_theme(
+        folder_board, "planet", _obs(), {"theme": "planet"})
+    assert (obs_name, meta_name) == ("cpf_observations_planet", "cpf_metadata_planet")
+    assert obs_version == folder_board.pin_meta("cpf_observations_planet").version.version
+    assert meta_version == folder_board.pin_meta("cpf_metadata_planet").version.version
+    assert folder_board.pin_read("cpf_observations_planet", version=obs_version).equals(_obs())
+    assert folder_board.pin_read("cpf_metadata_planet", version=meta_version) == {"theme": "planet"}
 
 
 def test_write_theme_on_connect_returns_qualified_names(connect_board):
     written = write_theme(connect_board, "infrastructure", _obs(), {"theme": "infrastructure"})
-    assert written == (WrittenPin("sync_owner/cpf_observations_infrastructure", "v1"),
-                       WrittenPin("sync_owner/cpf_metadata_infrastructure", "v1"))
-    assert set(connect_board.pins) == {pin.name for pin in written}
+    assert written == (("sync_owner/cpf_observations_infrastructure", "v1"),
+                       ("sync_owner/cpf_metadata_infrastructure", "v1"))
+    assert set(connect_board.pins) == set(_names(written))
 
 
 def test_rewriting_unchanged_content_returns_the_existing_version(folder_board):
@@ -71,10 +71,10 @@ def test_rewriting_unchanged_content_returns_the_existing_version(folder_board):
 
 def test_write_reference_returns_the_name_and_version_written(folder_board, connect_board):
     ref = pd.DataFrame({"country_code": ["PER"]})
-    written = write_reference(folder_board, ref)
-    assert written.name == "cpf_country_reference"
-    assert written.version == folder_board.pin_meta("cpf_country_reference").version.version
-    assert write_reference(connect_board, ref) == WrittenPin("sync_owner/cpf_country_reference", "v1")
+    name, version = write_reference(folder_board, ref)
+    assert name == "cpf_country_reference"
+    assert version == folder_board.pin_meta("cpf_country_reference").version.version
+    assert write_reference(connect_board, ref) == ("sync_owner/cpf_country_reference", "v1")
     assert folder_board.pin_read("cpf_country_reference").equals(ref)
 
 
@@ -123,7 +123,7 @@ def test_no_prefix_keeps_todays_names(pin_env, folder_board):
 def test_prefix_comes_before_owner_qualification(pin_env, connect_board):
     store = pin_env(CPF_PIN_PREFIX="dev_")
     assert store.write_index(connect_board, {"themes": []}) == "sync_owner/dev_cpf_themes"
-    assert store.write_reference(connect_board, pd.DataFrame()).name == (
+    assert store.write_reference(connect_board, pd.DataFrame())[0] == (
         "sync_owner/dev_cpf_country_reference")
     assert _names(store.write_theme(connect_board, "planet", _obs(), {})) == (
         "sync_owner/dev_cpf_observations_planet", "sync_owner/dev_cpf_metadata_planet")

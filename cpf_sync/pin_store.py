@@ -41,7 +41,6 @@ from __future__ import annotations
 
 import os
 import re
-from dataclasses import dataclass
 
 import pandas as pd
 
@@ -62,21 +61,13 @@ OBS_PIN_PREFIX = "cpf_observations_"
 META_PIN_PREFIX = "cpf_metadata_"
 
 
-@dataclass(frozen=True)
-class WrittenPin:
-    """A pin as written: its name, and the version that holds the content written."""
-
-    name: str
-    version: str
-
-
-def _write(board, x, name: str, type: str, description: str) -> WrittenPin:
+def _write(board, x, name: str, type: str, description: str) -> str:
     """
-    ``pin_write`` ``x`` as ``name``. When the content is unchanged, pins stores no
-    new version and returns the latest one, so the version always exists.
+    ``pin_write`` ``x`` as ``name``; returns the version holding it. When the content
+    is unchanged, pins stores no new version and returns the latest one, so the
+    version always exists.
     """
-    meta = board.pin_write(x, name, type=type, description=description)
-    return WrittenPin(name, meta.version.version)
+    return board.pin_write(x, name, type=type, description=description).version.version
 
 
 def get_board():
@@ -100,9 +91,10 @@ def qualify_pin_name(board, name: str) -> str:
 
 
 def write_theme(board, theme_id: str, data: pd.DataFrame, metadata: dict,
-                prefix: str = PIN_PREFIX) -> tuple[WrittenPin, WrittenPin]:
+                prefix: str = PIN_PREFIX) -> tuple[tuple[str, str], tuple[str, str]]:
     """
-    Publish one theme's two pins; returns ``(observations, metadata)`` as written.
+    Publish one theme's two pins; returns ``((observations_pin, version),
+    (metadata_pin, version))`` as written.
 
     The two writes are independent, not atomic: if the second fails, the
     observations pin already holds a new version. The index still names the
@@ -111,17 +103,17 @@ def write_theme(board, theme_id: str, data: pd.DataFrame, metadata: dict,
     """
     obs_name = qualify_pin_name(board, prefix + OBS_PIN_PREFIX + theme_id)
     meta_name = qualify_pin_name(board, prefix + META_PIN_PREFIX + theme_id)
-    obs = _write(board, data, obs_name, "parquet",
-                 f"CPF tidy indicator observations (Data360), theme {theme_id}")
-    meta = _write(board, metadata, meta_name, "json",
-                  f"CPF indicator metadata + selection + fetch report, theme {theme_id}")
-    return obs, meta
+    obs_version = _write(board, data, obs_name, "parquet",
+                         f"CPF tidy indicator observations (Data360), theme {theme_id}")
+    meta_version = _write(board, metadata, meta_name, "json",
+                          f"CPF indicator metadata + selection + fetch report, theme {theme_id}")
+    return (obs_name, obs_version), (meta_name, meta_version)
 
 
-def write_reference(board, ref: pd.DataFrame, name: str = REF_PIN) -> WrittenPin:
-    """Publish the shared country reference; returns its name and version."""
-    return _write(board, ref, qualify_pin_name(board, name), "parquet",
-                  "CPF country classification reference (FMR)")
+def write_reference(board, ref: pd.DataFrame, name: str = REF_PIN) -> tuple[str, str]:
+    """Publish the shared country reference; returns ``(name, version)`` as written."""
+    name = qualify_pin_name(board, name)
+    return name, _write(board, ref, name, "parquet", "CPF country classification reference (FMR)")
 
 
 def write_index(board, index: dict, name: str = THEMES_PIN) -> str:

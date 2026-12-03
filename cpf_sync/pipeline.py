@@ -49,7 +49,6 @@ import pandas as pd
 from cpf_sync.data360_client import fetch_indicator_observations, normalize_observations
 from cpf_sync.indicator_yaml import IndicatorSelection, parse_theme
 from cpf_sync.pin_store import (
-    WrittenPin,
     get_board,
     read_index,
     write_index,
@@ -348,9 +347,9 @@ def run_theme(entry: dict, selection: Selection, ref: pd.DataFrame, board, *,
             result.sel, data, result.report, entry["id"], len(country_codes),
             result.generated_at,
         )
-        obs, meta = write_theme(board, entry["id"], data, result.metadata)
-        result.observations_pin, result.observations_version = obs.name, obs.version
-        result.metadata_pin, result.metadata_version = meta.name, meta.version
+        ((result.observations_pin, result.observations_version),
+         (result.metadata_pin, result.metadata_version)) = write_theme(
+            board, entry["id"], data, result.metadata)
         result.n_rows = int(len(data))
         result.ok = True
     except Exception as exc:  # isolate one bad theme from the others
@@ -359,7 +358,7 @@ def run_theme(entry: dict, selection: Selection, ref: pd.DataFrame, board, *,
 
 
 def build_index(previous: dict | None, themes: list[dict], results: list[ThemeResult],
-                reference: WrittenPin, generated_at: str) -> dict:
+                reference_name: str, reference_version: str, generated_at: str) -> dict:
     """
     The themes index pin payload.
 
@@ -390,8 +389,8 @@ def build_index(previous: dict | None, themes: list[dict], results: list[ThemeRe
     return {
         "schema_version": INDEX_SCHEMA_VERSION,
         "generated_at": generated_at,
-        "reference_pin": reference.name,
-        "reference_version": reference.version,
+        "reference_pin": reference_name,
+        "reference_version": reference_version,
         "themes": entries,
     }
 
@@ -442,11 +441,12 @@ def main() -> list[ThemeResult]:
             print(f"[refresh] theme {entry['id']}: NOT published - {result.error}")
         results.append(result)
 
-    reference = write_reference(board, ref)
-    index = build_index(read_index(board), selection.themes, results, reference,
+    reference_name, reference_version = write_reference(board, ref)
+    index = build_index(read_index(board), selection.themes, results,
+                        reference_name, reference_version,
                         datetime.now(timezone.utc).isoformat())
     index_name = write_index(board, index)
-    print(f"[refresh] published {reference.name} and {index_name}: "
+    print(f"[refresh] published {reference_name} and {index_name}: "
           f"{[t['theme_id'] for t in index['themes']]}")
     raise_for_failed_themes(results)
     return results
