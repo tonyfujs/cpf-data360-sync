@@ -1,0 +1,9 @@
+# Test copy of the cpf-indicator-selection layout: the index, two theme files
+# and the two JSON Schemas (copied from that repository's schema/ folder).
+themes:
+  - id: planet
+    name: Planet
+    file: themes/planet.yaml
+  - id: infrastructure
+    name: Infrastructure
+    file: themes/infrastructure.yaml

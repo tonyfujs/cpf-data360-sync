@@ -1,14 +1,18 @@
+# Keep this file ASCII: on Windows, `rsconnect write-manifest` reads it as cp1252,
+# so any other character gets a wrong checksum in manifest.json.
+
 # --- Refresh runtime -------------------------------------------------------
 pandas>=2.2
 requests>=2.31
 pyyaml>=6          # enriched-YAML parsing (NB: transitive-only in cpf-api; explicit here)
+jsonschema>=4.18   # validates the selection against cpf-indicator-selection's schema/
 pins>=0.9          # pin_write to folder / Connect boards
 pyarrow>=15        # required by pins for type="parquet"
 python-dotenv>=1   # load local .env for `quarto render` (no-op when .env absent, e.g. on Connect)
 
 # --- Quarto Python render engine ------------------------------------------
 # Quarto's jupyter engine needs only the execution stack below, NOT the full
-# `jupyter` metapackage — the metapackage drags in JupyterLab, whose deeply
+# `jupyter` metapackage -- the metapackage drags in JupyterLab, whose deeply
 # nested assets fail to install on Windows without long-path support. This lean
 # set renders the .qmd on both Windows (local dry-run) and Connect (Linux).
 # Do NOT add jupyter-cache: a scheduled job must re-execute every run (no
