@@ -26,19 +26,19 @@
       "checksum": "640235114e2e878bbe79fe25bfbb6a0d"
     },
     "README.md": {
-      "checksum": "0b7852b9b482b505dc1725a5f4dc5fe1"
+      "checksum": "bd179a19df78c9847bf6bf5b0bd3187c"
     },
     "_quarto.yml": {
       "checksum": "2268c4d1b12a1ee808e3096cc4704880"
     },
     "cpf-data360-sync.qmd": {
-      "checksum": "e7524a47a432aeb8be4b6102266aeeb9"
+      "checksum": "860e25a8826de3c341d1b53ac94019db"
     },
     "cpf_sync/__init__.py": {
       "checksum": "d6d5a41e2de696c69bcec4b4e52a2ac3"
     },
     "cpf_sync/compare_backends.py": {
-      "checksum": "6ac68414467e3fed08f8ff76dcb0d449"
+      "checksum": "6b8b411deb115397ff46237408050113"
     },
     "cpf_sync/data360_client.py": {
       "checksum": "bcda2b2d80007b0713ad7ecaafc00368"
@@ -53,7 +53,7 @@
       "checksum": "49b63358ad62b52201a59067ff70800c"
     },
     "cpf_sync/pipeline.py": {
-      "checksum": "fba206503b17b070d3ff3944741abddc"
+      "checksum": "eae0ccaa1a127d79643819007e450048"
     },
     "cpf_sync/reference.py": {
       "checksum": "0e9d7eff5e0113f2e2bb6a6290059287"
@@ -74,7 +74,7 @@
       "checksum": "553afc7d4d97f7db72bcd3fd8d9ad3b7"
     },
     "specs/2026-12-07-data360-portal-backend-design.md": {
-      "checksum": "74232ff492e99f82c62b5dc82c66265d"
+      "checksum": "1b0d532a3e65195398b91417ffcf00c7"
     },
     "tests/conftest.py": {
       "checksum": "80c7fab83bbf07e11052fb88ae966515"
@@ -101,7 +101,7 @@
       "checksum": "5c98c8a2fcbce4590cce829e973dc5cf"
     },
     "tests/test_data360_portal_client.py": {
-      "checksum": "223f2854fead221dd2e6087d72216dbd"
+      "checksum": "7100c186936a680cf810d217c2c5b11d"
     },
     "tests/test_indicator_yaml.py": {
       "checksum": "5d619fe8d3a3c597ad6c86c701da5e25"
@@ -110,7 +110,7 @@
       "checksum": "22fcb822d9010f729cba1ad5fad5146b"
     },
     "tests/test_pipeline.py": {
-      "checksum": "6c9eb7f0f3d12437611333e32db6ea25"
+      "checksum": "149ba053e531740d50cfb0eac591efbe"
     },
     "tests/test_reference.py": {
       "checksum": "dedc40f05dca4ab5160e1edfccdcc8f3"

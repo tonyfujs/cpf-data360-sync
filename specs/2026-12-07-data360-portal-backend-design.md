@@ -102,6 +102,11 @@ example the PRE-PROD portal, `.../data360/preview/portal/v1/data`). If it names 
 backend's API, every fetch fails and the theme error says so through the existing
 `fetch_errors_note` (already in the working tree).
 
+**Update 2026-12-08:** `CPF_DATA360_URL` was removed, with `resolve_data360_url` and the
+`data_url` parameters; the backend alone picks the endpoint (`BACKEND_URLS`). A content that
+still set it to the legacy URL sent the portal client to the legacy API, and every fetch failed
+with `417`. Reading another server, such as the PRE-PROD portal, needs a new `BACKEND_URLS` entry.
+
 **What does not change:** pin names, pin schemas, `fetch_report` keys, `records`,
 `indicator_metadata`, the themes index, the selection contract, cpf-api. The backend name
 appears only in the HTML report and the log.

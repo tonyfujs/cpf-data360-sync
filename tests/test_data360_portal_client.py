@@ -152,7 +152,7 @@ def test_http_error_raises():
 
 
 def test_body_that_is_not_a_list_of_series_raises():
-    # What the legacy endpoint returns, should CPF_DATA360_URL name it by mistake.
+    # What the legacy endpoint returns, should base_url name it by mistake.
     sess = _Session({"count": 0, "value": []})
     with pytest.raises(ValueError, match="not a list of series"):
         fetch_portal_observations("DB", "IND", session=sess)

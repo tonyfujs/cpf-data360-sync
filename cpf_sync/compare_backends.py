@@ -13,8 +13,7 @@ indicator. Nothing is published. The exit code is 1 when any indicator differs.
 Environment variables (as in ``pipeline``): ``CPF_SELECTION_DIR``,
 ``CPF_SELECTION_REF``, ``CPF_THEMES``, ``CPF_MAX_INDICATORS``,
 ``CPF_TIME_FROM``, ``CPF_TIME_TO``, ``CPF_FETCH_PROGRESS_LOG``. Each backend is
-read at its own default endpoint; ``CPF_DATA360_URL`` and
-``CPF_DATA360_BACKEND`` are not used.
+read at its own endpoint; ``CPF_DATA360_BACKEND`` is not used.
 
 Temporary: delete this module with the legacy backend.
 """

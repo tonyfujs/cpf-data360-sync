@@ -543,10 +543,11 @@ Set on the deployed content (Connect dashboard → **Vars**):
 | `CPF_TIME_TO` | *(unset)* | *(optional)* last year to publish; unset means the year of each refresh |
 | `CPF_DATA360_BACKEND` | `portal` | *(optional)* fetch from the Data360 Portal API; unset means `legacy`. Set it per content when switching, see [Data360 backends](#data360-backends) |
 
-**Unset `CPF_PILLAR`, `CPF_PIN_OBSERVATIONS` and `CPF_PIN_METADATA`** if an older
-deployment set them. The job no longer reads them, and the last two cannot name
-per-theme pins. Leave `CPF_THEMES` and `CPF_MAX_INDICATORS` unset on the scheduled
-content: the scheduled run refreshes every listed theme.
+**Unset `CPF_PILLAR`, `CPF_PIN_OBSERVATIONS`, `CPF_PIN_METADATA` and `CPF_DATA360_URL`**
+if an older deployment set them. The job no longer reads them: `CPF_PIN_OBSERVATIONS`
+and `CPF_PIN_METADATA` cannot name per-theme pins, and the Data360 endpoint now
+follows `CPF_DATA360_BACKEND`. Leave `CPF_THEMES` and `CPF_MAX_INDICATORS` unset on
+the scheduled content: the scheduled run refreshes every listed theme.
 
 The DEV content also sets `CPF_SELECTION_REF=DEV` and `CPF_PIN_PREFIX=dev_`; see
 [DEV and PROD](#dev-and-prod).
@@ -628,8 +629,7 @@ with some data are shown as warnings in the report; they do not fail the run.
 | `CPF_THEMES` | *(unset → all)* | comma-separated theme ids to refresh; skipped themes keep their previous index entries |
 | `CPF_TIME_FROM` | `2000` | first year to publish, as a four-digit year; anything else fails the run before any fetch |
 | `CPF_TIME_TO` | *(unset → the year of the refresh)* | last year to publish, as a four-digit year. Unset, each render ends at its own year, so forecasts for later years are left out. A year before `CPF_TIME_FROM` fails the run |
-| `CPF_DATA360_BACKEND` | `legacy` | the Data360 API to fetch from: `legacy` or `portal` (case ignored); any other value fails the run before any fetch. See [Data360 backends](#data360-backends) |
-| `CPF_DATA360_URL` | *(the backend's endpoint)* | full data endpoint URL of the selected backend, used as given; must start with `http://` or `https://`. Unset means `https://data360api.worldbank.org/data360/data` for `legacy` and `https://data360api.worldbank.org/data360/portal/v1/data` for `portal`. Set it to read another server of the same API, for example the PRE-PROD portal `https://data360api.worldbank.org/data360/preview/portal/v1/data`. A URL of the other backend's API fails every fetch |
+| `CPF_DATA360_BACKEND` | `legacy` | the Data360 API to fetch from: `legacy` or `portal` (case ignored), each at its own endpoint; any other value fails the run before any fetch. See [Data360 backends](#data360-backends) |
 | `CPF_MAX_INDICATORS` | *(unset → all)* | cap each theme to its first N indicators for local testing; a set value publishes a **partial** pin set (report shows a warning) |
 | `CPF_FETCH_PROGRESS_LOG` | *(unset)* | optional file path; also append per-indicator fetch progress here so a `tail -f` can watch a full render live (local testing) |
 | `CPF_ALLOW_PARTIAL_PUBLISH` | *(unset)* | set to `1` to allow a limited run (`CPF_THEMES` or `CPF_MAX_INDICATORS`) to publish to the `connect` board |

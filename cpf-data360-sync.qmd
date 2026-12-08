@@ -56,13 +56,13 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from cpf_sync.pipeline import (
+    BACKEND_URLS,
     build_index,
     build_session,
     check_partial_publish,
     make_fetch_progress,
     raise_for_failed_themes,
     resolve_data360_backend,
-    resolve_data360_url,
     resolve_indicator_limit,
     resolve_theme_filter,
     resolve_time_window,
@@ -93,9 +93,8 @@ SELECTION_REF = os.getenv("CPF_SELECTION_REF") or DEFAULT_SELECTION_REF  # ignor
 MAX_INDICATORS = resolve_indicator_limit(os.getenv("CPF_MAX_INDICATORS"))  # local-testing cap
 ONLY_THEMES = resolve_theme_filter(os.getenv("CPF_THEMES"))
 PROGRESS_LOG = os.getenv("CPF_FETCH_PROGRESS_LOG")  # optional tail-able progress log
-# Both fail here, before any fetch, on an unknown backend or a bad URL.
+# Fails here, before any fetch, on an unknown backend.
 DATA360_BACKEND = resolve_data360_backend(os.getenv("CPF_DATA360_BACKEND"))
-DATA360_URL = resolve_data360_url(os.getenv("CPF_DATA360_URL"), DATA360_BACKEND)
 
 # Refuse a partial publish to Connect before fetching anything.
 check_partial_publish(BOARD_TARGET, MAX_INDICATORS, ONLY_THEMES,
@@ -125,7 +124,7 @@ pd.DataFrame(
             TIME_TO if (os.getenv("CPF_TIME_TO") or "").strip()
             else f"{TIME_TO} (the year of this refresh)"),
         ("Data360 backend (CPF_DATA360_BACKEND)", DATA360_BACKEND),
-        ("Data360 endpoint (CPF_DATA360_URL)", DATA360_URL),
+        ("Data360 endpoint", BACKEND_URLS[DATA360_BACKEND]),
         ("Pins board (CPF_PINS_BOARD)", BOARD_TARGET),
         ("Max indicators per theme (CPF_MAX_INDICATORS)",
             MAX_INDICATORS if MAX_INDICATORS else "all (full refresh)"),
@@ -221,7 +220,7 @@ progress = make_fetch_progress(PROGRESS_LOG)
 results = [
     run_theme(entry, selection, ref, board, session=session, time_from=TIME_FROM,
               time_to=TIME_TO, limit=MAX_INDICATORS, on_progress=progress,
-              data_url=DATA360_URL, backend=DATA360_BACKEND)
+              backend=DATA360_BACKEND)
     for entry in entries
 ]
 ```

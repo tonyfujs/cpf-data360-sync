@@ -21,7 +21,6 @@ from cpf_sync.pipeline import (
     fetch_all_observations,
     make_fetch_progress,
     resolve_data360_backend,
-    resolve_data360_url,
     resolve_indicator_limit,
     resolve_theme_filter,
     run_theme,
@@ -400,24 +399,6 @@ def test_an_indicator_with_no_year_in_the_window_is_empty(monkeypatch):
     assert (report[0]["status"], report[0]["n_rows"], report[0]["n_countries"]) == ("empty", 0, 0)
 
 
-OTHER_URL = "https://data360.example.org/data360/data"
-
-
-@pytest.mark.parametrize("raw,expected", [
-    (None, DATA_URL), ("", DATA_URL), ("  ", DATA_URL),
-    (OTHER_URL, OTHER_URL), (f"  {OTHER_URL}\n", OTHER_URL),
-    ("http://localhost:8080/data", "http://localhost:8080/data"),
-])
-def test_resolve_data360_url(raw, expected):
-    assert resolve_data360_url(raw) == expected
-
-
-@pytest.mark.parametrize("raw", ["data360api.worldbank.org/data360/data", "ftp://x/data"])
-def test_resolve_data360_url_rejects_non_http(raw):
-    with pytest.raises(ValueError, match="CPF_DATA360_URL must be an http"):
-        resolve_data360_url(raw)
-
-
 def _url_recording_fetch(urls):
     def fetch(db, ind, time_from=None, time_to=None, session=None, base_url=None):
         urls.append(base_url)
@@ -430,13 +411,6 @@ def test_fetch_all_observations_uses_default_data_url(monkeypatch):
     monkeypatch.setattr(pipeline, "fetch_indicator_observations", _url_recording_fetch(urls))
     fetch_all_observations(_specs(2), country_codes={"PER"})
     assert urls == [DATA_URL, DATA_URL]
-
-
-def test_fetch_all_observations_sends_given_data_url(monkeypatch):
-    urls = []
-    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _url_recording_fetch(urls))
-    fetch_all_observations(_specs(2), country_codes={"PER"}, data_url=OTHER_URL)
-    assert urls == [OTHER_URL, OTHER_URL]
 
 
 # ── the Data360 backend (CPF_DATA360_BACKEND) ───────────────────────────────
@@ -452,14 +426,6 @@ def test_resolve_data360_backend(raw, expected):
 def test_resolve_data360_backend_rejects_an_unknown_name():
     with pytest.raises(ValueError, match="CPF_DATA360_BACKEND must be one of .*got 'portl'"):
         resolve_data360_backend("portl")
-
-
-@pytest.mark.parametrize("raw,backend,expected", [
-    (None, "legacy", DATA_URL), ("", "portal", PORTAL_DATA_URL),
-    (OTHER_URL, "portal", OTHER_URL),
-])
-def test_resolve_data360_url_defaults_to_the_backends_endpoint(raw, backend, expected):
-    assert resolve_data360_url(raw, backend) == expected
 
 
 def _other_backend(*args, **kwargs):
@@ -484,20 +450,11 @@ def test_default_backend_fetches_with_the_legacy_client(monkeypatch):
     assert urls == [DATA_URL] and report[0]["status"] == "ok"
 
 
-def test_portal_backend_sends_given_data_url(monkeypatch):
-    urls = []
-    monkeypatch.setattr(pipeline, "fetch_portal_observations", _url_recording_fetch(urls))
-    fetch_all_observations(_specs(1), country_codes={"PER"}, data_url=OTHER_URL,
-                           backend="portal")
-    assert urls == [OTHER_URL]
-
-
 def test_unknown_backend_is_refused_not_fetched_from_another(monkeypatch):
     monkeypatch.setattr(pipeline, "fetch_indicator_observations", _other_backend)
     monkeypatch.setattr(pipeline, "fetch_portal_observations", _other_backend)
     with pytest.raises(KeyError, match="portl"):
-        fetch_all_observations(_specs(1), country_codes={"PER"}, data_url=OTHER_URL,
-                               backend="portl")
+        fetch_all_observations(_specs(1), country_codes={"PER"}, backend="portl")
 
 
 def test_make_fetch_progress_writes_stderr(capsys):
@@ -638,15 +595,6 @@ def test_run_theme_publishes_both_pins(monkeypatch, selection, folder_board):
     assert len(obs) == result.n_rows == 5
 
 
-def test_run_theme_fetches_from_given_data_url(monkeypatch, selection, folder_board):
-    urls = []
-    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _url_recording_fetch(urls))
-    result = run_theme(_entry(selection, "planet"), selection, _ref(), folder_board,
-                       data_url=OTHER_URL)
-    assert result.ok
-    assert urls and set(urls) == {OTHER_URL}
-
-
 def test_run_theme_fetches_through_the_given_backend(monkeypatch, selection, folder_board):
     urls = []
     monkeypatch.setattr(pipeline, "fetch_portal_observations", _url_recording_fetch(urls))
@@ -692,9 +640,9 @@ def test_theme_with_an_empty_sector_is_not_published(monkeypatch, selection, fol
 
 
 def test_empty_sector_error_names_its_fetch_failures(monkeypatch, selection, folder_board):
-    # A wrong CPF_DATA360_URL fails every fetch; the theme error must show the
-    # fetch error, not only that sectors are empty. Energy is empty without an
-    # error, Water's fetch fails, ICT has data.
+    # An API that rejects every query fails every fetch; the theme error must
+    # show the fetch error, not only that sectors are empty. Energy is empty
+    # without an error, Water's fetch fails, ICT has data.
     monkeypatch.setattr(pipeline, "fetch_indicator_observations",
                         fake_data360(no_data={"WB_WDI_EG_ELC_ACCS_ZS"},
                                      failing={"WB_WDI_SH_H2O_SMDW_ZS"}))
@@ -854,7 +802,7 @@ def run_env(monkeypatch, tmp_path):
     monkeypatch.setenv("CPF_SELECTION_DIR", str(SELECTION_DIR))
     monkeypatch.setenv("CPF_PINS_BOARD", "folder")
     for var in ("CPF_THEMES", "CPF_MAX_INDICATORS", "CPF_ALLOW_PARTIAL_PUBLISH",
-                "CPF_FETCH_PROGRESS_LOG", "CPF_DATA360_BACKEND", "CPF_DATA360_URL",
+                "CPF_FETCH_PROGRESS_LOG", "CPF_DATA360_BACKEND",
                 "CPF_TIME_FROM", "CPF_TIME_TO"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(pipeline, "fetch_reference_payloads", lambda session=None: {})
@@ -902,6 +850,19 @@ def test_main_cpf_themes_restricts_the_run(monkeypatch, run_env):
 def test_main_fetches_through_the_backend_the_env_names(monkeypatch, run_env):
     urls = []
     monkeypatch.setenv("CPF_DATA360_BACKEND", "portal")
+    monkeypatch.setattr(pipeline, "fetch_portal_observations", _url_recording_fetch(urls))
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _other_backend)
+    results = pipeline.main()
+    assert [r.ok for r in results] == [True, True]
+    assert urls and set(urls) == {PORTAL_DATA_URL}
+
+
+def test_main_ignores_a_leftover_data360_url(monkeypatch, run_env):
+    # A content that still sets the removed CPF_DATA360_URL to the legacy
+    # endpoint: the portal backend must fetch from its own endpoint regardless.
+    urls = []
+    monkeypatch.setenv("CPF_DATA360_BACKEND", "portal")
+    monkeypatch.setenv("CPF_DATA360_URL", DATA_URL)
     monkeypatch.setattr(pipeline, "fetch_portal_observations", _url_recording_fetch(urls))
     monkeypatch.setattr(pipeline, "fetch_indicator_observations", _other_backend)
     results = pipeline.main()

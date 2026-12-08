@@ -31,10 +31,8 @@ Environment variables:
                               out). Both are four-digit years
   * ``CPF_DATA360_BACKEND`` – the Data360 API to fetch from: ``legacy`` (default,
                               ``data360_client``) or ``portal``
-                              (``data360_portal_client``)
-  * ``CPF_DATA360_URL``     – full data endpoint URL of the selected backend,
-                              used as given (default: that backend's endpoint,
-                              ``BACKEND_URLS``); must serve that backend's API
+                              (``data360_portal_client``), each at its
+                              endpoint in ``BACKEND_URLS``
   * ``CPF_MAX_INDICATORS``  – cap each theme to its first N indicators for local
                               testing (unset/<=0 = all). A set value publishes a
                               PARTIAL pin set — see the qmd report warning.
@@ -175,22 +173,6 @@ def resolve_data360_backend(raw: str | None) -> str:
     return name
 
 
-def resolve_data360_url(raw: str | None, backend: str = DEFAULT_BACKEND) -> str:
-    """
-    Parse ``CPF_DATA360_URL``, the full Data360 data endpoint URL of ``backend``.
-    Unset/blank means that backend's endpoint (``BACKEND_URLS``). Anything not
-    ``http(s)://`` raises ``ValueError`` before any fetch: the per-indicator
-    isolation would otherwise hide a bad URL behind every theme failing for
-    lack of data.
-    """
-    url = (raw or "").strip()
-    if not url:
-        return BACKEND_URLS[backend]
-    if not url.startswith(("http://", "https://")):
-        raise ValueError(f"CPF_DATA360_URL must be an http(s):// URL, got {url!r}")
-    return url
-
-
 def refresh_year() -> int:
     """The year of the refresh: the current year, in UTC."""
     return datetime.now(timezone.utc).year
@@ -318,7 +300,6 @@ def fetch_all_observations(
     time_from: int = DEFAULT_TIME_FROM,
     limit: int | None = None,
     on_progress: Callable[[dict], None] | None = None,
-    data_url: str | None = None,
     backend: str = DEFAULT_BACKEND,
     time_to: int | None = None,
 ) -> tuple[pd.DataFrame, list[dict]]:
@@ -341,14 +322,13 @@ def fetch_all_observations(
     testing knob (see ``CPF_MAX_INDICATORS``). ``on_progress`` (if set) is called
     once per indicator with an event dict ``{i, n, short_name, status, n_rows}``
     (``n`` is the post-limit count); see ``make_fetch_progress``. ``backend``
-    is the Data360 API to fetch from (see ``CPF_DATA360_BACKEND``) and
-    ``data_url`` its data endpoint (see ``CPF_DATA360_URL``; ``None`` means the
-    backend's own).
+    is the Data360 API to fetch from (see ``CPF_DATA360_BACKEND``), at its
+    endpoint in ``BACKEND_URLS``.
     """
     specs = fetch_specs if limit is None else fetch_specs[:limit]
     n = len(specs)
     fetch = _backend_fetch(backend)
-    data_url = data_url or BACKEND_URLS[backend]
+    data_url = BACKEND_URLS[backend]
     time_to = refresh_year() if time_to is None else time_to
     frames: list[pd.DataFrame] = []
     report: list[dict] = []
@@ -471,8 +451,8 @@ def fetch_errors_note(sel, report: list[dict], sectors: list[str]) -> str:
     """
     For the theme error on empty ``sectors``: how many of their fetched
     indicators failed to fetch, and the first error; ``""`` when none failed.
-    Without it, an endpoint that fails every request (a wrong
-    ``CPF_DATA360_URL``) reads like a theme with no data.
+    Without it, an API that fails every request (down, or rejecting every
+    query) reads like a theme with no data.
     """
     fetched = [r for r in report
                if sel.metadata.get(r["short_name"], {}).get("sector") in sectors]
@@ -486,7 +466,7 @@ def fetch_errors_note(sel, report: list[dict], sectors: list[str]) -> str:
 def run_theme(entry: dict, selection: Selection, ref: pd.DataFrame, board, *,
               session=None, time_from: int = DEFAULT_TIME_FROM, limit: int | None = None,
               on_progress: Callable[[dict], None] | None = None,
-              generated_at: str | None = None, data_url: str | None = None,
+              generated_at: str | None = None,
               backend: str = DEFAULT_BACKEND, time_to: int | None = None) -> ThemeResult:
     """
     Validate, fetch and publish one theme (``entry`` is its ``themes.yaml`` row).
@@ -504,8 +484,7 @@ def run_theme(entry: dict, selection: Selection, ref: pd.DataFrame, board, *,
         country_codes = set(ref["country_code"].dropna())
         data, result.report = fetch_all_observations(
             result.sel.fetch_specs, country_codes, session=session, time_from=time_from,
-            time_to=time_to, limit=limit, on_progress=on_progress, data_url=data_url,
-            backend=backend,
+            time_to=time_to, limit=limit, on_progress=on_progress, backend=backend,
         )
         data = assemble_data(data, ref, result.sel.metadata)
         empty = sectors_without_data(result.sel, data, result.report)
@@ -580,10 +559,9 @@ def main() -> list[ThemeResult]:
     only = resolve_theme_filter(os.getenv("CPF_THEMES"))
     check_partial_publish(board_target, limit, only, os.getenv("CPF_ALLOW_PARTIAL_PUBLISH"))
     backend = resolve_data360_backend(os.getenv("CPF_DATA360_BACKEND"))
-    data_url = resolve_data360_url(os.getenv("CPF_DATA360_URL"), backend)
     time_from, time_to = resolve_time_window(os.getenv("CPF_TIME_FROM"),
                                              os.getenv("CPF_TIME_TO"))
-    print(f"[refresh] Data360 backend: {backend}, endpoint: {data_url}")
+    print(f"[refresh] Data360 backend: {backend}, endpoint: {BACKEND_URLS[backend]}")
     print(f"[refresh] years: {time_from} to {time_to}")
     if limit is not None:
         print(f"[refresh] LIMIT ACTIVE - first {limit} indicators per theme "
@@ -606,7 +584,7 @@ def main() -> list[ThemeResult]:
         print(f"[refresh] theme {entry['id']}: fetching Data360 observations ...")
         result = run_theme(entry, selection, ref, board, session=session,
                            time_from=time_from, time_to=time_to, limit=limit,
-                           on_progress=progress, data_url=data_url, backend=backend)
+                           on_progress=progress, backend=backend)
         if result.ok:
             print(f"[refresh] theme {entry['id']}: published {result.observations_pin}, "
                   f"{result.metadata_pin} ({result.n_rows} rows, "
