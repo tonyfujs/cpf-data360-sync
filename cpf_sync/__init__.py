@@ -11,6 +11,12 @@ Provenance / keep-in-sync note
   * ``data360_client`` / ``reference_client`` are **verbatim copies** of the
     cpf-api ``src`` modules of the same name (refresh-only there — nothing in the
     API imports them). Copy updates over 1:1.
+  * ``data360_portal_client`` is this repo's own: the client for the Data360
+    Portal API, which replaces the API ``data360_client`` fetches from
+    (``CPF_DATA360_BACKEND``; README → "Data360 backends"). It returns the same
+    rows, so ``data360_client.normalize_observations`` serves both.
+  * ``compare_backends`` is this repo's own and temporary: it compares the two
+    backends per indicator and goes away with the legacy one.
   * ``selection`` / ``indicator_yaml`` load and parse the multi-theme selection
     (``themes.yaml`` + ``themes/<id>.yaml`` + ``schema/``). They are this repo's
     own; cpf-api's older ``indicator_yaml`` copy no longer matches.
