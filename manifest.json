@@ -26,19 +26,25 @@
       "checksum": "640235114e2e878bbe79fe25bfbb6a0d"
     },
     "README.md": {
-      "checksum": "b89d3b3bc1a0f1b58e4396b40d636910"
+      "checksum": "0b7852b9b482b505dc1725a5f4dc5fe1"
     },
     "_quarto.yml": {
       "checksum": "2268c4d1b12a1ee808e3096cc4704880"
     },
     "cpf-data360-sync.qmd": {
-      "checksum": "6e52ad5a5024aba78ff3e221eea19b97"
+      "checksum": "e7524a47a432aeb8be4b6102266aeeb9"
     },
     "cpf_sync/__init__.py": {
-      "checksum": "b2b907d689527e74b6fce237886c6c1a"
+      "checksum": "d6d5a41e2de696c69bcec4b4e52a2ac3"
+    },
+    "cpf_sync/compare_backends.py": {
+      "checksum": "6ac68414467e3fed08f8ff76dcb0d449"
     },
     "cpf_sync/data360_client.py": {
       "checksum": "bcda2b2d80007b0713ad7ecaafc00368"
+    },
+    "cpf_sync/data360_portal_client.py": {
+      "checksum": "375d6600bbe0c8c10c059aeb4bff144c"
     },
     "cpf_sync/indicator_yaml.py": {
       "checksum": "01b8bc42caafc587c12871486f2651ba"
@@ -47,7 +53,7 @@
       "checksum": "49b63358ad62b52201a59067ff70800c"
     },
     "cpf_sync/pipeline.py": {
-      "checksum": "f728725522b42db3b6702ff183277335"
+      "checksum": "fba206503b17b070d3ff3944741abddc"
     },
     "cpf_sync/reference.py": {
       "checksum": "0e9d7eff5e0113f2e2bb6a6290059287"
@@ -67,6 +73,9 @@
     "specs/2026-09-25-multi-theme-sync-plan.md": {
       "checksum": "553afc7d4d97f7db72bcd3fd8d9ad3b7"
     },
+    "specs/2026-12-07-data360-portal-backend-design.md": {
+      "checksum": "74232ff492e99f82c62b5dc82c66265d"
+    },
     "tests/conftest.py": {
       "checksum": "80c7fab83bbf07e11052fb88ae966515"
     },
@@ -85,8 +94,14 @@
     "tests/fixtures/selection/themes/planet.yaml": {
       "checksum": "7e1920b9b10b652cf0476a4748533a75"
     },
+    "tests/test_compare_backends.py": {
+      "checksum": "65f12aa751a2e06dc59fd4bdb08e33f8"
+    },
     "tests/test_data360_client.py": {
       "checksum": "5c98c8a2fcbce4590cce829e973dc5cf"
+    },
+    "tests/test_data360_portal_client.py": {
+      "checksum": "223f2854fead221dd2e6087d72216dbd"
     },
     "tests/test_indicator_yaml.py": {
       "checksum": "5d619fe8d3a3c597ad6c86c701da5e25"
@@ -95,7 +110,7 @@
       "checksum": "22fcb822d9010f729cba1ad5fad5146b"
     },
     "tests/test_pipeline.py": {
-      "checksum": "f380b274a69529e290de43e2fe6f36ab"
+      "checksum": "6c9eb7f0f3d12437611333e32db6ea25"
     },
     "tests/test_reference.py": {
       "checksum": "dedc40f05dca4ab5160e1edfccdcc8f3"
