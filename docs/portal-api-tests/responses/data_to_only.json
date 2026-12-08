@@ -1,0 +1,134 @@
+{
+ "case": "data_to_only",
+ "server": "prod",
+ "method": "GET",
+ "path": "/data",
+ "params": {
+  "database_id": "WB_WDI",
+  "indicator_id": "WB_WDI_SP_POP_TOTL",
+  "timePeriodTo": "2021"
+ },
+ "json": null,
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:51:12 GMT",
+  "Content-Type": "application/json",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a662497e1efcbbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "accept-encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": true,
+ "size": 798242,
+ "is_json": true,
+ "body_full_len": 265,
+ "body": [
+  {
+   "AGE": "_T",
+   "AGG_METHOD": "_Z",
+   "COMP_BREAKDOWN_1": "_Z",
+   "COMP_BREAKDOWN_2": "_Z",
+   "COMP_BREAKDOWN_3": "_Z",
+   "DATABASE_ID": "WB_WDI",
+   "DECIMALS": "2",
+   "FREQ": "A",
+   "INDICATOR": "WB_WDI_SP_POP_TOTL",
+   "OBS_CONF": "PU",
+   "OBS_STATUS": "A",
+   "REF_AREA": "ABW",
+   "SEX": "_T",
+   "UNIT_MEASURE": "PS",
+   "UNIT_MULT": 0,
+   "UNIT_TYPE": null,
+   "URBANISATION": "_T",
+   "range": "1960 - 2025",
+   "data": {
+    "xAxis": [
+     "1960",
+     "1961",
+     "1962"
+    ],
+    "yAxis": [
+     "54922",
+     "55578",
+     "56320"
+    ]
+   }
+  },
+  {
+   "AGE": "_T",
+   "AGG_METHOD": "_Z",
+   "COMP_BREAKDOWN_1": "_Z",
+   "COMP_BREAKDOWN_2": "_Z",
+   "COMP_BREAKDOWN_3": "_Z",
+   "DATABASE_ID": "WB_WDI",
+   "DECIMALS": "2",
+   "FREQ": "A",
+   "INDICATOR": "WB_WDI_SP_POP_TOTL",
+   "OBS_CONF": "PU",
+   "OBS_STATUS": "A",
+   "REF_AREA": "AFE",
+   "SEX": "_T",
+   "UNIT_MEASURE": "PS",
+   "UNIT_MULT": 0,
+   "UNIT_TYPE": null,
+   "URBANISATION": "_T",
+   "range": "1960 - 2025",
+   "data": {
+    "xAxis": [
+     "1960",
+     "1961",
+     "1962"
+    ],
+    "yAxis": [
+     "130075728",
+     "133534923",
+     "137171659"
+    ]
+   }
+  },
+  {
+   "AGE": "_T",
+   "AGG_METHOD": "_Z",
+   "COMP_BREAKDOWN_1": "_Z",
+   "COMP_BREAKDOWN_2": "_Z",
+   "COMP_BREAKDOWN_3": "_Z",
+   "DATABASE_ID": "WB_WDI",
+   "DECIMALS": "2",
+   "FREQ": "A",
+   "INDICATOR": "WB_WDI_SP_POP_TOTL",
+   "OBS_CONF": "PU",
+   "OBS_STATUS": "A",
+   "REF_AREA": "AFG",
+   "SEX": "_T",
+   "UNIT_MEASURE": "PS",
+   "UNIT_MULT": 0,
+   "UNIT_TYPE": null,
+   "URBANISATION": "_T",
+   "range": "1960 - 2025",
+   "data": {
+    "xAxis": [
+     "1960",
+     "1961",
+     "1962"
+    ],
+    "yAxis": [
+     "9035043",
+     "9214083",
+     "9404406"
+    ]
+   }
+  }
+ ],
+ "text": null
+}

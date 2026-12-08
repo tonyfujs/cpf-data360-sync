@@ -1,0 +1,122 @@
+{
+ "case": "data_latest",
+ "server": "prod",
+ "method": "GET",
+ "path": "/data",
+ "params": {
+  "database_id": "WB_WDI",
+  "indicator_id": "WB_WDI_SP_POP_TOTL",
+  "isLatestData": "true"
+ },
+ "json": null,
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:50:59 GMT",
+  "Content-Type": "application/json",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a66249321906bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "accept-encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": true,
+ "size": 154116,
+ "is_json": true,
+ "body_full_len": 265,
+ "body": [
+  {
+   "AGE": "_T",
+   "AGG_METHOD": "_Z",
+   "COMP_BREAKDOWN_1": "_Z",
+   "COMP_BREAKDOWN_2": "_Z",
+   "COMP_BREAKDOWN_3": "_Z",
+   "DATABASE_ID": "WB_WDI",
+   "DECIMALS": "2",
+   "FREQ": "A",
+   "INDICATOR": "WB_WDI_SP_POP_TOTL",
+   "OBS_CONF": "PU",
+   "OBS_STATUS": "A",
+   "REF_AREA": "ABW",
+   "SEX": "_T",
+   "UNIT_MEASURE": "PS",
+   "UNIT_MULT": 0,
+   "UNIT_TYPE": null,
+   "URBANISATION": "_T",
+   "range": "latest",
+   "data": {
+    "xAxis": [
+     "2025"
+    ],
+    "yAxis": [
+     "108785"
+    ]
+   }
+  },
+  {
+   "AGE": "_T",
+   "AGG_METHOD": "_Z",
+   "COMP_BREAKDOWN_1": "_Z",
+   "COMP_BREAKDOWN_2": "_Z",
+   "COMP_BREAKDOWN_3": "_Z",
+   "DATABASE_ID": "WB_WDI",
+   "DECIMALS": "2",
+   "FREQ": "A",
+   "INDICATOR": "WB_WDI_SP_POP_TOTL",
+   "OBS_CONF": "PU",
+   "OBS_STATUS": "A",
+   "REF_AREA": "AFE",
+   "SEX": "_T",
+   "UNIT_MEASURE": "PS",
+   "UNIT_MULT": 0,
+   "UNIT_TYPE": null,
+   "URBANISATION": "_T",
+   "range": "latest",
+   "data": {
+    "xAxis": [
+     "2025"
+    ],
+    "yAxis": [
+     "788844284"
+    ]
+   }
+  },
+  {
+   "AGE": "_T",
+   "AGG_METHOD": "_Z",
+   "COMP_BREAKDOWN_1": "_Z",
+   "COMP_BREAKDOWN_2": "_Z",
+   "COMP_BREAKDOWN_3": "_Z",
+   "DATABASE_ID": "WB_WDI",
+   "DECIMALS": "2",
+   "FREQ": "A",
+   "INDICATOR": "WB_WDI_SP_POP_TOTL",
+   "OBS_CONF": "PU",
+   "OBS_STATUS": "A",
+   "REF_AREA": "AFG",
+   "SEX": "_T",
+   "UNIT_MEASURE": "PS",
+   "UNIT_MULT": 0,
+   "UNIT_TYPE": null,
+   "URBANISATION": "_T",
+   "range": "latest",
+   "data": {
+    "xAxis": [
+     "2025"
+    ],
+    "yAxis": [
+     "43844111"
+    ]
+   }
+  }
+ ],
+ "text": null
+}

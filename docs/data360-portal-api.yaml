@@ -1,0 +1,1876 @@
+openapi: 3.2.0
+info:
+  title: Data360 Portal API
+  version: "1.1.0"
+  summary: Portal API endpoints for the World Bank Data360 platform.
+  description: |
+    Data360 Portal API endpoints for metadata, data, search, dimensions, hierarchy
+    and admin metadata retrieval.
+
+    This specification started from the "DATA360 API DOCUMENTATION - PORTAL API ENDPOINTS"
+    Word document. Every operation was then tested against the live `prod-external` and
+    `preprod-external` servers on 2026-12-07, and methods, parameters, request fields and
+    response bodies were corrected to match what the API actually does. Where the live API
+    differs from the Word document, the live behaviour is described here.
+    See `data360-portal-api-findings.md` next to this file for the test notes.
+
+    Conventions observed on the live API:
+
+    * Codes are case-sensitive. Site codes are lowercase (`data360`, `gafs`, `dtd`, `wdi`),
+      `data_classification` values are lowercase (`public`), and enum values such as
+      `type=indicator` must be lowercase.
+    * Errors come in three shapes:
+      * `ProblemDetails` (`application/problem+json`) when a required parameter is missing,
+        a body field has the wrong JSON type, or the body is not JSON.
+      * `ApiError` (`{code, message}`) from the application itself.
+      * `GatewayError` (`{statusCode, message}`) from the API gateway, for example a
+        missing credential.
+    * The `preprod-external` server behaves the same as `prod-external` for every operation tested.
+
+    Not verified: behaviour behind the QA and internal servers, which need credentials
+    (see the security schemes).
+  contact:
+    name: World Bank Data360
+
+servers:
+  - url: https://data360apiqa.worldbank.org/data360/portal/v1
+    name: qa-external
+    description: QA (External). Requires a subscription key (`subscriptionKey` or `subscriptionKeyQuery`).
+  - url: https://data360apiqa.worldbank.org/data360/int/data360/portal/v1
+    name: qa-internal
+    description: QA (Internal). Requires a subscription key (`subscriptionKey` or `subscriptionKeyQuery`).
+  - url: https://data360api.worldbank.org/data360/preview/portal/v1
+    name: preprod-external
+    description: PRE-PROD / Preview (External). Anonymous access.
+  - url: https://data360api.worldbank.org/data360/int/data360/preview/portal/v1
+    name: preprod-internal
+    description: PRE-PROD / Preview (Internal). Requires an OAuth access token (`internalOAuth`).
+  - url: https://data360api.worldbank.org/data360/portal/v1
+    name: prod-external
+    description: PROD (External). Anonymous access.
+  - url: https://data360api.worldbank.org/data360/int/data360/portal/v1
+    name: prod-internal
+    description: PROD (Internal). Requires an OAuth access token (`internalOAuth`).
+
+security:
+  - {}
+  - subscriptionKey: []
+  - subscriptionKeyQuery: []
+  - internalOAuth: []
+
+tags:
+  - name: Metadata
+    description: Retrieves source metadata documents for datasets and indicators.
+  - name: Data
+    description: Returns indicator data as one chart-ready series per economy and dimension combination.
+  - name: Search
+    description: |
+      Search capabilities, suggestions, entity lookups, topic-based counts, and
+      economy-related analytics and factsheets. All operations use POST with a JSON body.
+  - name: Dimensions
+    description: Returns the dimension and attribute codes available for an indicator.
+  - name: Hierarchy
+    description: Retrieves hierarchical structures for sites, reports, topics and countries.
+  - name: Admin Metadata
+    description: Retrieves the per-site admin_metadata (visualization settings, topics and tags) of entities.
+
+paths:
+  /metadata:
+    get:
+      tags: [Metadata]
+      operationId: getMetadata
+      summary: Retrieve source metadata
+      description: |
+        Returns the metadata document of one entity, wrapped in a `{code, message, data}` envelope.
+        Indicators return an IHSN `timeseries` document and datasets an IHSN `timeseries-db`
+        document. Only `dataset` and `indicator` returned metadata during testing; the
+        `document` and `analytics` ids tried all returned 404.
+      parameters:
+        - name: type
+          in: query
+          required: true
+          description: Type of entity whose metadata is requested. Case-sensitive.
+          schema:
+            type: string
+            enum: [dataset, document, analytics, indicator]
+        - name: id
+          in: query
+          required: true
+          description: |
+            Identifier matching the selected `type` (dataset_id, document_id, analytics_id or
+            indicator_id). An id that does not match `type` returns 404.
+          schema:
+            type: string
+            examples: [WB_WDI_SP_POP_TOTL, WB_WDI]
+      responses:
+        "200":
+          description: The metadata document.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MetadataResponse"
+              example:
+                code: "200"
+                message: Metadata retrieved successfully.
+                data:
+                  schema: https://ihsn.org/schemas/timeseries/1.0.0
+                  schema_version: "1.0.0"
+                  type: timeseries
+                  idno: 141c1764-39a9-44d4-9c5d-378ae3a4fbb6
+                  changed_utc: "2026-09-04T17:00:59-04:00"
+                  created_utc: "2023-11-30T09:45:06-05:00"
+                  series_description:
+                    idno: WB_WDI_SP_POP_TOTL
+                    name: Population, total
+                    database_id: WB_WDI
+                    measurement_unit: Unit
+                    periodicity: Annual
+                  tags:
+                    - tag_group: overview-region-profile-region
+                      tag: EAS
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /data:
+    get:
+      tags: [Data]
+      operationId: getData
+      summary: Retrieve indicator data
+      description: |
+        Returns a JSON array with one series per economy (`REF_AREA`) and dimension combination.
+        The values are in `data.yAxis`, aligned with the periods in `data.xAxis`. The array is
+        not paginated: every series is returned in one response, which can hold tens of
+        thousands of entries for large indicators.
+
+        The response body starts with a UTF-8 byte order mark (BOM). Clients must decode it as
+        `utf-8-sig` or strip the BOM, because strict JSON parsers reject it.
+
+        An unknown `indicator_id` returns `200` with an empty array. An unknown `database_id`
+        returns `417`.
+      parameters:
+        - $ref: "#/components/parameters/DatabaseId"
+        - $ref: "#/components/parameters/IndicatorId"
+        - $ref: "#/components/parameters/TimePeriodFrom"
+        - $ref: "#/components/parameters/TimePeriodTo"
+        - $ref: "#/components/parameters/IsLatestData"
+        - $ref: "#/components/parameters/Filters"
+      responses:
+        "200":
+          description: The matching series. Empty when the indicator is unknown.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DataSeries"
+              example:
+                - AGE: _T
+                  AGG_METHOD: _Z
+                  COMP_BREAKDOWN_1: _Z
+                  COMP_BREAKDOWN_2: _Z
+                  COMP_BREAKDOWN_3: _Z
+                  DATABASE_ID: WB_WDI
+                  DECIMALS: "2"
+                  FREQ: A
+                  INDICATOR: WB_WDI_SP_POP_TOTL
+                  OBS_CONF: PU
+                  OBS_STATUS: A
+                  REF_AREA: IND
+                  SEX: _T
+                  UNIT_MEASURE: PS
+                  UNIT_MULT: 0
+                  UNIT_TYPE: null
+                  URBANISATION: _T
+                  range: 2020 - 2021
+                  data:
+                    xAxis: ["2020", "2021"]
+                    yAxis: ["1402617695", "1414203896"]
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "417":
+          description: |
+            Data retrieval failed. Returned for an unknown `database_id`, with the
+            application code `EA500001`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+              example:
+                code: EA500001
+                message: Data retrieval failed. Refer to logs for details.
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /search:
+    post:
+      tags: [Search]
+      operationId: search
+      summary: Search the catalog
+      description: |
+        Full-text and faceted search over the catalog of one site. Returns a total `count`,
+        facet counts and one page of `results`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [site, data_classification]
+              properties:
+                site:
+                  $ref: "#/components/schemas/Site"
+                data_classification:
+                  $ref: "#/components/schemas/DataClassification"
+                query_string:
+                  $ref: "#/components/schemas/QueryString"
+                types:
+                  $ref: "#/components/schemas/Types"
+                dimensions:
+                  $ref: "#/components/schemas/Dimensions"
+                database_names:
+                  $ref: "#/components/schemas/DatabaseNames"
+                economy_codes:
+                  $ref: "#/components/schemas/EconomyCodes"
+                topic_ids:
+                  type: array
+                  description: Topic identifiers to filter by (see `/list_topics`).
+                  items:
+                    type: string
+                  examples: [[P4_000040]]
+                vocabulary_names:
+                  type: array
+                  description: Vocabulary names to filter by.
+                  items:
+                    type: string
+                source_names:
+                  $ref: "#/components/schemas/SourceNames"
+                items_per_page:
+                  $ref: "#/components/schemas/ItemsPerPage"
+                skip:
+                  $ref: "#/components/schemas/Skip"
+                orderby:
+                  $ref: "#/components/schemas/OrderBy"
+                sub_type:
+                  type: array
+                  description: Sub-types to filter by (for documents), e.g. `Report`, `Economy Analytics`.
+                  items:
+                    type: string
+                  examples: [[Report]]
+            example:
+              site: data360
+              data_classification: [public]
+              query_string: population
+              items_per_page: 2
+      responses:
+        "200":
+          description: One page of search results with facet counts.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+              example:
+                count: 200
+                facets:
+                  type:
+                    - value: indicator
+                      count: 194
+                      "@search.facets":
+                        subtype: []
+                  databases/idno:
+                    - value: FAO_AS
+                      count: 4
+                results:
+                  - "@search.score": 0.6739479303359985
+                    idno: WB_WDI_SP_POP_TOTL
+                    data_classification: public
+                    type: indicator
+                    subtype: null
+                    name: Population, total
+                    frequency: Annual
+                    data_last_updated: "2026-07-01T00:00:00Z"
+                    economies_count: 217
+                    databases:
+                      - idno: WB_WDI
+                        name: World Development Indicators (WDI)
+                        num_entities: null
+                    time_period:
+                      start: "1960"
+                      end: "2025"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "500":
+          $ref: "#/components/responses/SearchBackendError"
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /public_data360_search:
+    post:
+      tags: [Search]
+      operationId: publicData360Search
+      summary: Search public Data360 content
+      description: |
+        Searches public Data360 content. Unlike `/search`, no field is required: an empty body
+        returns the whole public catalog. Filtering by `types: ["document"]` or
+        `types: ["analytics"]` returned `500` during testing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query_string:
+                  $ref: "#/components/schemas/QueryString"
+                types:
+                  $ref: "#/components/schemas/Types"
+                dimensions:
+                  $ref: "#/components/schemas/Dimensions"
+                database_names:
+                  $ref: "#/components/schemas/DatabaseNames"
+                economy_codes:
+                  $ref: "#/components/schemas/EconomyCodes"
+                source_names:
+                  $ref: "#/components/schemas/SourceNames"
+                generic_filter:
+                  type: string
+                  description: |
+                    Filter expression applied to the search index, in OData `$filter` syntax.
+                    An invalid expression returns `500`.
+                  examples: ["type eq 'dataset'"]
+                items_per_page:
+                  $ref: "#/components/schemas/ItemsPerPage"
+                skip:
+                  $ref: "#/components/schemas/Skip"
+                orderby:
+                  $ref: "#/components/schemas/OrderBy"
+                exclude:
+                  type: array
+                  description: |
+                    Entities to leave out of the results. Each item maps a field name to a value;
+                    `{"idno": "<id>"}` excludes that entity.
+                  items:
+                    type: object
+                    additionalProperties:
+                      type: string
+                  examples: [[{idno: WB_WDI_SP_POP_TOTL}]]
+            example:
+              query_string: population
+              items_per_page: 2
+      responses:
+        "200":
+          description: One page of search results with facet counts.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "500":
+          $ref: "#/components/responses/SearchBackendError"
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /suggester:
+    post:
+      tags: [Search]
+      operationId: suggester
+      summary: Get search suggestions
+      description: Returns search suggestions for a partial text entry.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [site, partial_string]
+              properties:
+                site:
+                  $ref: "#/components/schemas/Site"
+                partial_string:
+                  type: string
+                  description: Partial text entered by the user.
+                  examples: [popul]
+                data_classification:
+                  $ref: "#/components/schemas/DataClassification"
+                types:
+                  $ref: "#/components/schemas/Types"
+                num_entities:
+                  type: integer
+                  format: int32
+                  minimum: 0
+                  description: Maximum number of suggestions to return.
+            example:
+              site: data360
+              partial_string: popul
+              num_entities: 3
+      responses:
+        "200":
+          description: Suggestions matching the partial text.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuggesterResponse"
+              example:
+                results:
+                  - "@search.text": Direct popular vote index
+                    idno: VDEM_CORE_V2XDD_DD
+                    type: indicator
+                    subtype: null
+                    link: null
+                    databases:
+                      - name: V-Dem Core
+                    sources:
+                      - id: null
+                        name: V-Dem Core
+                        organization:
+                          - name: Varieties of Democracy Institute (V-Dem)
+                            uri: https://www.v-dem.net/data/the-v-dem-dataset/
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /you_might_also_like:
+    post:
+      tags: [Search]
+      operationId: youMightAlsoLike
+      summary: Get related items
+      description: Returns items related to `entity_name`. Without `entity_name`, returns a general selection.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [site, data_classification]
+              properties:
+                site:
+                  $ref: "#/components/schemas/Site"
+                data_classification:
+                  $ref: "#/components/schemas/DataClassification"
+                entity_name:
+                  type: string
+                  description: Name of the entity to find related items for.
+                types:
+                  $ref: "#/components/schemas/Types"
+                items_per_page:
+                  $ref: "#/components/schemas/ItemsPerPage"
+                skip:
+                  $ref: "#/components/schemas/Skip"
+            example:
+              site: data360
+              data_classification: [public]
+              items_per_page: 2
+      responses:
+        "200":
+          description: Related items.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResultsResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /get_entities_by_id:
+    post:
+      tags: [Search]
+      operationId: getEntitiesById
+      summary: Retrieve items by identifier
+      description: |
+        Retrieves items by their identifiers. Each returned item holds the requested `fields`,
+        plus `@search.score`, `idno`, `site` and `data_classification`. Returns `404` when no id
+        matches, and `500` when `fields` names a field that does not exist.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [site, data_classification, entity_ids, fields]
+              properties:
+                site:
+                  $ref: "#/components/schemas/Site"
+                data_classification:
+                  $ref: "#/components/schemas/DataClassification"
+                entity_ids:
+                  type: array
+                  description: Identifiers (`idno`) of the entities to retrieve.
+                  items:
+                    type: string
+                  examples: [[WB_WDI_SP_POP_TOTL, WB_WDI_NY_GDP_MKTP_CD]]
+                fields:
+                  type: array
+                  description: Fields to return for each entity, using the field names of `SearchResult`.
+                  items:
+                    type: string
+                  examples: [[idno, name, type]]
+            example:
+              site: data360
+              data_classification: [public]
+              entity_ids: [WB_WDI_SP_POP_TOTL, WB_WDI_NY_GDP_MKTP_CD]
+              fields: [idno, name, type]
+      responses:
+        "200":
+          description: The matching entities.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntitiesByIdResponse"
+              example:
+                data:
+                  - "@search.score": 1.0
+                    idno: WB_WDI_SP_POP_TOTL
+                    site: [data360, wdi]
+                    data_classification: public
+                    type: indicator
+                    name: Population, total
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "500":
+          $ref: "#/components/responses/SearchBackendError"
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /entity_count:
+    post:
+      tags: [Search]
+      operationId: entityCount
+      summary: Count items
+      description: Returns the number of matching items and, when requested, the number of topics.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [site, data_classification]
+              properties:
+                site:
+                  $ref: "#/components/schemas/Site"
+                data_classification:
+                  $ref: "#/components/schemas/DataClassification"
+                types:
+                  $ref: "#/components/schemas/Types"
+                topic_id:
+                  $ref: "#/components/schemas/TopicId"
+                economy_codes:
+                  $ref: "#/components/schemas/EconomyCodes"
+                dataset_id:
+                  type: string
+                  description: Dataset identifier.
+                include_topic_counts:
+                  type: boolean
+                  description: When true, `topics_count` is filled in; otherwise it is `0`.
+            example:
+              site: data360
+              data_classification: [public]
+              include_topic_counts: true
+      responses:
+        "200":
+          description: The counts.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityCountResponse"
+              example:
+                total_count: 9751
+                topics_count: 200
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /entities_by_economy_topic_tag:
+    post:
+      tags: [Search]
+      operationId: entitiesByEconomyTopicTag
+      summary: Retrieve items by economy, topic and tag
+      description: Retrieves items by economy, topic and tag.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [site, data_classification, types]
+              properties:
+                site:
+                  $ref: "#/components/schemas/Site"
+                data_classification:
+                  $ref: "#/components/schemas/DataClassification"
+                types:
+                  $ref: "#/components/schemas/Types"
+                economy_codes:
+                  $ref: "#/components/schemas/EconomyCodes"
+                topic_id:
+                  $ref: "#/components/schemas/TopicId"
+                tag_group_to_ids:
+                  type: object
+                  description: Map of tag group names to lists of tag identifiers.
+                  additionalProperties:
+                    type: array
+                    items:
+                      type: string
+                  examples: [{feature-topic-profile: [P4_000040]}]
+                items_per_page:
+                  $ref: "#/components/schemas/ItemsPerPage"
+            example:
+              site: data360
+              data_classification: [public]
+              types: [indicator]
+              economy_codes: [IND]
+              items_per_page: 2
+      responses:
+        "200":
+          description: Matching items with a total count. No facets.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /list_topics:
+    post:
+      tags: [Search]
+      operationId: listTopics
+      summary: List topics
+      description: Lists available topics with the vocabulary each belongs to.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [site, data_classification]
+              properties:
+                site:
+                  $ref: "#/components/schemas/Site"
+                data_classification:
+                  $ref: "#/components/schemas/DataClassification"
+                types:
+                  $ref: "#/components/schemas/Types"
+                topic_id:
+                  $ref: "#/components/schemas/TopicId"
+            example:
+              site: data360
+              data_classification: [public]
+      responses:
+        "200":
+          description: The topics.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TopicsResponse"
+              example:
+                topics:
+                  - id: P1
+                    name: Planet
+                    vocabulary: WB Practice Groups
+                  - id: P1_000001
+                    name: Agriculture and Food
+                    vocabulary: Data360 Topic L1
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /economy_analytics:
+    post:
+      tags: [Search]
+      operationId: economyAnalytics
+      summary: Get economy analytics
+      description: |
+        Returns economy analytics collections (for example "Digital Economy for Africa"), each
+        with the economy-specific documents it contains in `connected_entities`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [site, data_classification]
+              properties:
+                site:
+                  $ref: "#/components/schemas/Site"
+                data_classification:
+                  $ref: "#/components/schemas/DataClassification"
+                parent_id:
+                  type: string
+                  description: Identifier of the parent item.
+                topic_id:
+                  $ref: "#/components/schemas/TopicId"
+                economy_codes:
+                  $ref: "#/components/schemas/EconomyCodes"
+                child_items_per_page:
+                  type: integer
+                  format: int32
+                  minimum: 0
+                  description: Number of child items per page.
+                child_skip:
+                  type: integer
+                  format: int32
+                  minimum: 0
+                  description: Number of child items to skip.
+            example:
+              site: data360
+              data_classification: [public]
+              economy_codes: [KEN]
+              child_items_per_page: 2
+      responses:
+        "200":
+          description: The analytics collections.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EconomyAnalyticsResponse"
+              example:
+                data:
+                  - idno: DEA
+                    name: Digital Economy for Africa
+                    description: >-
+                      The Digital Economy for Africa (DE4A) Country Diagnostics provide a snapshot of the
+                      state of the digital economy in a given country for each of the five pillars of the
+                      DE4A initiative (digital infrastructure, digital public platforms, digital financial
+                      services, digital businesses, and digital skills).
+                    link: ""
+                    image_url: ""
+                    url: https://www.worldbank.org/en/programs/all-africa-digital-transformation/country-diagnostics
+                    links:
+                      - type: imageurl
+                        description: null
+                        uri: https://worldbank.scene7.com/is/image/worldbankprod/DE4A-Logo?wid=263&qlt=85,0&resMode=sharp
+                    sources: []
+                    topics:
+                      - id: P5
+                        name: Digital
+                        parent_id: null
+                        uri: null
+                        vocabulary: WB Practice Groups
+                    connected_entities:
+                      - "@search.score": 1.0
+                        idno: "14810416"
+                        data_classification: public
+                        name: "Digital Economy for Africa: Kenya"
+                        data_last_updated: "2019-10-01T00:00:00Z"
+                        economies:
+                          - name: Kenya
+                            code: KEN
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /economy_factsheets:
+    post:
+      tags: [Search]
+      operationId: economyFactsheets
+      summary: Get economy factsheets
+      description: |
+        Returns economy factsheets. Every request made during testing returned an empty result
+        (`count: 0`), so the shape of a factsheet item is not known.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [site, data_classification]
+              properties:
+                site:
+                  $ref: "#/components/schemas/Site"
+                data_classification:
+                  $ref: "#/components/schemas/DataClassification"
+                economy_codes:
+                  $ref: "#/components/schemas/EconomyCodes"
+                topic_id:
+                  $ref: "#/components/schemas/TopicId"
+                items_per_page:
+                  $ref: "#/components/schemas/ItemsPerPage"
+                skip:
+                  $ref: "#/components/schemas/Skip"
+      responses:
+        "200":
+          description: Factsheets with a total count and an `economies/name` facet.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+              example:
+                count: 0
+                facets:
+                  economies/name: []
+                results: []
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /dimensions:
+    get:
+      tags: [Dimensions]
+      operationId: getDimensions
+      summary: Retrieve available dimensions
+      description: |
+        Returns the dimension and attribute codes of an indicator. `dimensions` always lists
+        every code; `dimensions_filtered` lists the codes left after `filters` are applied.
+        The response is always JSON: `format`, `top` and `skip` are accepted but have no effect.
+      parameters:
+        - $ref: "#/components/parameters/DatabaseId"
+        - $ref: "#/components/parameters/IndicatorId"
+        - name: top
+          in: query
+          required: false
+          description: Maximum number of records to return. Accepted but ignored by the live API.
+          schema:
+            type: integer
+            minimum: 0
+        - name: skip
+          in: query
+          required: false
+          description: Number of records to skip. Accepted but ignored by the live API.
+          schema:
+            type: integer
+            minimum: 0
+        - name: format
+          in: query
+          required: false
+          description: Response format. Accepted but ignored by the live API, which always returns JSON.
+          schema:
+            type: string
+            enum: [csv, json]
+        - $ref: "#/components/parameters/TimePeriodFrom"
+        - $ref: "#/components/parameters/TimePeriodTo"
+        - $ref: "#/components/parameters/IsLatestData"
+        - $ref: "#/components/parameters/Filters"
+      responses:
+        "200":
+          description: The dimension and attribute codes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DimensionsResponse"
+              example:
+                dimensions:
+                  - field_name: FREQ
+                    label_name: FREQ
+                    field_value:
+                      - code: A
+                        description: Annual
+                        long_description: null
+                        short_label: null
+                dimensions_filtered:
+                  - field_name: AGE
+                    label_name: AGE
+                    field_value:
+                      - code: _T
+                        description: All age ranges or no breakdown by age
+                        short_label: null
+                        long_description: null
+                attributes:
+                  - field_name: AGG_METHOD
+                    label_name: AGG_METHOD
+                    field_value:
+                      - code: _Z
+                        description: Not Applicable
+                        long_description: null
+                        order: null
+                        short_label: null
+                geocollection: []
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /hierarchy:
+    get:
+      tags: [Hierarchy]
+      operationId: getHierarchy
+      summary: Retrieve hierarchical structures
+      description: |
+        Retrieves a hierarchy, wrapped in a `{code, message, data}` envelope. Only `country`
+        returned a hierarchy during testing. It returns the same country groupings whatever
+        `id` is. Every `site`, `report` and `topic` id tried returned 404.
+      parameters:
+        - name: type
+          in: query
+          required: true
+          description: Type of hierarchy. Case-sensitive.
+          schema:
+            type: string
+            enum: [site, report, topic, country]
+        - name: id
+          in: query
+          required: false
+          description: |
+            Identifier matching the selected `type` (site_id, report_id or topic_id). Not
+            validated as required, and ignored when `type` is `country`.
+          schema:
+            type: string
+        - name: site
+          in: query
+          required: false
+          description: |
+            Site code. Required when `type` is `topic` (otherwise `400`). Optional for `report`.
+          schema:
+            $ref: "#/components/schemas/Site"
+      responses:
+        "200":
+          description: The hierarchy.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HierarchyResponse"
+              example:
+                code: "200"
+                message: Hierarchy retrieved successfully.
+                data:
+                  HCL_WB_INCOME:
+                    - id: LIC
+                      name: Low income
+                      countries:
+                        - id: AFG
+                          name: Afghanistan
+                  HCL_REF_AREA:
+                    REGION:
+                      - id: AFE
+                        name: Eastern and Southern Africa
+                        countries:
+                          - id: AGO
+                            name: Angola
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+  /adminmetadata:
+    post:
+      tags: [Admin Metadata]
+      operationId: getAdminMetadata
+      summary: Retrieve source admin metadata
+      description: |
+        Retrieves the admin_metadata of one or more entities of the same type. This is a `POST`
+        with a JSON body; `GET` returns `405`. Unknown ids are left out of `data`. When no id
+        matches, or `type` is not recognised, the response is `404`. Only `dataset` and
+        `indicator` returned data during testing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, ids]
+              properties:
+                type:
+                  type: string
+                  description: Type of entity whose admin metadata is requested.
+                  enum: [dataset, document, indicator]
+                ids:
+                  type: array
+                  description: Identifiers matching `type` (dataset_id, document_id or indicator_id).
+                  items:
+                    type: string
+            example:
+              type: indicator
+              ids: [WB_WDI_SP_POP_TOTL]
+      responses:
+        "200":
+          description: The admin metadata of each matched entity.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminMetadataResponse"
+              example:
+                code: "200"
+                message: Admin metadata retrieved successfully.
+                data:
+                  - id: WB_WDI_SP_POP_TOTL
+                    admin_metadata:
+                      data360:
+                        visualization:
+                          remove_chart:
+                            - chart_types: stackedBar
+                        topics:
+                          - id: P4
+                            label: Infrastructure
+                            vocabulary: WB Practice Groups
+                        tags:
+                          - tag_group: overview-region-profile-region
+                            tag: EAS
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        default:
+          $ref: "#/components/responses/UnexpectedError"
+
+components:
+  securitySchemes:
+    subscriptionKey:
+      type: apiKey
+      in: header
+      name: Ocp-Apim-Subscription-Key
+      description: |
+        Azure API Management subscription key, required by the QA servers. Without it they
+        return `401` "missing subscription key"; a wrong key gets "invalid subscription key".
+        The external PROD and PRE-PROD servers do not need it.
+    subscriptionKeyQuery:
+      type: apiKey
+      in: query
+      name: subscription-key
+      description: The same subscription key, passed as a query parameter. The QA gateway accepts this form as well.
+    internalOAuth:
+      type: http
+      scheme: bearer
+      description: |
+        OAuth access token required by the internal servers. Without it they return `401`
+        "Unauthorized - unable to verify oauth". The token issuer, flow and scopes cannot be
+        observed from outside; this scheme assumes a bearer token in the `Authorization` header.
+
+  parameters:
+    DatabaseId:
+      name: database_id
+      in: query
+      required: true
+      description: Database ID. Case-sensitive.
+      schema:
+        type: string
+        examples: [WB_WDI]
+    IndicatorId:
+      name: indicator_id
+      in: query
+      required: true
+      description: Indicator ID. Case-sensitive.
+      schema:
+        type: string
+        examples: [WB_WDI_SP_POP_TOTL]
+    TimePeriodFrom:
+      name: timePeriodFrom
+      in: query
+      required: false
+      description: |
+        Start year (inclusive). The time window is applied only when both `timePeriodFrom` and
+        `timePeriodTo` are given; on its own this parameter is ignored and the full range is
+        returned. A malformed value is not rejected.
+      schema:
+        type: string
+        pattern: "^[0-9]{4}$"
+        examples: ["2015"]
+    TimePeriodTo:
+      name: timePeriodTo
+      in: query
+      required: false
+      description: |
+        End year (inclusive). The time window is applied only when both `timePeriodFrom` and
+        `timePeriodTo` are given; on its own this parameter is ignored and the full range is
+        returned.
+      schema:
+        type: string
+        pattern: "^[0-9]{4}$"
+        examples: ["2023"]
+    IsLatestData:
+      name: isLatestData
+      in: query
+      required: false
+      description: |
+        When true, returns only the latest available period of each series. On `/data`, each
+        series then has `range: "latest"`.
+      schema:
+        type: boolean
+    Filters:
+      name: filters
+      in: query
+      required: false
+      description: |
+        JSON-encoded array of dimension filters. A value that is not a JSON array of filter
+        objects returns `400`.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/DimensionFilter"
+          example:
+            - filterColumn: REF_AREA
+              filterValue: IND
+
+  schemas:
+    # ---- request building blocks
+    DimensionFilter:
+      type: object
+      required: [filterColumn, filterValue]
+      properties:
+        filterColumn:
+          type: string
+          description: Dimension column to filter on.
+          examples: [REF_AREA]
+        filterValue:
+          type: string
+          description: Value to filter by.
+          examples: [IND]
+    Site:
+      type: string
+      description: Site code. Case-sensitive and lowercase; an uppercase code matches nothing.
+      examples: [data360, gafs, dtd, wdi]
+    DataClassification:
+      type: array
+      description: |
+        Data classifications of the content to search. Values are lowercase; `public` is the
+        classification of all content seen during testing.
+      items:
+        type: string
+      examples: [[public]]
+    QueryString:
+      type: string
+      description: Free-text search query.
+      examples: [population]
+    Types:
+      type: array
+      description: Entity types to include.
+      items:
+        type: string
+      examples: [[indicator], [dataset]]
+    Dimensions:
+      type: array
+      description: Dimensions to filter by.
+      items:
+        type: string
+    DatabaseNames:
+      type: array
+      description: Database names to filter by.
+      items:
+        type: string
+    EconomyCodes:
+      type: array
+      description: Economy (country) codes to filter by.
+      items:
+        type: string
+      examples: [[IND], [KEN]]
+    SourceNames:
+      type: array
+      description: Source organization names to filter by.
+      items:
+        type: string
+      examples: [[United Nations (UN)]]
+    TopicId:
+      type: string
+      description: Topic identifier (see `/list_topics`).
+      examples: [P4_000040]
+    ItemsPerPage:
+      type: integer
+      format: int32
+      minimum: 0
+      description: Number of items per page. Values above 200 return 200 items; a negative value returns `500`.
+    Skip:
+      type: integer
+      format: int32
+      minimum: 0
+      description: Number of items to skip.
+    OrderBy:
+      type: string
+      description: Sort expression in the search index's `$orderby` syntax. An invalid expression returns `500`.
+      examples: [name asc]
+
+    # ---- shared response pieces
+    Tag:
+      type: object
+      properties:
+        tag_group:
+          type: string
+        tag:
+          type: string
+    Database:
+      type: object
+      properties:
+        idno:
+          type: string
+        name:
+          type: string
+        num_entities:
+          type: [integer, "null"]
+
+    # ---- /metadata
+    MetadataResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+          description: HTTP status code as a string.
+          examples: ["200"]
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/MetadataDocument"
+    MetadataDocument:
+      type: object
+      description: |
+        Metadata document in the IHSN metadata schema named in `schema`: `timeseries` for
+        indicators, `timeseries-db` for datasets. Only the top-level fields are modelled here.
+      externalDocs:
+        description: IHSN metadata schemas
+        url: https://ihsn.org/schemas/
+      properties:
+        schema:
+          type: string
+          examples: ["https://ihsn.org/schemas/timeseries/1.0.0", "http://ihsn.org/schemas/timeseries-db"]
+        schema_version:
+          type: string
+        type:
+          type: string
+          examples: [timeseries, timeseries-db]
+        idno:
+          type: string
+        changed:
+          type: string
+          description: Last change time as a Unix timestamp string.
+        changed_utc:
+          type: string
+        created:
+          type: string
+          description: Creation time as a Unix timestamp string.
+        created_utc:
+          type: string
+        created_by:
+          type: string
+        changed_by:
+          type: string
+        series_description:
+          type: object
+          description: Indicator (series) description. Present for indicators.
+        database_description:
+          type: object
+          description: Dataset description. Present for datasets.
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tag"
+        metadata_information:
+          type: object
+
+    # ---- /data
+    DataSeries:
+      type: object
+      description: |
+        One series: the SDMX dimension and attribute codes that identify it, and its values
+        over time. The set of dimension columns depends on the database (for example `SECTOR`
+        or `REVENUE_CATEGORY`), and any of them may be `null`. Only the columns below were
+        seen in every database tested.
+      required: [DATABASE_ID, INDICATOR, REF_AREA, range, data]
+      properties:
+        DATABASE_ID:
+          type: string
+        INDICATOR:
+          type: string
+        REF_AREA:
+          type: string
+          description: Economy or aggregate code.
+        FREQ:
+          type: [string, "null"]
+        SEX:
+          type: [string, "null"]
+        AGE:
+          type: [string, "null"]
+        URBANISATION:
+          type: [string, "null"]
+        COMP_BREAKDOWN_1:
+          type: [string, "null"]
+        COMP_BREAKDOWN_2:
+          type: [string, "null"]
+        COMP_BREAKDOWN_3:
+          type: [string, "null"]
+        UNIT_MEASURE:
+          type: [string, "null"]
+        UNIT_TYPE:
+          type: [string, "null"]
+        UNIT_MULT:
+          type: [integer, "null"]
+        DECIMALS:
+          type: [string, "null"]
+        AGG_METHOD:
+          type: [string, "null"]
+        OBS_CONF:
+          type: [string, "null"]
+        OBS_STATUS:
+          type: [string, "null"]
+        range:
+          type: string
+          description: The returned period range as `"<first> - <last>"`, or `latest` with `isLatestData`.
+          examples: ["2020 - 2021", "latest"]
+        data:
+          type: object
+          required: [xAxis, yAxis]
+          properties:
+            xAxis:
+              type: array
+              description: Periods, in order.
+              items:
+                type: string
+            yAxis:
+              type: array
+              description: Values as strings, aligned with `xAxis`. `null` where there is no observation.
+              items:
+                type: [string, "null"]
+
+    # ---- /dimensions
+    DimensionsResponse:
+      type: object
+      required: [dimensions, dimensions_filtered, attributes, geocollection]
+      properties:
+        dimensions:
+          type: array
+          description: Every dimension of the indicator with all its codes, unaffected by `filters`.
+          items:
+            $ref: "#/components/schemas/DimensionField"
+        dimensions_filtered:
+          type: array
+          description: Dimensions with the codes left after `filters` are applied.
+          items:
+            $ref: "#/components/schemas/DimensionField"
+        attributes:
+          type: array
+          items:
+            $ref: "#/components/schemas/DimensionField"
+        geocollection:
+          type: array
+          description: Empty in every response seen during testing.
+    DimensionField:
+      type: object
+      required: [field_name, field_value]
+      properties:
+        field_name:
+          type: string
+          examples: [REF_AREA]
+        label_name:
+          type: string
+        field_value:
+          type: array
+          items:
+            $ref: "#/components/schemas/DimensionCode"
+    DimensionCode:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: [string, integer, "null"]
+          description: |
+            The code. Dimension codes are strings; attribute codes can also be an integer (for
+            example `UNIT_MULT` gives `0`) or `null`.
+        description:
+          type: [string, "null"]
+        short_label:
+          type: [string, "null"]
+        long_description:
+          type: [string, "null"]
+        order:
+          description: Sort order, when set. Always `null` during testing.
+
+    # ---- Search family
+    SearchResponse:
+      type: object
+      required: [count, results]
+      properties:
+        count:
+          type: integer
+          description: Total number of matching items.
+        facets:
+          type: object
+          description: Facet counts keyed by facet name (for example `type`, `databases/idno`, `economies/name`).
+          additionalProperties:
+            type: array
+            items:
+              $ref: "#/components/schemas/FacetValue"
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/SearchResult"
+    FacetValue:
+      type: object
+      required: [value, count]
+      properties:
+        value:
+          type: string
+        count:
+          type: integer
+        "@search.facets":
+          type: object
+          description: Nested facet counts within this value.
+    SearchResult:
+      type: object
+      description: |
+        A catalog item from the search index. Which fields are present depends on the
+        operation and the item type.
+      required: [idno]
+      properties:
+        "@search.score":
+          type: number
+        idno:
+          type: string
+        data_classification:
+          type: string
+        type:
+          type: string
+          examples: [indicator, dataset, document]
+        subtype:
+          type: [string, "null"]
+        name:
+          type: string
+        description:
+          type: [string, "null"]
+        frequency:
+          type: [string, "null"]
+        data_last_updated:
+          type: [string, "null"]
+          description: Last data update time. `null` for many documents.
+        economies_count:
+          type: integer
+        dimensions:
+          type: array
+        link:
+          type: [string, "null"]
+        url:
+          type: [string, "null"]
+        image_url:
+          type: [string, "null"]
+        document_type:
+          type: [string, "null"]
+        databases:
+          type: array
+          items:
+            $ref: "#/components/schemas/Database"
+        time_period:
+          type: object
+          description: Period covered. Both ends are `null` for documents without a time coverage.
+          properties:
+            start:
+              type: [string, "null"]
+            end:
+              type: [string, "null"]
+        sources:
+          type: array
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tag"
+        topics:
+          type: array
+        authoring_entity:
+          type: array
+        connected_entities:
+          type: array
+        version_statement:
+          type: [object, "null"]
+        links:
+          type: array
+    ResultsResponse:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/SearchResult"
+    SuggesterResponse:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/Suggestion"
+    Suggestion:
+      type: object
+      required: [idno]
+      properties:
+        "@search.text":
+          type: string
+          description: The suggested text.
+        idno:
+          type: string
+        type:
+          type: string
+        subtype:
+          type: [string, "null"]
+        link:
+          type: [string, "null"]
+        databases:
+          type: array
+          items:
+            $ref: "#/components/schemas/Database"
+        sources:
+          type: array
+    EntitiesByIdResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            description: The requested fields, plus `@search.score`, `idno`, `site` and `data_classification`.
+            properties:
+              "@search.score":
+                type: number
+              idno:
+                type: string
+              site:
+                type: array
+                items:
+                  type: string
+              data_classification:
+                type: string
+    EntityCountResponse:
+      type: object
+      required: [total_count, topics_count]
+      properties:
+        total_count:
+          type: integer
+        topics_count:
+          type: integer
+          description: Number of topics. `0` unless `include_topic_counts` is true.
+    TopicsResponse:
+      type: object
+      required: [topics]
+      properties:
+        topics:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              vocabulary:
+                type: string
+                examples: [WB Practice Groups, Data360 Topic L1, Data360 Topic L2, Data360 Report Topic]
+    EconomyAnalyticsResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            required: [idno]
+            properties:
+              idno:
+                type: string
+              name:
+                type: string
+              description:
+                type: [string, "null"]
+              link:
+                type: [string, "null"]
+              image_url:
+                type: [string, "null"]
+              url:
+                type: [string, "null"]
+              links:
+                type: array
+              sources:
+                type: array
+              topics:
+                type: array
+              connected_entities:
+                type: array
+                description: Economy-specific documents in this collection.
+
+    # ---- /hierarchy
+    HierarchyResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+          examples: ["200"]
+        message:
+          type: string
+        data:
+          type: object
+          description: The hierarchy. For `type=country`, these country groupings.
+          properties:
+            HCL_WB_INCOME:
+              type: array
+              items:
+                $ref: "#/components/schemas/HierarchyGroup"
+            HCL_WB_LENDING:
+              type: array
+              items:
+                $ref: "#/components/schemas/HierarchyGroup"
+            HCL_WB_REGIONS:
+              type: array
+              items:
+                $ref: "#/components/schemas/HierarchyGroup"
+            HCL_REF_AREA:
+              type: object
+              description: Groupings keyed by kind (for example `REGION`, `REGION_UN`, `LENDING`, `INCOME`).
+              additionalProperties:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HierarchyGroup"
+    HierarchyGroup:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        countries:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+
+    # ---- /adminmetadata
+    AdminMetadataResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+          examples: ["200"]
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            type: object
+            required: [id, admin_metadata]
+            properties:
+              id:
+                type: string
+              admin_metadata:
+                type: object
+                description: Admin metadata keyed by site code.
+                additionalProperties:
+                  $ref: "#/components/schemas/SiteAdminMetadata"
+    SiteAdminMetadata:
+      type: object
+      properties:
+        visualization:
+          type: object
+          description: Visualization settings, for example charts to hide.
+        topics:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              label:
+                type: string
+              vocabulary:
+                type: string
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tag"
+
+    # ---- errors
+    ProblemDetails:
+      type: object
+      description: ASP.NET Core problem details (RFC 7807), returned for request validation failures.
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          examples: ["https://tools.ietf.org/html/rfc7231#section-6.5.1"]
+        title:
+          type: string
+          examples: [One or more validation errors occurred.]
+        status:
+          type: integer
+        traceId:
+          type: string
+        errors:
+          type: object
+          description: |
+            Messages keyed by the failing parameter or field. The key is a query parameter name
+            (`indicator_id`), a body property name (`Site`) or a JSON path (`$.data_classification`).
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    ApiError:
+      type: object
+      description: Error raised by the application.
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: HTTP status code as a string, or an application code such as `EA500001`.
+          examples: ["400", "404", "500", EA500001]
+        message:
+          type: string
+    GatewayError:
+      type: object
+      description: Error raised by the API gateway, for example for a missing credential or throttling.
+      required: [statusCode, message]
+      properties:
+        statusCode:
+          type: integer
+        message:
+          type: string
+        activityId:
+          type: string
+
+  responses:
+    BadRequest:
+      description: |
+        Invalid request. A missing required parameter gives `ProblemDetails`; an invalid
+        value (unknown `type`, malformed `filters`, missing `site` for a topic hierarchy) gives
+        `ApiError`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            code: "400"
+            message: Invalid 'type'. Valid values are 'dataset', 'document', 'analytics', or 'indicator'.
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+          example:
+            type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+            title: One or more validation errors occurred.
+            status: 400
+            traceId: 00-0e8bd5b72d28c1b700e43aca36e87b59-92913cbe39a33dda-00
+            errors:
+              indicator_id: [The indicator_id field is required.]
+    ValidationError:
+      description: A required body field is missing or a field has the wrong JSON type.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+          example:
+            type: "https://tools.ietf.org/html/rfc7231#section-6.5.1"
+            title: One or more validation errors occurred.
+            status: 400
+            traceId: 00-d4d9af00fab5198d30d079e90764f06b-66073fbfa0846d01-00
+            errors:
+              Site: [The Site field is required.]
+              DataClassification: [The DataClassification field is required.]
+    Unauthorized:
+      description: Missing or invalid credential. Returned only by the QA and internal servers.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/GatewayError"
+          example:
+            statusCode: 401
+            message: Access denied due to missing subscription key. Make sure to include subscription key when making requests to an API.
+    NotFound:
+      description: Nothing found for the given identifiers.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            code: "404"
+            message: Metadata file not found.
+    UnsupportedMediaType:
+      description: The request body is not `application/json`.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+          example:
+            type: "https://tools.ietf.org/html/rfc7231#section-6.5.13"
+            title: Unsupported Media Type
+            status: 415
+            traceId: 00-3ea37ae9068e2fb10be71c126d37d550-30d7a0c841cdfdc2-00
+    SearchBackendError:
+      description: |
+        The underlying search service rejected the query (for example an invalid `orderby`,
+        `generic_filter` or `fields` value, or a negative `items_per_page`).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            code: "500"
+            message: "Search API error: Error calling search API: Response status code does not indicate success: 400 (Bad Request)."
+    UnexpectedError:
+      description: Any other error, from the application, the gateway (for example `429` throttling) or request validation.
+      content:
+        application/json:
+          schema:
+            anyOf:
+              - $ref: "#/components/schemas/ApiError"
+              - $ref: "#/components/schemas/GatewayError"
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"

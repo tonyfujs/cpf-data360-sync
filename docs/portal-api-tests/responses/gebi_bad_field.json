@@ -1,0 +1,45 @@
+{
+ "case": "gebi_bad_field",
+ "server": "prod",
+ "method": "POST",
+ "path": "/get_entities_by_id",
+ "params": null,
+ "json": {
+  "site": "data360",
+  "data_classification": [
+   "public"
+  ],
+  "entity_ids": [
+   "WB_WDI_SP_POP_TOTL"
+  ],
+  "fields": [
+   "no_such_field"
+  ]
+ },
+ "req_headers": null,
+ "status": 500,
+ "content_type": "application/json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:51:47 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624a559ef3bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 137,
+ "is_json": true,
+ "body_full_len": 2,
+ "body": {
+  "code": "500",
+  "message": "Search API error: Error calling search API: Response status code does not indicate success: 400 (Bad Request)."
+ },
+ "text": null
+}

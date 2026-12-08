@@ -1,0 +1,244 @@
+{
+ "case": "metadata_indicator",
+ "server": "prod",
+ "method": "GET",
+ "path": "/metadata",
+ "params": {
+  "type": "indicator",
+  "id": "WB_WDI_SP_POP_TOTL"
+ },
+ "json": null,
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:52:10 GMT",
+  "Content-Type": "application/json",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624aee0d4ebbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 19723,
+ "is_json": true,
+ "body_full_len": 3,
+ "body": {
+  "code": "200",
+  "message": "Metadata retrieved successfully.",
+  "data": {
+   "schema": "https://ihsn.org/schemas/timeseries/1.0.0",
+   "schema_version": "1.0.0",
+   "type": "timeseries",
+   "idno": "141c1764-39a9-44d4-9c5d-378ae3a4fbb6",
+   "changed": "1788555659",
+   "changed_utc": "2026-09-04T17:00:59-04:00",
+   "created": "1701355506",
+   "created_utc": "2023-11-30T09:45:06-05:00",
+   "created_by": "3",
+   "changed_by": "91",
+   "series_description": {
+    "idno": "WB_WDI_SP_POP_TOTL",
+    "name": "Population, total",
+    "database_id": "WB_WDI",
+    "languages": [
+     {
+      "name": "English",
+      "code": "EN"
+     }
+    ],
+    "measurement_unit": "Unit",
+    "dimensions": [
+     {
+      "label": "Year"
+     },
+     {
+      "label": "Geographic area",
+      "description": "Country/economy, country group, region"
+     }
+    ],
+    "periodicity": "Annual",
+    "definition_long": "Total population is based on the de facto definition of population, which counts all residents regardless of legal status or citizenship. The values shown are midyear estimates.",
+    "methodology": "Population estimates are usually based on national population censuses, and estimates of fertility, mortality and migration.\r\n\r\nErrors and undercounting in census occur even in high-income countries.  In developing countries errors may be substantial because of limits in the transport, communications, and other resources required to conduct and analyze a full census.\r\n\r\nThe quality and reliability of official demographic data are also affected by public trust in the government, government commitment to full and accurate enumeration, confidentiality and protection against misuse of census data, and census agencies' independence from political influence. Moreover, comparability of population indicators is limited by differences in the concepts, definitions, collection procedures, and estimation methods used by national statistical agencies and other organizations that collect the data.\r\n\r\nThe currentness of a census and the availability of complementary data from surveys or registration systems are objective ways to judge demographic data quality. Some European countries' registration systems offer complete information on population in the absence of a census.\r\n\r\nThe United Nations Statistics Division monitors the completeness of vital registration systems. Some developing countries have made progress over the last 60 years, but others still have deficiencies in civil registration systems.\r\n\r\nInternational migration is the only other factor besides birth and death rates that directly determines a country's population change. Estimating migration is difficult. At any time many people are located outside their home country as tourists, workers, or refugees or for other reasons. Standards for the duration and purpose of international moves that qualify as migration vary, and estimates require information on flows into and out of countries that is difficult to collect.\r\n\r\nOne of the major data sources of this indicator is UN Population Division's World Population Prospects, which use the cohort component method to produce population estimates and projections.\r\n\r\nPopulation projections, starting from a base year are projected forward using assumptions of mortality, fertility, and migration by age and sex through 2050, based on the UN Population Division's World Population Prospects database medium variant.",
+    "limitation": "Current population estimates for developing countries that lack (i) reliable recent census data, and (ii) pre- and post-census estimates for countries with census data, are provided by the United Nations Population Division and other agencies. \r\n\r\nThe cohort component method - a standard method for estimating and projecting population - requires fertility, mortality, and net migration data, often collected from sample surveys, which can be small or limited in coverage. Population estimates are from demographic modeling and so are susceptible to biases and errors from shortcomings in both the model and the data.\r\n\r\nBecause future trends cannot be known with certainty, population projections have a wide range of uncertainty.",
+    "topics": [
+     {
+      "name": "Health: Population: Structure",
+      "vocabulary": "WDI topics"
+     }
+    ],
+    "relevance": "Increases in human population, whether as a result of immigration or more births than deaths, can impact natural resources and social infrastructure.  This can place pressure on a country's sustainability.  A significant growth in population will negatively impact the availability of land for agricultural production, and will aggravate demand for food, energy, water, social services, and infrastructure. On the other hand, decreasing population size - a result of fewer births than deaths, and people moving out of a country - can impact a government's commitment to maintain services and infrastructure.",
+    "aggregation_method": "Sum",
+    "license": [
+     {
+      "name": "CC BY-4.0",
+      "uri": "https://creativecommons.org/licenses/by/4.0/"
+     }
+    ],
+    "links": [
+     {
+      "type": "WDI API",
+      "description": "Data in JSON",
+      "uri": "https://api.worldbank.org/v2/countries/all/indicators/sp.pop.totl?date=1960:2022&format=json"
+     },
+     {
+      "type": "WDI API",
+      "description": "Data in XML",
+      "uri": "https://api.worldbank.org/v2/countries/all/indicators/sp.pop.totl?date=1960:2022"
+     },
+     {
+      "type": "WDI API",
+      "description": "Metadata in JSON",
+      "uri": "https://api.worldbank.org/v2/sources/2/series/sp.pop.totl/metadata?format=json"
+     }
+    ],
+    "api_documentation": [
+     {
+      "description": "Developer Information webpage (detailed documentation of the WDI API)",
+      "uri": "https://datahelpdesk.worldbank.org/knowledgebase/topics/125589-developer-information"
+     }
+    ],
+    "sources": [
+     {
+      "name": "World Population Prospects",
+      "organization": "United Nations (UN)",
+      "uri": "https://population.un.org/wpp/",
+      "publisher": "UN Population Division"
+     },
+     {
+      "name": "Statistical databases and publications from national statistical offices",
+      "publisher": "National Statistical Offices",
+      "uri": "https://unstats.un.org/home/nso_sites/",
+      "organization": "National Statistical Offices (NSOs)"
+     },
+     {
+      "name": "Eurostat: Demographic Statistics",
+      "organization": "Eurostat (ESTAT)",
+      "publisher": "Eurostat",
+      "uri": "https://ec.europa.eu/eurostat/data/database?node_code=earn_ses_monthly"
+     }
+    ],
+    "statistical_concept": "Estimates of total population describe the size of total population. Population estimates are dependent on the demographic components of change that are fertility, mortality and migration. As the size of population continues to change throughout the time even within a year, a reference time in the year that the estimate refers to is needed, such as mid-year, end-year or beginning of year. The values shown are midyear estimates.",
+    "alternate_identifiers": [
+     {
+      "name": "Total Population, as of 1 July (thousands) in UN Population Division's World Populatin Prospects; Average population - Total in Eurostat.",
+      "identifier": "Total Population, as of 1 July (thousands) in UN Population Division's World Populatin Prospects; Average population - Total in Eurostat.",
+      "uri": "https://population.un.org/wpp/\r\nhttps://ec.europa.eu/eurostat/data/database?node_code=earn_ses_monthly\r\nhttps://unstats.un.org/home/nso_sites/"
+     },
+     {
+      "name": "DCS code",
+      "identifier": "SP.POP.TOTL",
+      "database": "DCS",
+      "notes": "Identifier in DCS database"
+     }
+    ],
+    "definition_references": [
+     {
+      "source": "United Nations Population Division, National Statistical Offices, Eurostat, United Nations Statistics Division.",
+      "uri": "https://population.un.org/wpp/\r\nhttps://ec.europa.eu/eurostat/data/database?node_code=earn_ses_monthly\r\nhttps://unstats.un.org/home/nso_sites/"
+     }
+    ],
+    "authoring_entity": [
+     {
+      "affiliation": "United Nations Population Division, Eurostat, National Statistical Office",
+      "uri": "https://population.un.org/wpp/\r\nhttps://ec.europa.eu/eurostat/data/database?node_code=earn_ses_monthly\r\nhttps://unstats.un.org/home/nso_sites/"
+     }
+    ],
+    "concepts": [
+     {
+      "name": "Number of persons"
+     }
+    ],
+    "methodology_references": [
+     {
+      "source": "United Nations Population Division, National Statistical Offices, Eurostat, United Nations Statistics Division.",
+      "uri": "https://population.un.org/wpp/\r\nhttps://ec.europa.eu/eurostat/data/database?node_code=earn_ses_monthly\r\nhttps://unstats.un.org/home/nso_sites/"
+     }
+    ],
+    "version_statement": {
+     "version_date": "2026-07-01"
+    },
+    "notes": [
+     {
+      "note": "Relevance to gender indicator: disaggregating the population composition by gender will help a country in projecting its demand for social services on a gender basis."
+     }
+    ],
+    "time_periods": [
+     {
+      "start": "1960",
+      "end": "2025"
+     }
+    ],
+    "ref_country": [
+     {
+      "code": "ABW",
+      "name": "Aruba"
+     },
+     {
+      "code": "AFG",
+      "name": "Afghanistan"
+     },
+     {
+      "code": "AGO",
+      "name": "Angola"
+     }
+    ],
+    "confidentiality_status": "PU",
+    "database_name": "World Development Indicators (WDI)",
+    "geographic_units": [
+     {
+      "code": "AFE",
+      "name": "Africa Eastern and Southern"
+     },
+     {
+      "code": "AFW",
+      "name": "Africa Western and Central"
+     },
+     {
+      "code": "ARB",
+      "name": "Arab World"
+     }
+    ]
+   },
+   "tags": [
+    {
+     "tag_group": "overview-region-profile-region",
+     "tag": "EAS"
+    },
+    {
+     "tag": "ECS",
+     "tag_group": "overview-region-profile-region"
+    },
+    {
+     "tag": "LCN",
+     "tag_group": "overview-region-profile-region"
+    }
+   ],
+   "metadata_information": {
+    "idno": "META_WB_WDI_SP_POP_TOTL",
+    "producers": [
+     {
+      "abbr": "DECDG",
+      "affiliation": "World Bank",
+      "name": "Development Economics Data Group"
+     }
+    ],
+    "version_statement": {
+     "version": "1.1.1",
+     "version_notes": "Updated metadata ID for consistency with indicator code.",
+     "version_date": "2026-05-06"
+    },
+    "title": "Metadata for Population, total"
+   }
+  }
+ },
+ "text": null
+}

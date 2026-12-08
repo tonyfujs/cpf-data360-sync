@@ -1,0 +1,6413 @@
+{
+ "/search": {
+  "spec_fields": [
+   "site",
+   "data_classification",
+   "query_string",
+   "types",
+   "dimensions",
+   "database_names",
+   "economy_codes",
+   "topic_ids",
+   "vocabulary_names",
+   "source_names",
+   "items_per_page",
+   "skip",
+   "orderby",
+   "sub_type"
+  ],
+  "empty": {
+   "status": 400,
+   "body": {
+    "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+    "title": "One or more validation errors occurred.",
+    "status": 400,
+    "traceId": "00-086c50afba210b9377568a96b161f931-01f5803b8386dfb7-00",
+    "errors": {
+     "Site": [
+      "The Site field is required."
+     ],
+     "DataClassification": [
+      "The DataClassification field is required."
+     ]
+    }
+   }
+  },
+  "types": {
+   "site": "System.String",
+   "data_classification": "System.Collections.Generic.List`1[System.String]",
+   "query_string": "System.String",
+   "types": "System.Collections.Generic.List`1[System.String]",
+   "dimensions": "System.Collections.Generic.List`1[System.String]",
+   "database_names": "System.Collections.Generic.List`1[System.String]",
+   "economy_codes": "System.Collections.Generic.List`1[System.String]",
+   "topic_ids": "System.Collections.Generic.List`1[System.String]",
+   "vocabulary_names": "System.Collections.Generic.List`1[System.String]",
+   "source_names": "System.Collections.Generic.List`1[System.String]",
+   "items_per_page": "System.Int32",
+   "skip": "System.Int32",
+   "orderby": "System.String",
+   "sub_type": "System.Collections.Generic.List`1[System.String]",
+   "top": "accepts str",
+   "fields": "accepts str",
+   "select": "accepts str",
+   "filter": "accepts str",
+   "facets": "accepts str",
+   "topic_id": "accepts str"
+  }
+ },
+ "/public_data360_search": {
+  "spec_fields": [
+   "query_string",
+   "types",
+   "dimensions",
+   "database_names",
+   "economy_codes",
+   "source_names",
+   "generic_filter",
+   "items_per_page",
+   "skip",
+   "orderby",
+   "exclude"
+  ],
+  "empty": {
+   "status": 200,
+   "body": {
+    "count": 9751,
+    "facets": {
+     "type": [
+      {
+       "value": "indicator",
+       "count": 9238,
+       "@search.facets": {
+        "subtype": []
+       }
+      },
+      {
+       "value": "document",
+       "count": 337,
+       "@search.facets": {
+        "subtype": [
+         {
+          "value": "Atlas Data Story",
+          "count": 10
+         },
+         {
+          "value": "Atlas data story",
+          "count": 1
+         },
+         {
+          "value": "Blog",
+          "count": 1
+         },
+         {
+          "value": "Book",
+          "count": 2
+         },
+         {
+          "value": "Country Briefs",
+          "count": 1
+         },
+         {
+          "value": "Dashboard",
+          "count": 9
+         },
+         {
+          "value": "Data Catalog",
+          "count": 2
+         },
+         {
+          "value": "Data Portal",
+          "count": 15
+         },
+         {
+          "value": "Database",
+          "count": 2
+         },
+         {
+          "value": "Diagnostic Tool",
+          "count": 4
+         },
+         {
+          "value": "Economy Analytics",
+          "count": 157
+         },
+         {
+          "value": "Framework",
+          "count": 4
+         },
+         {
+          "value": "Guidance Note",
+          "count": 2
+         },
+         {
+          "value": "Guide",
+          "count": 8
+         },
+         {
+          "value": "Map",
+          "count": 1
+         },
+         {
+          "value": "Other",
+          "count": 2
+         },
+         {
+          "value": "Policy Notes",
+          "count": 1
+         },
+         {
+          "value": "Policy Research Working Paper",
+          "count": 1
+         },
+         {
+          "value": "Practitioner Note",
+          "count": 2
+         },
+         {
+          "value": "Publication",
+          "count": 7
+         },
+         {
+          "value": "Report",
+          "count": 65
+         },
+         {
+          "value": "Simulation",
+          "count": 1
+         },
+         {
+          "value": "Strategy",
+          "count": 1
+         },
+         {
+          "value": "Technical report",
+          "count": 7
+         },
+         {
+          "value": "Toolkit",
+          "count": 6
+         },
+         {
+          "value": "Website",
+          "count": 13
+         }
+        ]
+       }
+      },
+      {
+       "value": "dataset",
+       "count": 176,
+       "@search.facets": {
+        "subtype": []
+       }
+      }
+     ],
+     "dimensions": [
+      {
+       "value": "Accounting entry",
+       "count": 371
+      },
+      {
+       "value": "Activity",
+       "count": 26
+      },
+      {
+       "value": "Additional Breakdowns ",
+       "count": 182
+      },
+      {
+       "value": "Adjustment",
+       "count": 29
+      },
+      {
+       "value": "Age",
+       "count": 342
+      },
+      {
+       "value": "Agency",
+       "count": 20
+      },
+      {
+       "value": "Aggregation",
+       "count": 8
+      },
+      {
+       "value": "All or Married Respondents",
+       "count": 1
+      },
+      {
+       "value": "Area",
+       "count": 2
+      },
+      {
+       "value": "Assessment category",
+       "count": 1
+      },
+      {
+       "value": "Asset Type",
+       "count": 1
+      },
+      {
+       "value": "Beneficiary type",
+       "count": 2
+      },
+      {
+       "value": "Bond Type",
+       "count": 1
+      },
+      {
+       "value": "Buffer",
+       "count": 1
+      },
+      {
+       "value": "Cause of Death",
+       "count": 1
+      },
+      {
+       "value": "Cluster",
+       "count": 13
+      },
+      {
+       "value": "Component",
+       "count": 11
+      },
+      {
+       "value": "Concessionality level",
+       "count": 14
+      },
+      {
+       "value": "Condition",
+       "count": 1
+      },
+      {
+       "value": "Confirmation",
+       "count": 15
+      },
+      {
+       "value": "Connection Type",
+       "count": 1
+      },
+      {
+       "value": "Contract Size",
+       "count": 2
+      },
+      {
+       "value": "Counterpart",
+       "count": 44
+      },
+      {
+       "value": "Counterpart Area",
+       "count": 75
+      },
+      {
+       "value": "Counterpart Sector",
+       "count": 5
+      },
+      {
+       "value": "Country",
+       "count": 1
+      },
+      {
+       "value": "Coverage",
+       "count": 1
+      },
+      {
+       "value": "Credit Enhancement",
+       "count": 2
+      },
+      {
+       "value": "Creditor Coverage",
+       "count": 13
+      },
+      {
+       "value": "Currency",
+       "count": 1
+      },
+      {
+       "value": "Currency type",
+       "count": 6
+      },
+      {
+       "value": "Custom Dimension 1",
+       "count": 1
+      },
+      {
+       "value": "Debtor Coverage",
+       "count": 8
+      },
+      {
+       "value": "Decision Maker",
+       "count": 1
+      },
+      {
+       "value": "Decision Making",
+       "count": 1
+      },
+      {
+       "value": "Default Action",
+       "count": 2
+      },
+      {
+       "value": "Default Type",
+       "count": 2
+      },
+      {
+       "value": "Definition",
+       "count": 53
+      },
+      {
+       "value": "Degree of urbanisation",
+       "count": 466
+      },
+      {
+       "value": "Destination",
+       "count": 2
+      },
+      {
+       "value": "Direction",
+       "count": 4
+      },
+      {
+       "value": "Direction of investment",
+       "count": 20
+      },
+      {
+       "value": "Does the government publish its citizen engagement statistics and performance regularly?",
+       "count": 1
+      },
+      {
+       "value": "Driver",
+       "count": 2
+      },
+      {
+       "value": "Economic Activity",
+       "count": 5
+      },
+      {
+       "value": "Economic Activity ",
+       "count": 1
+      },
+      {
+       "value": "Economic Activity Zone",
+       "count": 2
+      },
+      {
+       "value": "Economic activity (Broad sector)",
+       "count": 1
+      },
+      {
+       "value": "Economic activity (ISIC-Rev.3.1), 2 digit level",
+       "count": 1
+      },
+      {
+       "value": "Education",
+       "count": 267
+      },
+      {
+       "value": "Education Level",
+       "count": 2
+      },
+      {
+       "value": "Element",
+       "count": 1
+      },
+      {
+       "value": "Employment",
+       "count": 248
+      },
+      {
+       "value": "Employment Coverage",
+       "count": 2
+      },
+      {
+       "value": "Employment Sector",
+       "count": 1
+      },
+      {
+       "value": "Estimate",
+       "count": 4
+      },
+      {
+       "value": "Estimated Size ",
+       "count": 9
+      },
+      {
+       "value": "Evaluation Criteria",
+       "count": 5
+      },
+      {
+       "value": "Fertility Planning Status",
+       "count": 1
+      },
+      {
+       "value": "Field of Study",
+       "count": 1
+      },
+      {
+       "value": "Financial Hardship",
+       "count": 1
+      },
+      {
+       "value": "Financial Institution",
+       "count": 21
+      },
+      {
+       "value": "Financial Sector",
+       "count": 21
+      },
+      {
+       "value": "Flow Direction",
+       "count": 7
+      },
+      {
+       "value": "Full or Partial Benefits",
+       "count": 1
+      },
+      {
+       "value": "Government level",
+       "count": 6
+      },
+      {
+       "value": "Household Member Age Composition",
+       "count": 1
+      },
+      {
+       "value": "Income Group",
+       "count": 1
+      },
+      {
+       "value": "Income Level",
+       "count": 247
+      },
+      {
+       "value": "Income Quintile",
+       "count": 135
+      },
+      {
+       "value": "Income group",
+       "count": 17
+      },
+      {
+       "value": "Income or Consumption Quintile",
+       "count": 1
+      },
+      {
+       "value": "Index Composition",
+       "count": 1
+      },
+      {
+       "value": "Index component",
+       "count": 11
+      },
+      {
+       "value": "Indicator type",
+       "count": 1
+      },
+      {
+       "value": "Industry",
+       "count": 15
+      },
+      {
+       "value": "Institution type",
+       "count": 1
+      },
+      {
+       "value": "Is there a Human Resources Management Information System with self-service portal?",
+       "count": 1
+      },
+      {
+       "value": "Is there a digital ID [credential / system] that enables remote authentication for (fully) online service access / transactions?",
+       "count": 1
+      },
+      {
+       "value": "Is there a government policy to support GovTech startups and private sector investments?",
+       "count": 1
+      },
+      {
+       "value": "Issuer Type",
+       "count": 1
+      },
+      {
+       "value": "Item",
+       "count": 2
+      },
+      {
+       "value": "Learning score",
+       "count": 2
+      },
+      {
+       "value": "Level of Difficulty",
+       "count": 6
+      },
+      {
+       "value": "Level of Worry",
+       "count": 5
+      },
+      {
+       "value": "Major Sector",
+       "count": 191
+      },
+      {
+       "value": "Malnutrition Type ",
+       "count": 1
+      },
+      {
+       "value": "Maturity",
+       "count": 133
+      },
+      {
+       "value": "Measure",
+       "count": 1
+      },
+      {
+       "value": "Mercury species",
+       "count": 1
+      },
+      {
+       "value": "Methodology",
+       "count": 18
+      },
+      {
+       "value": "Metric",
+       "count": 44
+      },
+      {
+       "value": "Mode of support",
+       "count": 1
+      },
+      {
+       "value": "Modern or Any Methods",
+       "count": 3
+      },
+      {
+       "value": "Most Worrying Issue",
+       "count": 1
+      },
+      {
+       "value": "Nonrenewable capital",
+       "count": 1
+      },
+      {
+       "value": "Occupation",
+       "count": 6
+      },
+      {
+       "value": "Ownership",
+       "count": 2
+      },
+      {
+       "value": "Percentile",
+       "count": 8
+      },
+      {
+       "value": "Period",
+       "count": 3
+      },
+      {
+       "value": "Pillar",
+       "count": 11
+      },
+      {
+       "value": "Plastic Waste Management Stage",
+       "count": 1
+      },
+      {
+       "value": "Population",
+       "count": 1
+      },
+      {
+       "value": "Population subgroups",
+       "count": 1
+      },
+      {
+       "value": "Poverty Line",
+       "count": 2
+      },
+      {
+       "value": "Poverty line",
+       "count": 6
+      },
+      {
+       "value": "Pre - Transfer",
+       "count": 11
+      },
+      {
+       "value": "Price Basis",
+       "count": 18
+      },
+      {
+       "value": "Prices",
+       "count": 23
+      },
+      {
+       "value": "Produced capital",
+       "count": 1
+      },
+      {
+       "value": "Program type",
+       "count": 9
+      },
+      {
+       "value": "Project type",
+       "count": 6
+      },
+      {
+       "value": "Public Service Delivery",
+       "count": 1
+      },
+      {
+       "value": "Rating Grade",
+       "count": 2
+      },
+      {
+       "value": "Reason",
+       "count": 1
+      },
+      {
+       "value": "Reasons for Justification",
+       "count": 1
+      },
+      {
+       "value": "Reconsitution Breeds ",
+       "count": 1
+      },
+      {
+       "value": "Recovery Rate Band",
+       "count": 3
+      },
+      {
+       "value": "Renewable Source",
+       "count": 2
+      },
+      {
+       "value": "Renewable capital",
+       "count": 1
+      },
+      {
+       "value": "Requirement",
+       "count": 1
+      },
+      {
+       "value": "Resolution Action",
+       "count": 4
+      },
+      {
+       "value": "Results",
+       "count": 20
+      },
+      {
+       "value": "Revenue Category",
+       "count": 1
+      },
+      {
+       "value": "Revenue Type",
+       "count": 1
+      },
+      {
+       "value": "Road user type",
+       "count": 1
+      },
+      {
+       "value": "SECTOR",
+       "count": 21
+      },
+      {
+       "value": "Scenario",
+       "count": 1
+      },
+      {
+       "value": "Sector",
+       "count": 1187
+      },
+      {
+       "value": "Sector ",
+       "count": 1
+      },
+      {
+       "value": "Sector coverage",
+       "count": 8
+      },
+      {
+       "value": "Segment",
+       "count": 1
+      },
+      {
+       "value": "Seniority",
+       "count": 4
+      },
+      {
+       "value": "Service",
+       "count": 1
+      },
+      {
+       "value": "Severity Phase of Acute Food Insecurity or Malnutrition ",
+       "count": 1
+      },
+      {
+       "value": "Sex",
+       "count": 793
+      },
+      {
+       "value": "Size",
+       "count": 211
+      },
+      {
+       "value": "Skill level",
+       "count": 5
+      },
+      {
+       "value": "Source",
+       "count": 1
+      },
+      {
+       "value": "Spending Threshold",
+       "count": 1
+      },
+      {
+       "value": "Statistical Operation",
+       "count": 5
+      },
+      {
+       "value": "Statistical operation",
+       "count": 3
+      },
+      {
+       "value": "Stock or Flow",
+       "count": 30
+      },
+      {
+       "value": "Sub-indicator",
+       "count": 3
+      },
+      {
+       "value": "Sub-sector",
+       "count": 1
+      },
+      {
+       "value": "Subsector",
+       "count": 3
+      },
+      {
+       "value": "Subtype",
+       "count": 1
+      },
+      {
+       "value": "Test source",
+       "count": 2
+      },
+      {
+       "value": "Timelapse",
+       "count": 1
+      },
+      {
+       "value": "Transformation",
+       "count": 10
+      },
+      {
+       "value": "Treatment Type",
+       "count": 2
+      },
+      {
+       "value": "Type",
+       "count": 168
+      },
+      {
+       "value": "Type of Violence",
+       "count": 2
+      },
+      {
+       "value": "Type of entity",
+       "count": 73
+      },
+      {
+       "value": "Unit of Measure",
+       "count": 3
+      },
+      {
+       "value": "Unit of measure",
+       "count": 2529
+      },
+      {
+       "value": "Urbanization",
+       "count": 26
+      },
+      {
+       "value": "Vintage",
+       "count": 30
+      },
+      {
+       "value": "Waste Product",
+       "count": 3
+      },
+      {
+       "value": "Wealth Quintile",
+       "count": 3
+      },
+      {
+       "value": "Weight",
+       "count": 2
+      },
+      {
+       "value": "Welfare Type",
+       "count": 9
+      },
+      {
+       "value": "Welfare type",
+       "count": 3
+      },
+      {
+       "value": "Year",
+       "count": 1
+      },
+      {
+       "value": "Years of Marriage",
+       "count": 1
+      }
+     ],
+     "databases/idno": [
+      {
+       "value": "BS_BTI",
+       "count": 77
+      },
+      {
+       "value": "BS_SGI",
+       "count": 194
+      },
+      {
+       "value": "DHS_SD",
+       "count": 2
+      },
+      {
+       "value": "DRMKC_INFORM",
+       "count": 5
+      },
+      {
+       "value": "EIA_EIAOD",
+       "count": 6
+      },
+      {
+       "value": "EIU_DI",
+       "count": 2
+      },
+      {
+       "value": "EPC_AI",
+       "count": 2
+      },
+      {
+       "value": "FAO_AS",
+       "count": 103
+      },
+      {
+       "value": "FAO_CAHD",
+       "count": 10
+      },
+      {
+       "value": "FAO_CP",
+       "count": 4
+      },
+      {
+       "value": "FAO_EMS",
+       "count": 2
+      },
+      {
+       "value": "FAO_EMSTOT",
+       "count": 2
+      },
+      {
+       "value": "FAO_FBS",
+       "count": 2
+      },
+      {
+       "value": "FAO_FDI",
+       "count": 2
+      },
+      {
+       "value": "FAO_FS",
+       "count": 11
+      },
+      {
+       "value": "FAO_GFRA",
+       "count": 2
+      },
+      {
+       "value": "FAO_IC",
+       "count": 2
+      },
+      {
+       "value": "FAO_MK",
+       "count": 4
+      },
+      {
+       "value": "FAO_RP",
+       "count": 5
+      },
+      {
+       "value": "FAO_SDGB",
+       "count": 3
+      },
+      {
+       "value": "FH_FIW",
+       "count": 41
+      },
+      {
+       "value": "FH_NIT",
+       "count": 12
+      },
+      {
+       "value": "FSIN_GRFC",
+       "count": 3
+      },
+      {
+       "value": "GDIP_DVC",
+       "count": 2
+      },
+      {
+       "value": "GEM_APS",
+       "count": 16
+      },
+      {
+       "value": "GEM_NES",
+       "count": 13
+      },
+      {
+       "value": "GH_IG",
+       "count": 3
+      },
+      {
+       "value": "GI_AII",
+       "count": 115
+      },
+      {
+       "value": "IBP_OBS",
+       "count": 7
+      },
+      {
+       "value": "IDB_INFRALATAM",
+       "count": 4
+      },
+      {
+       "value": "IFC_GB",
+       "count": 2
+      },
+      {
+       "value": "IFC_GEM",
+       "count": 17
+      },
+      {
+       "value": "IFPRI_ASTI",
+       "count": 4
+      },
+      {
+       "value": "ILO_EMP",
+       "count": 8
+      },
+      {
+       "value": "IMF_AI",
+       "count": 6
+      },
+      {
+       "value": "IMF_BOP",
+       "count": 1147
+      },
+      {
+       "value": "IMF_BOPAGG",
+       "count": 39
+      },
+      {
+       "value": "IMF_CDIR",
+       "count": 5
+      },
+      {
+       "value": "IMF_CDIS",
+       "count": 21
+      },
+      {
+       "value": "IMF_CPIS",
+       "count": 51
+      },
+      {
+       "value": "IMF_DOT",
+       "count": 5
+      },
+      {
+       "value": "IMF_ER",
+       "count": 11
+      },
+      {
+       "value": "IMF_ET",
+       "count": 6
+      },
+      {
+       "value": "IMF_FAS",
+       "count": 69
+      },
+      {
+       "value": "IMF_FFS",
+       "count": 22
+      },
+      {
+       "value": "IMF_FISCALDECENTRALIZATION",
+       "count": 37
+      },
+      {
+       "value": "IMF_FM",
+       "count": 9
+      },
+      {
+       "value": "IMF_FPR",
+       "count": 3
+      },
+      {
+       "value": "IMF_FSIC",
+       "count": 185
+      },
+      {
+       "value": "IMF_FSIRE",
+       "count": 22
+      },
+      {
+       "value": "IMF_GDD",
+       "count": 3
+      },
+      {
+       "value": "IMF_GENDER_EQUALITY",
+       "count": 3
+      },
+      {
+       "value": "IMF_GFS_BS",
+       "count": 97
+      },
+      {
+       "value": "IMF_GFS_COFOG",
+       "count": 83
+      },
+      {
+       "value": "IMF_GFS_SFCP",
+       "count": 54
+      },
+      {
+       "value": "IMF_GFS_SOEF",
+       "count": 6
+      },
+      {
+       "value": "IMF_GFS_SOO",
+       "count": 219
+      },
+      {
+       "value": "IMF_GFS_SSUC",
+       "count": 35
+      },
+      {
+       "value": "IMF_GHW",
+       "count": 2
+      },
+      {
+       "value": "IMF_HPD",
+       "count": 2
+      },
+      {
+       "value": "IMF_IFS",
+       "count": 495
+      },
+      {
+       "value": "IMF_IRFCL",
+       "count": 121
+      },
+      {
+       "value": "IMF_PCTOT",
+       "count": 7
+      },
+      {
+       "value": "IMF_QGFS",
+       "count": 127
+      },
+      {
+       "value": "IMF_WEO",
+       "count": 33
+      },
+      {
+       "value": "IMF_WORLD",
+       "count": 36
+      },
+      {
+       "value": "IPC_IPC",
+       "count": 3
+      },
+      {
+       "value": "ITU_DH",
+       "count": 40
+      },
+      {
+       "value": "ITU_GCI",
+       "count": 7
+      },
+      {
+       "value": "ITU_ICT",
+       "count": 11
+      },
+      {
+       "value": "IUU_FRI",
+       "count": 5
+      },
+      {
+       "value": "JRC_EDGAR",
+       "count": 11
+      },
+      {
+       "value": "OECDWBG_PMR",
+       "count": 34
+      },
+      {
+       "value": "OECD_AHD",
+       "count": 19
+      },
+      {
+       "value": "OECD_AI",
+       "count": 2
+      },
+      {
+       "value": "OECD_BROADBAND",
+       "count": 12
+      },
+      {
+       "value": "OECD_DSTRI",
+       "count": 2
+      },
+      {
+       "value": "OECD_IDD",
+       "count": 54
+      },
+      {
+       "value": "OECD_PMR",
+       "count": 30
+      },
+      {
+       "value": "OECD_RSGLOBAL",
+       "count": 2
+      },
+      {
+       "value": "OECD_STRI",
+       "count": 7
+      },
+      {
+       "value": "OECD_TIM",
+       "count": 5
+      },
+      {
+       "value": "OECD_TIVA",
+       "count": 25
+      },
+      {
+       "value": "OHI_OHI",
+       "count": 2
+      },
+      {
+       "value": "OOKLA_ST",
+       "count": 3
+      },
+      {
+       "value": "OWID_CB",
+       "count": 75
+      },
+      {
+       "value": "PCH_IXP",
+       "count": 3
+      },
+      {
+       "value": "PEERING_DB",
+       "count": 2
+      },
+      {
+       "value": "PI_NRI",
+       "count": 14
+      },
+      {
+       "value": "POLITY5_PRC",
+       "count": 15
+      },
+      {
+       "value": "RWB_PFI",
+       "count": 7
+      },
+      {
+       "value": "T500_TL",
+       "count": 2
+      },
+      {
+       "value": "UNCTAD_DE",
+       "count": 15
+      },
+      {
+       "value": "UNCTAD_LSC",
+       "count": 2
+      },
+      {
+       "value": "UNCTAD_MT",
+       "count": 10
+      },
+      {
+       "value": "UNDRR_SFM",
+       "count": 37
+      },
+      {
+       "value": "UND_NDGAIN",
+       "count": 21
+      },
+      {
+       "value": "UNEP_OPH",
+       "count": 4
+      },
+      {
+       "value": "UNESCO_UIS",
+       "count": 5
+      },
+      {
+       "value": "UNICEF_DW",
+       "count": 17
+      },
+      {
+       "value": "UNSD_EI",
+       "count": 21
+      },
+      {
+       "value": "UN_EGDI",
+       "count": 5
+      },
+      {
+       "value": "UN_SDG",
+       "count": 18
+      },
+      {
+       "value": "VDEM_CORE",
+       "count": 85
+      },
+      {
+       "value": "WBWTO_STRI",
+       "count": 2
+      },
+      {
+       "value": "WB_AFS",
+       "count": 2
+      },
+      {
+       "value": "WB_AGCI",
+       "count": 8
+      },
+      {
+       "value": "WB_AGGCRS",
+       "count": 2
+      },
+      {
+       "value": "WB_ASPD",
+       "count": 10
+      },
+      {
+       "value": "WB_ASPIRE",
+       "count": 16
+      },
+      {
+       "value": "WB_BID",
+       "count": 5
+      },
+      {
+       "value": "WB_BOOST",
+       "count": 16
+      },
+      {
+       "value": "WB_BPS",
+       "count": 29
+      },
+      {
+       "value": "WB_BREADY",
+       "count": 4
+      },
+      {
+       "value": "WB_CCDFS",
+       "count": 24
+      },
+      {
+       "value": "WB_CCKP",
+       "count": 40
+      },
+      {
+       "value": "WB_CLEAR",
+       "count": 81
+      },
+      {
+       "value": "WB_CPIA",
+       "count": 1
+      },
+      {
+       "value": "WB_CSC",
+       "count": 56
+      },
+      {
+       "value": "WB_CWON",
+       "count": 9
+      },
+      {
+       "value": "WB_DTA",
+       "count": 1
+      },
+      {
+       "value": "WB_EDSTATS",
+       "count": 1038
+      },
+      {
+       "value": "WB_EQOSOGI",
+       "count": 7
+      },
+      {
+       "value": "WB_ES",
+       "count": 562
+      },
+      {
+       "value": "WB_ESG",
+       "count": 21
+      },
+      {
+       "value": "WB_EWSA",
+       "count": 18
+      },
+      {
+       "value": "WB_FINDATA",
+       "count": 4
+      },
+      {
+       "value": "WB_FINDEX",
+       "count": 281
+      },
+      {
+       "value": "WB_GBIOD",
+       "count": 4
+      },
+      {
+       "value": "WB_GEP",
+       "count": 2
+      },
+      {
+       "value": "WB_GIRG",
+       "count": 7
+      },
+      {
+       "value": "WB_GS",
+       "count": 237
+      },
+      {
+       "value": "WB_GTMI",
+       "count": 7
+      },
+      {
+       "value": "WB_GWA",
+       "count": 3
+      },
+      {
+       "value": "WB_HCI",
+       "count": 10
+      },
+      {
+       "value": "WB_HCIP",
+       "count": 18
+      },
+      {
+       "value": "WB_HCP",
+       "count": 113
+      },
+      {
+       "value": "WB_HLO",
+       "count": 3
+      },
+      {
+       "value": "WB_HNP",
+       "count": 72
+      },
+      {
+       "value": "WB_ID4D",
+       "count": 12
+      },
+      {
+       "value": "WB_IDS",
+       "count": 96
+      },
+      {
+       "value": "WB_INFECDB",
+       "count": 12
+      },
+      {
+       "value": "WB_KNOMAD",
+       "count": 5
+      },
+      {
+       "value": "WB_LGBD",
+       "count": 7
+      },
+      {
+       "value": "WB_LPGD",
+       "count": 7
+      },
+      {
+       "value": "WB_LPI",
+       "count": 8
+      },
+      {
+       "value": "WB_LPI_20",
+       "count": 21
+      },
+      {
+       "value": "WB_MPM",
+       "count": 8
+      },
+      {
+       "value": "WB_MPO",
+       "count": 31
+      },
+      {
+       "value": "WB_PIP",
+       "count": 10
+      },
+      {
+       "value": "WB_PPI",
+       "count": 6
+      },
+      {
+       "value": "WB_RISE",
+       "count": 28
+      },
+      {
+       "value": "WB_SE4ALL",
+       "count": 8
+      },
+      {
+       "value": "WB_SHP",
+       "count": 4
+      },
+      {
+       "value": "WB_SOLAR_ATLAS",
+       "count": 2
+      },
+      {
+       "value": "WB_SPI",
+       "count": 21
+      },
+      {
+       "value": "WB_SSGD",
+       "count": 3
+      },
+      {
+       "value": "WB_THINK_HAZARD",
+       "count": 12
+      },
+      {
+       "value": "WB_UHC",
+       "count": 4
+      },
+      {
+       "value": "WB_WAW",
+       "count": 12
+      },
+      {
+       "value": "WB_WBL",
+       "count": 12
+      },
+      {
+       "value": "WB_WDI",
+       "count": 1499
+      },
+      {
+       "value": "WB_WGI",
+       "count": 7
+      },
+      {
+       "value": "WB_WITS",
+       "count": 38
+      },
+      {
+       "value": "WB_WWBI",
+       "count": 38
+      },
+      {
+       "value": "WEF_GCI",
+       "count": 170
+      },
+      {
+       "value": "WEF_GCIHH",
+       "count": 161
+      },
+      {
+       "value": "WEF_TTDI",
+       "count": 140
+      },
+      {
+       "value": "WFPFAO_HH",
+       "count": 2
+      },
+      {
+       "value": "WHO_GHO",
+       "count": 6
+      },
+      {
+       "value": "WIPO_ICT",
+       "count": 7
+      },
+      {
+       "value": "WI_GRT",
+       "count": 5
+      },
+      {
+       "value": "WJP_ROL",
+       "count": 10
+      },
+      {
+       "value": "WRI_AQDT",
+       "count": 2
+      },
+      {
+       "value": "WRI_CLIMATEWATCH",
+       "count": 2
+      },
+      {
+       "value": "WRI_GFW",
+       "count": 4
+      }
+     ],
+     "economies/name": [
+      {
+       "value": "Afghanistan",
+       "count": 5308
+      },
+      {
+       "value": "Africa",
+       "count": 25
+      },
+      {
+       "value": "Africa Eastern and Southern",
+       "count": 1144
+      },
+      {
+       "value": "Africa Eastern and Southern (IBRD only)",
+       "count": 10
+      },
+      {
+       "value": "Africa Eastern and Southern (IDA & IBRD)",
+       "count": 11
+      },
+      {
+       "value": "Africa Eastern and Southern (IDA total)",
+       "count": 10
+      },
+      {
+       "value": "Africa Western and Central",
+       "count": 1143
+      },
+      {
+       "value": "Africa Western and Central (IBRD only)",
+       "count": 9
+      },
+      {
+       "value": "Africa Western and Central (IDA & IBRD)",
+       "count": 11
+      },
+      {
+       "value": "Africa Western and Central (IDA total)",
+       "count": 10
+      },
+      {
+       "value": "Aland Islands",
+       "count": 20
+      },
+      {
+       "value": "Albania",
+       "count": 6861
+      },
+      {
+       "value": "Algeria",
+       "count": 5043
+      },
+      {
+       "value": "America",
+       "count": 8
+      },
+      {
+       "value": "American Samoa",
+       "count": 1010
+      },
+      {
+       "value": "Americas",
+       "count": 2
+      },
+      {
+       "value": "Andorra",
+       "count": 2591
+      },
+      {
+       "value": "Angola",
+       "count": 6496
+      },
+      {
+       "value": "Anguilla",
+       "count": 490
+      },
+      {
+       "value": "Antigua and Barbuda",
+       "count": 3793
+      },
+      {
+       "value": "Arab World",
+       "count": 1333
+      },
+      {
+       "value": "Argentina",
+       "count": 6749
+      },
+      {
+       "value": "Armenia",
+       "count": 6595
+      },
+      {
+       "value": "Aruba",
+       "count": 2194
+      },
+      {
+       "value": "Ascension Island",
+       "count": 15
+      },
+      {
+       "value": "Asia",
+       "count": 20
+      },
+      {
+       "value": "Asia & Oceania",
+       "count": 1
+      },
+      {
+       "value": "Australia",
+       "count": 5993
+      },
+      {
+       "value": "Australia and New Zealand",
+       "count": 1
+      },
+      {
+       "value": "Austria",
+       "count": 6071
+      },
+      {
+       "value": "Azerbaijan",
+       "count": 6599
+      },
+      {
+       "value": "Bahamas, The",
+       "count": 3860
+      },
+      {
+       "value": "Bahrain",
+       "count": 5000
+      },
+      {
+       "value": "Bangladesh",
+       "count": 6607
+      },
+      {
+       "value": "Barbados",
+       "count": 4921
+      },
+      {
+       "value": "Belarus",
+       "count": 6055
+      },
+      {
+       "value": "Belgium",
+       "count": 6221
+      },
+      {
+       "value": "Belize",
+       "count": 5187
+      },
+      {
+       "value": "Benin",
+       "count": 6117
+      },
+      {
+       "value": "Bermuda",
+       "count": 2163
+      },
+      {
+       "value": "Bhutan",
+       "count": 5362
+      },
+      {
+       "value": "Bolivia",
+       "count": 5903
+      },
+      {
+       "value": "Bonaire (Neth.)",
+       "count": 100
+      },
+      {
+       "value": "Bosnia and Herzegovina",
+       "count": 5979
+      },
+      {
+       "value": "Botswana",
+       "count": 6431
+      },
+      {
+       "value": "Bouvet Island",
+       "count": 44
+      },
+      {
+       "value": "Brazil",
+       "count": 7102
+      },
+      {
+       "value": "British Indian Ocean Territory (UK)",
+       "count": 51
+      },
+      {
+       "value": "British Virgin Islands",
+       "count": 1404
+      },
+      {
+       "value": "Brunei Darussalam",
+       "count": 4197
+      },
+      {
+       "value": "Bulgaria",
+       "count": 6952
+      },
+      {
+       "value": "Burkina Faso",
+       "count": 6620
+      },
+      {
+       "value": "Burundi",
+       "count": 5807
+      },
+      {
+       "value": "Cabo Verde",
+       "count": 5727
+      },
+      {
+       "value": "Cambodia",
+       "count": 6323
+      },
+      {
+       "value": "Cameroon",
+       "count": 6444
+      },
+      {
+       "value": "Canada",
+       "count": 5828
+      },
+      {
+       "value": "Caribbean",
+       "count": 8
+      },
+      {
+       "value": "Caribbean small states",
+       "count": 1286
+      },
+      {
+       "value": "Cayman Islands",
+       "count": 2214
+      },
+      {
+       "value": "Central & South America",
+       "count": 1
+      },
+      {
+       "value": "Central African Republic",
+       "count": 4795
+      },
+      {
+       "value": "Central America (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "Central Asia (SDG aggregate)",
+       "count": 7
+      },
+      {
+       "value": "Central Electricity Board (CEB)",
+       "count": 247
+      },
+      {
+       "value": "Central Europe and the Baltics",
+       "count": 1040
+      },
+      {
+       "value": "Central and Southern Asia (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "Chad",
+       "count": 5816
+      },
+      {
+       "value": "Channel Islands",
+       "count": 591
+      },
+      {
+       "value": "Chile",
+       "count": 6622
+      },
+      {
+       "value": "China",
+       "count": 5483
+      },
+      {
+       "value": "Christmas Island",
+       "count": 59
+      },
+      {
+       "value": "Coastal Countries",
+       "count": 17
+      },
+      {
+       "value": "Cocos (Keeling) Islands (Aus.)",
+       "count": 64
+      },
+      {
+       "value": "Colombia",
+       "count": 6987
+      },
+      {
+       "value": "Comoros",
+       "count": 4972
+      },
+      {
+       "value": "Congo, Dem. Rep.",
+       "count": 6011
+      },
+      {
+       "value": "Congo, Rep.",
+       "count": 5633
+      },
+      {
+       "value": "Cook Islands",
+       "count": 808
+      },
+      {
+       "value": "Costa Rica",
+       "count": 6730
+      },
+      {
+       "value": "Cote d'Ivoire",
+       "count": 995
+      },
+      {
+       "value": "Croatia",
+       "count": 6692
+      },
+      {
+       "value": "Cuba",
+       "count": 2780
+      },
+      {
+       "value": "Curacao",
+       "count": 421
+      },
+      {
+       "value": "CuraÃ§ao",
+       "count": 17
+      },
+      {
+       "value": "Curaçao",
+       "count": 1816
+      },
+      {
+       "value": "Cyprus",
+       "count": 6288
+      },
+      {
+       "value": "Czechia",
+       "count": 6552
+      },
+      {
+       "value": "CÃ´te dâIvoire",
+       "count": 31
+      },
+      {
+       "value": "Côte d'Ivoire",
+       "count": 2
+      },
+      {
+       "value": "Côte dIvoire",
+       "count": 13
+      },
+      {
+       "value": "Côte d’Ivoire",
+       "count": 5443
+      },
+      {
+       "value": "Dem. Rep. Congo",
+       "count": 1
+      },
+      {
+       "value": "Denmark",
+       "count": 6126
+      },
+      {
+       "value": "Djibouti",
+       "count": 4426
+      },
+      {
+       "value": "Dominica",
+       "count": 3862
+      },
+      {
+       "value": "Dominican Republic",
+       "count": 6972
+      },
+      {
+       "value": "EAP excluding China",
+       "count": 2
+      },
+      {
+       "value": "Early-demographic dividend",
+       "count": 1373
+      },
+      {
+       "value": "East Asia & Pacific",
+       "count": 1513
+      },
+      {
+       "value": "East Asia & Pacific (High Income)",
+       "count": 4
+      },
+      {
+       "value": "East Asia & Pacific (IBRD only)",
+       "count": 23
+      },
+      {
+       "value": "East Asia & Pacific (IDA & IBRD)",
+       "count": 1372
+      },
+      {
+       "value": "East Asia & Pacific (IDA total)",
+       "count": 20
+      },
+      {
+       "value": "East Asia & Pacific (Low Income)",
+       "count": 4
+      },
+      {
+       "value": "East Asia & Pacific (Lower Middle Income)",
+       "count": 4
+      },
+      {
+       "value": "East Asia & Pacific (Upper Middle Income)",
+       "count": 4
+      },
+      {
+       "value": "East Asia & Pacific (excluding high income)",
+       "count": 1783
+      },
+      {
+       "value": "East Asia and Pacific",
+       "count": 18
+      },
+      {
+       "value": "Eastern & Southern Africa",
+       "count": 3
+      },
+      {
+       "value": "Eastern Africa (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "Eastern Asia (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "Eastern Caribbean Currency Union (ECCU)",
+       "count": 2
+      },
+      {
+       "value": "Eastern Europe",
+       "count": 8
+      },
+      {
+       "value": "Eastern Europe and Eurasia",
+       "count": 1
+      },
+      {
+       "value": "Eastern and South-Eastern Asia (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "Eastern and Southern Africa",
+       "count": 43
+      },
+      {
+       "value": "Ecuador",
+       "count": 6699
+      },
+      {
+       "value": "Egypt, Arab Rep.",
+       "count": 5985
+      },
+      {
+       "value": "El Salvador",
+       "count": 6800
+      },
+      {
+       "value": "Emerging Market and Developing Economies",
+       "count": 2
+      },
+      {
+       "value": "Equatorial Guinea",
+       "count": 3993
+      },
+      {
+       "value": "Eritrea",
+       "count": 3528
+      },
+      {
+       "value": "Estonia",
+       "count": 6405
+      },
+      {
+       "value": "Eswatini",
+       "count": 5794
+      },
+      {
+       "value": "Ethiopia",
+       "count": 6190
+      },
+      {
+       "value": "Eurasia",
+       "count": 1
+      },
+      {
+       "value": "Euro area",
+       "count": 1286
+      },
+      {
+       "value": "Euro area (19 countries)",
+       "count": 5
+      },
+      {
+       "value": "Europe",
+       "count": 28
+      },
+      {
+       "value": "Europe & Central Asia",
+       "count": 1495
+      },
+      {
+       "value": "Europe & Central Asia (High Income)",
+       "count": 4
+      },
+      {
+       "value": "Europe & Central Asia (IBRD only)",
+       "count": 21
+      },
+      {
+       "value": "Europe & Central Asia (IDA & IBRD)",
+       "count": 1361
+      },
+      {
+       "value": "Europe & Central Asia (IDA total)",
+       "count": 22
+      },
+      {
+       "value": "Europe & Central Asia (Low Income)",
+       "count": 5
+      },
+      {
+       "value": "Europe & Central Asia (Lower Middle Income)",
+       "count": 5
+      },
+      {
+       "value": "Europe & Central Asia (Upper Middle Income)",
+       "count": 5
+      },
+      {
+       "value": "Europe & Central Asia (excluding high income)",
+       "count": 1776
+      },
+      {
+       "value": "Europe and Central Asia",
+       "count": 18
+      },
+      {
+       "value": "Europe and Northern America (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "European Union",
+       "count": 1300
+      },
+      {
+       "value": "European Union (15 countries)",
+       "count": 5
+      },
+      {
+       "value": "European Union (27 countries from 01/02/2020)",
+       "count": 5
+      },
+      {
+       "value": "European Union (28 countries)",
+       "count": 5
+      },
+      {
+       "value": "European Union 28 excluding European Union 15 countries",
+       "count": 5
+      },
+      {
+       "value": "Falkland Islands",
+       "count": 84
+      },
+      {
+       "value": "Faroe Islands",
+       "count": 1154
+      },
+      {
+       "value": "Federal Republic of Somalia",
+       "count": 324
+      },
+      {
+       "value": "Fiji",
+       "count": 4636
+      },
+      {
+       "value": "Finland",
+       "count": 6603
+      },
+      {
+       "value": "Fragile and conflict affected situations",
+       "count": 1276
+      },
+      {
+       "value": "France",
+       "count": 6427
+      },
+      {
+       "value": "French Guiana",
+       "count": 153
+      },
+      {
+       "value": "French Polynesia",
+       "count": 1670
+      },
+      {
+       "value": "French Southern and Antarctic Territories",
+       "count": 47
+      },
+      {
+       "value": "G20",
+       "count": 5
+      },
+      {
+       "value": "Gabon",
+       "count": 5608
+      },
+      {
+       "value": "Gambia",
+       "count": 1
+      },
+      {
+       "value": "Gambia, The",
+       "count": 5719
+      },
+      {
+       "value": "Georgia",
+       "count": 6956
+      },
+      {
+       "value": "Germany",
+       "count": 6431
+      },
+      {
+       "value": "Ghana",
+       "count": 6425
+      },
+      {
+       "value": "Gibraltar",
+       "count": 1169
+      },
+      {
+       "value": "Global Partnership for Education",
+       "count": 160
+      },
+      {
+       "value": "Greece",
+       "count": 6215
+      },
+      {
+       "value": "Greenland",
+       "count": 1136
+      },
+      {
+       "value": "Grenada",
+       "count": 4161
+      },
+      {
+       "value": "Guadeloupe",
+       "count": 170
+      },
+      {
+       "value": "Guam",
+       "count": 1024
+      },
+      {
+       "value": "Guatemala",
+       "count": 6759
+      },
+      {
+       "value": "Guatemela",
+       "count": 1
+      },
+      {
+       "value": "Guernsey",
+       "count": 83
+      },
+      {
+       "value": "Guinea",
+       "count": 6241
+      },
+      {
+       "value": "Guinea-Bissau",
+       "count": 4890
+      },
+      {
+       "value": "Gulf Cooperation Council",
+       "count": 2
+      },
+      {
+       "value": "Guyana",
+       "count": 4376
+      },
+      {
+       "value": "Haiti",
+       "count": 4075
+      },
+      {
+       "value": "Heard Island and McDonald Islands",
+       "count": 52
+      },
+      {
+       "value": "Heavily indebted poor countries (HIPC)",
+       "count": 1335
+      },
+      {
+       "value": "High income",
+       "count": 1506
+      },
+      {
+       "value": "High income (IDA & IBRD)",
+       "count": 7
+      },
+      {
+       "value": "High income: OECD",
+       "count": 12
+      },
+      {
+       "value": "Holy See (Vatican City State)",
+       "count": 83
+      },
+      {
+       "value": "Honduras",
+       "count": 6201
+      },
+      {
+       "value": "Hong Kong SAR, China",
+       "count": 4617
+      },
+      {
+       "value": "Hungary",
+       "count": 6843
+      },
+      {
+       "value": "IBRD only",
+       "count": 1413
+      },
+      {
+       "value": "IDA & IBRD countries classified as fragile situations",
+       "count": 26
+      },
+      {
+       "value": "IDA & IBRD total",
+       "count": 1312
+      },
+      {
+       "value": "IDA blend",
+       "count": 1321
+      },
+      {
+       "value": "IDA countries classified as fragile situations",
+       "count": 22
+      },
+      {
+       "value": "IDA only",
+       "count": 1484
+      },
+      {
+       "value": "IDA total",
+       "count": 1399
+      },
+      {
+       "value": "IEO - Africa",
+       "count": 1
+      },
+      {
+       "value": "IEO - Middle East",
+       "count": 1
+      },
+      {
+       "value": "Iceland",
+       "count": 6388
+      },
+      {
+       "value": "India",
+       "count": 6371
+      },
+      {
+       "value": "Indonesia",
+       "count": 6977
+      },
+      {
+       "value": "Iran, Islamic Rep.",
+       "count": 4645
+      },
+      {
+       "value": "Iraq",
+       "count": 5335
+      },
+      {
+       "value": "Ireland",
+       "count": 6181
+      },
+      {
+       "value": "Isle of Man",
+       "count": 727
+      },
+      {
+       "value": "Israel",
+       "count": 6269
+      },
+      {
+       "value": "Italy",
+       "count": 6584
+      },
+      {
+       "value": "Jamaica",
+       "count": 5888
+      },
+      {
+       "value": "Japan",
+       "count": 5748
+      },
+      {
+       "value": "Jersey",
+       "count": 93
+      },
+      {
+       "value": "Jordan",
+       "count": 6573
+      },
+      {
+       "value": "Kazakhstan",
+       "count": 6768
+      },
+      {
+       "value": "Kenya",
+       "count": 6897
+      },
+      {
+       "value": "Kiribati",
+       "count": 4468
+      },
+      {
+       "value": "Kiribiati",
+       "count": 1
+      },
+      {
+       "value": "Korea, Dem. People's Rep.",
+       "count": 1845
+      },
+      {
+       "value": "Korea, Dem. Rep.",
+       "count": 1
+      },
+      {
+       "value": "Korea, Rep.",
+       "count": 6317
+      },
+      {
+       "value": "Kosovo",
+       "count": 4228
+      },
+      {
+       "value": "Kuwait",
+       "count": 5126
+      },
+      {
+       "value": "Kyrgyz Republic",
+       "count": 6484
+      },
+      {
+       "value": "Landlocked Countries",
+       "count": 10
+      },
+      {
+       "value": "Lao PDR",
+       "count": 5958
+      },
+      {
+       "value": "Late-demographic dividend",
+       "count": 1319
+      },
+      {
+       "value": "Latin Ameriaca & Caribbean (High Income)",
+       "count": 4
+      },
+      {
+       "value": "Latin Ameriaca & Caribbean (Low Income)",
+       "count": 4
+      },
+      {
+       "value": "Latin Ameriaca & Caribbean (Lower Middle Income)",
+       "count": 4
+      },
+      {
+       "value": "Latin Ameriaca & Caribbean (Upper Middle Income)",
+       "count": 4
+      },
+      {
+       "value": "Latin America & Caribbean",
+       "count": 1575
+      },
+      {
+       "value": "Latin America & Caribbean (IBRD only)",
+       "count": 21
+      },
+      {
+       "value": "Latin America & Caribbean (IDA & IBRD)",
+       "count": 1395
+      },
+      {
+       "value": "Latin America & Caribbean (IDA total)",
+       "count": 22
+      },
+      {
+       "value": "Latin America & Caribbean (excluding high income)",
+       "count": 1789
+      },
+      {
+       "value": "Latin America and the Caribbean",
+       "count": 18
+      },
+      {
+       "value": "Latvia",
+       "count": 6425
+      },
+      {
+       "value": "Least developed countries: UN classification",
+       "count": 1518
+      },
+      {
+       "value": "Least developed countries: UN classification (IDA & IBRD)",
+       "count": 7
+      },
+      {
+       "value": "Lebanon",
+       "count": 5495
+      },
+      {
+       "value": "Lesotho",
+       "count": 5894
+      },
+      {
+       "value": "Liberia",
+       "count": 5286
+      },
+      {
+       "value": "Libya",
+       "count": 3464
+      },
+      {
+       "value": "Liechtenstein",
+       "count": 1627
+      },
+      {
+       "value": "Lithuania",
+       "count": 6506
+      },
+      {
+       "value": "Low & middle income",
+       "count": 1764
+      },
+      {
+       "value": "Low income",
+       "count": 1896
+      },
+      {
+       "value": "Low income (IDA & IBRD)",
+       "count": 7
+      },
+      {
+       "value": "Lower middle income",
+       "count": 1978
+      },
+      {
+       "value": "Lower middle income (IDA & IBRD)",
+       "count": 7
+      },
+      {
+       "value": "Luxembourg",
+       "count": 5799
+      },
+      {
+       "value": "Macao SAR, China",
+       "count": 3013
+      },
+      {
+       "value": "Madagascar",
+       "count": 6860
+      },
+      {
+       "value": "Malawi",
+       "count": 6256
+      },
+      {
+       "value": "Malaysia",
+       "count": 6081
+      },
+      {
+       "value": "Maldives",
+       "count": 5088
+      },
+      {
+       "value": "Mali",
+       "count": 6459
+      },
+      {
+       "value": "Malta",
+       "count": 6110
+      },
+      {
+       "value": "Marshall Islands",
+       "count": 3493
+      },
+      {
+       "value": "Martinique",
+       "count": 139
+      },
+      {
+       "value": "Mauritania",
+       "count": 5525
+      },
+      {
+       "value": "Mauritius",
+       "count": 6303
+      },
+      {
+       "value": "Mayotte",
+       "count": 100
+      },
+      {
+       "value": "Mexico",
+       "count": 7225
+      },
+      {
+       "value": "Micronesia, Fed. Sts.",
+       "count": 3186
+      },
+      {
+       "value": "Middle Africa (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "Middle East",
+       "count": 1
+      },
+      {
+       "value": "Middle East & North Africa",
+       "count": 193
+      },
+      {
+       "value": "Middle East & North Africa (IBRD only)",
+       "count": 21
+      },
+      {
+       "value": "Middle East & North Africa (IDA & IBRD)",
+       "count": 434
+      },
+      {
+       "value": "Middle East & North Africa (IDA total)",
+       "count": 23
+      },
+      {
+       "value": "Middle East & North Africa (excluding high income)",
+       "count": 435
+      },
+      {
+       "value": "Middle East and North Africa",
+       "count": 292
+      },
+      {
+       "value": "Middle East, North Africa, Afghanistan & Pakistan",
+       "count": 1053
+      },
+      {
+       "value": "Middle East, North Africa, Afghanistan & Pakistan  (High Income)",
+       "count": 4
+      },
+      {
+       "value": "Middle East, North Africa, Afghanistan & Pakistan  (Low Income)",
+       "count": 5
+      },
+      {
+       "value": "Middle East, North Africa, Afghanistan & Pakistan  (Lower Middle Income)",
+       "count": 5
+      },
+      {
+       "value": "Middle East, North Africa, Afghanistan & Pakistan  (Upper Middle Income)",
+       "count": 5
+      },
+      {
+       "value": "Middle East, North Africa, Afghanistan & Pakistan (IDA & IBRD)",
+       "count": 890
+      },
+      {
+       "value": "Middle East, North Africa, Afghanistan & Pakistan (excluding high income)",
+       "count": 1298
+      },
+      {
+       "value": "Middle income",
+       "count": 1488
+      },
+      {
+       "value": "Moldova",
+       "count": 6583
+      },
+      {
+       "value": "Monaco",
+       "count": 1480
+      },
+      {
+       "value": "Mongolia",
+       "count": 6815
+      },
+      {
+       "value": "Montenegro",
+       "count": 5347
+      },
+      {
+       "value": "Montserrat",
+       "count": 559
+      },
+      {
+       "value": "Morocco",
+       "count": 6539
+      },
+      {
+       "value": "Mozambique",
+       "count": 6586
+      },
+      {
+       "value": "Myanmar",
+       "count": 5646
+      },
+      {
+       "value": "N. Mariana Isld.",
+       "count": 1
+      },
+      {
+       "value": "NAFTA",
+       "count": 5
+      },
+      {
+       "value": "Namibia",
+       "count": 6635
+      },
+      {
+       "value": "Naoero",
+       "count": 595
+      },
+      {
+       "value": "Nauru",
+       "count": 2021
+      },
+      {
+       "value": "Nepal",
+       "count": 6153
+      },
+      {
+       "value": "Netherlands",
+       "count": 6455
+      },
+      {
+       "value": "Netherlands Antilles",
+       "count": 124
+      },
+      {
+       "value": "New Caledonia",
+       "count": 1618
+      },
+      {
+       "value": "New Zealand",
+       "count": 5578
+      },
+      {
+       "value": "Nicaragua",
+       "count": 5639
+      },
+      {
+       "value": "Niger",
+       "count": 5830
+      },
+      {
+       "value": "Nigeria",
+       "count": 6073
+      },
+      {
+       "value": "Niue",
+       "count": 331
+      },
+      {
+       "value": "Non-OECD",
+       "count": 1
+      },
+      {
+       "value": "Non-OPEC",
+       "count": 1
+      },
+      {
+       "value": "Norfolk Island (Aus.)",
+       "count": 72
+      },
+      {
+       "value": "North America",
+       "count": 1396
+      },
+      {
+       "value": "North Macedonia",
+       "count": 6160
+      },
+      {
+       "value": "North/Western Europe",
+       "count": 8
+      },
+      {
+       "value": "Northern Africa (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "Northern Africa and Western Asia (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "Northern America (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "Northern Mariana Islands",
+       "count": 787
+      },
+      {
+       "value": "Norway",
+       "count": 6094
+      },
+      {
+       "value": "Not classified",
+       "count": 1
+      },
+      {
+       "value": "Not classified income group",
+       "count": 5
+      },
+      {
+       "value": "OAS",
+       "count": 2
+      },
+      {
+       "value": "OECD",
+       "count": 17
+      },
+      {
+       "value": "OECD - Asia And Oceania",
+       "count": 1
+      },
+      {
+       "value": "OECD - Europe",
+       "count": 1
+      },
+      {
+       "value": "OECD - North America",
+       "count": 1
+      },
+      {
+       "value": "OECD members",
+       "count": 1309
+      },
+      {
+       "value": "OPEC",
+       "count": 1
+      },
+      {
+       "value": "OPEC - Africa",
+       "count": 1
+      },
+      {
+       "value": "OPEC - South America",
+       "count": 1
+      },
+      {
+       "value": "Oceania",
+       "count": 18
+      },
+      {
+       "value": "Oman",
+       "count": 4859
+      },
+      {
+       "value": "Other Americas",
+       "count": 1
+      },
+      {
+       "value": "Other Asia-Pacific",
+       "count": 1
+      },
+      {
+       "value": "Other small states",
+       "count": 1328
+      },
+      {
+       "value": "Overall",
+       "count": 8
+      },
+      {
+       "value": "Pacific island small states",
+       "count": 1180
+      },
+      {
+       "value": "Pakistan",
+       "count": 6309
+      },
+      {
+       "value": "Palau",
+       "count": 2943
+      },
+      {
+       "value": "Palestine",
+       "count": 1
+      },
+      {
+       "value": "Panama",
+       "count": 6273
+      },
+      {
+       "value": "Papua New Guinea",
+       "count": 5114
+      },
+      {
+       "value": "Paraguay",
+       "count": 6464
+      },
+      {
+       "value": "People's Democratic Republic of Yemen",
+       "count": 88
+      },
+      {
+       "value": "Persian Gulf",
+       "count": 1
+      },
+      {
+       "value": "Peru",
+       "count": 7419
+      },
+      {
+       "value": "Philippines",
+       "count": 7057
+      },
+      {
+       "value": "Pitcairn",
+       "count": 61
+      },
+      {
+       "value": "Poland",
+       "count": 6876
+      },
+      {
+       "value": "Portugal",
+       "count": 6490
+      },
+      {
+       "value": "Post-demographic dividend",
+       "count": 1277
+      },
+      {
+       "value": "Pre-demographic dividend",
+       "count": 1264
+      },
+      {
+       "value": "Puerto Rico",
+       "count": 2040
+      },
+      {
+       "value": "Qatar",
+       "count": 4693
+      },
+      {
+       "value": "Reunion",
+       "count": 127
+      },
+      {
+       "value": "Romania",
+       "count": 6902
+      },
+      {
+       "value": "Russia",
+       "count": 1
+      },
+      {
+       "value": "Russian Federation",
+       "count": 6347
+      },
+      {
+       "value": "Rwanda",
+       "count": 6629
+      },
+      {
+       "value": "Saint BarthÃ©lemy (Fr.)",
+       "count": 1
+      },
+      {
+       "value": "Saint Barthélemy (Fr.)",
+       "count": 5
+      },
+      {
+       "value": "Saint Helena Ascension and Tristan da Cunha (UK)",
+       "count": 45
+      },
+      {
+       "value": "Saint Helena, Ascension and Tristan da Cunha (UK)",
+       "count": 96
+      },
+      {
+       "value": "Saint-BarthÃ©lemy (Fr.)",
+       "count": 1
+      },
+      {
+       "value": "Saint-Barthélemy (Fr.)",
+       "count": 77
+      },
+      {
+       "value": "Saint-Pierre-et-Miquelon (Fr.)",
+       "count": 130
+      },
+      {
+       "value": "Samoa",
+       "count": 4673
+      },
+      {
+       "value": "San Marino",
+       "count": 2646
+      },
+      {
+       "value": "Sao Tome and Principe",
+       "count": 689
+      },
+      {
+       "value": "Saudi Arabia",
+       "count": 5348
+      },
+      {
+       "value": "Senegal",
+       "count": 6441
+      },
+      {
+       "value": "Serbia",
+       "count": 6045
+      },
+      {
+       "value": "Serbia and Montenegro",
+       "count": 32
+      },
+      {
+       "value": "Seychelles",
+       "count": 5449
+      },
+      {
+       "value": "Sierra Leone",
+       "count": 6317
+      },
+      {
+       "value": "Singapore",
+       "count": 5265
+      },
+      {
+       "value": "Sint Maarten (Dutch part)",
+       "count": 2071
+      },
+      {
+       "value": "Slovak Republic",
+       "count": 6306
+      },
+      {
+       "value": "Slovenia",
+       "count": 6292
+      },
+      {
+       "value": "Small Island Countries",
+       "count": 17
+      },
+      {
+       "value": "Small island developing states: UN classification",
+       "count": 81
+      },
+      {
+       "value": "Small island developing states: UN classification (IDA & IBRD)",
+       "count": 5
+      },
+      {
+       "value": "Small states",
+       "count": 1305
+      },
+      {
+       "value": "Small states (IDA & IBRD)",
+       "count": 5
+      },
+      {
+       "value": "Solomon Islands",
+       "count": 5366
+      },
+      {
+       "value": "Somalia",
+       "count": 1307
+      },
+      {
+       "value": "Somalia, Federal Republic of",
+       "count": 2595
+      },
+      {
+       "value": "South Africa",
+       "count": 6719
+      },
+      {
+       "value": "South America",
+       "count": 12
+      },
+      {
+       "value": "South America (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "South Asia",
+       "count": 2030
+      },
+      {
+       "value": "South Asia (High Income)",
+       "count": 4
+      },
+      {
+       "value": "South Asia (IBRD only)",
+       "count": 21
+      },
+      {
+       "value": "South Asia (IDA & IBRD)",
+       "count": 1432
+      },
+      {
+       "value": "South Asia (IDA total)",
+       "count": 23
+      },
+      {
+       "value": "South Asia (Low Income)",
+       "count": 4
+      },
+      {
+       "value": "South Asia (Lower Middle Income)",
+       "count": 4
+      },
+      {
+       "value": "South Asia (Upper Middle Income)",
+       "count": 4
+      },
+      {
+       "value": "South Asia, excluding India",
+       "count": 56
+      },
+      {
+       "value": "South Georgia and the South Sandwich Islands",
+       "count": 15
+      },
+      {
+       "value": "South Korea and other OECD Asia",
+       "count": 1
+      },
+      {
+       "value": "South Sudan",
+       "count": 4182
+      },
+      {
+       "value": "South-Eastern Asia (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "South-Eastern Asia (excluding high income)",
+       "count": 11
+      },
+      {
+       "value": "Southern Africa (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "Southern Asia (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "Southern Europe",
+       "count": 8
+      },
+      {
+       "value": "Southern Europe (excluding high income)",
+       "count": 2
+      },
+      {
+       "value": "Soviet Union",
+       "count": 11
+      },
+      {
+       "value": "Spain",
+       "count": 6424
+      },
+      {
+       "value": "Sri Lanka",
+       "count": 6067
+      },
+      {
+       "value": "St. Kitts and Nevis",
+       "count": 3655
+      },
+      {
+       "value": "St. Lucia",
+       "count": 4507
+      },
+      {
+       "value": "St. Martin (French part)",
+       "count": 599
+      },
+      {
+       "value": "St. Vincent & Grenadines",
+       "count": 1
+      },
+      {
+       "value": "St. Vincent and the Grenadines",
+       "count": 4199
+      },
+      {
+       "value": "Sub-Saharan Africa",
+       "count": 1545
+      },
+      {
+       "value": "Sub-Saharan Africa (High Income)",
+       "count": 4
+      },
+      {
+       "value": "Sub-Saharan Africa (IBRD only)",
+       "count": 23
+      },
+      {
+       "value": "Sub-Saharan Africa (IDA & IBRD)",
+       "count": 1368
+      },
+      {
+       "value": "Sub-Saharan Africa (IDA total)",
+       "count": 22
+      },
+      {
+       "value": "Sub-Saharan Africa (Low Income)",
+       "count": 5
+      },
+      {
+       "value": "Sub-Saharan Africa (Lower Middle Income)",
+       "count": 5
+      },
+      {
+       "value": "Sub-Saharan Africa (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "Sub-Saharan Africa (Upper Middle Income)",
+       "count": 5
+      },
+      {
+       "value": "Sub-Saharan Africa (excluding high income)",
+       "count": 1791
+      },
+      {
+       "value": "Sudan",
+       "count": 4950
+      },
+      {
+       "value": "Suriname",
+       "count": 4795
+      },
+      {
+       "value": "Svalbard",
+       "count": 59
+      },
+      {
+       "value": "Sweden",
+       "count": 6212
+      },
+      {
+       "value": "Switzerland",
+       "count": 5862
+      },
+      {
+       "value": "Syrian Arab Republic",
+       "count": 3755
+      },
+      {
+       "value": "SÃ£o TomÃ© and PrÃ­ncipe",
+       "count": 56
+      },
+      {
+       "value": "São Tomé and Príncipe",
+       "count": 4260
+      },
+      {
+       "value": "Taiwan China",
+       "count": 1
+      },
+      {
+       "value": "Taiwan, China",
+       "count": 1769
+      },
+      {
+       "value": "Tajikistan",
+       "count": 6319
+      },
+      {
+       "value": "Tanzania",
+       "count": 6351
+      },
+      {
+       "value": "Thailand",
+       "count": 6847
+      },
+      {
+       "value": "Timor-Leste",
+       "count": 5154
+      },
+      {
+       "value": "Togo",
+       "count": 6130
+      },
+      {
+       "value": "Tokelau (NZ)",
+       "count": 187
+      },
+      {
+       "value": "Tonga",
+       "count": 4908
+      },
+      {
+       "value": "Trinidad and Tobago",
+       "count": 5796
+      },
+      {
+       "value": "Tunisia",
+       "count": 5967
+      },
+      {
+       "value": "Turkiye",
+       "count": 1298
+      },
+      {
+       "value": "Turkmenistan",
+       "count": 3504
+      },
+      {
+       "value": "Turks and Caicos Islands",
+       "count": 1778
+      },
+      {
+       "value": "Tuvalu",
+       "count": 2922
+      },
+      {
+       "value": "TÃ¼rkiye",
+       "count": 74
+      },
+      {
+       "value": "Türkiye",
+       "count": 6043
+      },
+      {
+       "value": "Uganda",
+       "count": 6830
+      },
+      {
+       "value": "Ukraine",
+       "count": 6144
+      },
+      {
+       "value": "United Arab Emirates",
+       "count": 4639
+      },
+      {
+       "value": "United Kingdom",
+       "count": 5992
+      },
+      {
+       "value": "United States",
+       "count": 6430
+      },
+      {
+       "value": "United States Minor Outlying Islands",
+       "count": 57
+      },
+      {
+       "value": "Upper middle income",
+       "count": 1925
+      },
+      {
+       "value": "Upper middle income (IDA & IBRD)",
+       "count": 7
+      },
+      {
+       "value": "Uruguay",
+       "count": 6160
+      },
+      {
+       "value": "Uzbekistan",
+       "count": 6106
+      },
+      {
+       "value": "Vanuatu",
+       "count": 4849
+      },
+      {
+       "value": "Venezuela, RB",
+       "count": 4863
+      },
+      {
+       "value": "Viet Nam",
+       "count": 1026
+      },
+      {
+       "value": "Vietnam",
+       "count": 4598
+      },
+      {
+       "value": "Virgin Islands (U.S.)",
+       "count": 1007
+      },
+      {
+       "value": "Wake Island",
+       "count": 1
+      },
+      {
+       "value": "Wallis-et-Futuna (Fr.)",
+       "count": 149
+      },
+      {
+       "value": "West Bank and Gaza",
+       "count": 4872
+      },
+      {
+       "value": "Western & Central Africa",
+       "count": 3
+      },
+      {
+       "value": "Western Africa (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "Western Asia (SDG aggregate)",
+       "count": 8
+      },
+      {
+       "value": "Western Asia and Northern Africa",
+       "count": 2
+      },
+      {
+       "value": "Western Europe",
+       "count": 1
+      },
+      {
+       "value": "Western Sahara",
+       "count": 50
+      },
+      {
+       "value": "Western and Central Africa",
+       "count": 44
+      },
+      {
+       "value": "World",
+       "count": 1846
+      },
+      {
+       "value": "World (WBG members)",
+       "count": 2
+      },
+      {
+       "value": "World Bank Group",
+       "count": 11
+      },
+      {
+       "value": "Yemen, Rep.",
+       "count": 4688
+      },
+      {
+       "value": "Yugoslavia",
+       "count": 31
+      },
+      {
+       "value": "Yugoslavia Fed. Rep.",
+       "count": 1
+      },
+      {
+       "value": "Zambia",
+       "count": 6376
+      },
+      {
+       "value": "Zimbabwe",
+       "count": 5891
+      }
+     ],
+     "sources/organization/name": [
+      {
+       "value": " World Bank (WB)",
+       "count": 37
+      },
+      {
+       "value": "ACRA Europe",
+       "count": 1
+      },
+      {
+       "value": "Abu Dhabi Investment Authority Lab",
+       "count": 1
+      },
+      {
+       "value": "African Institute for Development Policy (AFIDEP)",
+       "count": 1
+      },
+      {
+       "value": "Bertelsmann Stiftung Foundation",
+       "count": 271
+      },
+      {
+       "value": "CRS: Creditor Reporting System (flows)",
+       "count": 1
+      },
+      {
+       "value": "CUNY Institute for Demographic Research (CIDR) - City University of New York",
+       "count": 3
+      },
+      {
+       "value": "Cargo iQ",
+       "count": 1
+      },
+      {
+       "value": "Center For International Earth Science Information Network (CIESIN) - Columbia University",
+       "count": 10
+      },
+      {
+       "value": "Center for Economic Reality",
+       "count": 14
+      },
+      {
+       "value": "Center for Systemic Peace",
+       "count": 1
+      },
+      {
+       "value": "Central Banks",
+       "count": 51
+      },
+      {
+       "value": "Centre for Research on the Epidemiology of Disasters (CRED) - Université Catholique de Louvain",
+       "count": 1
+      },
+      {
+       "value": "City Creditworthiness Initiative ",
+       "count": 1
+      },
+      {
+       "value": "City Creditworthiness Initiative (CCI)",
+       "count": 6
+      },
+      {
+       "value": "DRMKC - INFORM",
+       "count": 6
+      },
+      {
+       "value": "Demographic and Health Surveys (DHS) Program",
+       "count": 64
+      },
+      {
+       "value": "Department of Wind Energy at the Technical University of Denmark",
+       "count": 1
+      },
+      {
+       "value": "Development Bank of Latin America and the Caribbean (CAF)",
+       "count": 4
+      },
+      {
+       "value": "EU observatory on deforestation and forest degradation",
+       "count": 1
+      },
+      {
+       "value": "Economic Commission for Latin America and the Caribbean (ECLAC)",
+       "count": 4
+      },
+      {
+       "value": "Economist Intelligence Unit (EIU)",
+       "count": 2
+      },
+      {
+       "value": "Energy Sector Management Assistance Program (ESMAP)",
+       "count": 1
+      },
+      {
+       "value": "Epoch AI",
+       "count": 2
+      },
+      {
+       "value": "European Commission (EC)",
+       "count": 7
+      },
+      {
+       "value": "European Space Agency (ESA)",
+       "count": 1
+      },
+      {
+       "value": "Eurostat (ESTAT)",
+       "count": 23
+      },
+      {
+       "value": "FishBase",
+       "count": 1
+      },
+      {
+       "value": "Food Security Information Network (FSIN)",
+       "count": 2
+      },
+      {
+       "value": "Food and Agriculture Organization of the United Nations (FAO)",
+       "count": 200
+      },
+      {
+       "value": "Freedom House",
+       "count": 51
+      },
+      {
+       "value": "French Institute for Demographic Studies (INED)",
+       "count": 3
+      },
+      {
+       "value": "GBD Collaborator Network",
+       "count": 1
+      },
+      {
+       "value": "Global Digital Inclusion Partnership (GDIP)",
+       "count": 2
+      },
+      {
+       "value": "Global Emerging Markets (GEMs) Consortium",
+       "count": 1
+      },
+      {
+       "value": "Global Emerging Markets Risk Database",
+       "count": 16
+      },
+      {
+       "value": "Global Entrepreneurship Monitor (GEM)",
+       "count": 35
+      },
+      {
+       "value": "Global Forest Watch",
+       "count": 1
+      },
+      {
+       "value": "Global Forest Watch (GFW)",
+       "count": 1
+      },
+      {
+       "value": "Global Initiative against Transnational Organized Crime (GI-TOC)",
+       "count": 4
+      },
+      {
+       "value": "Global Integrity",
+       "count": 115
+      },
+      {
+       "value": "Global Partnership for Education (GPE)",
+       "count": 6
+      },
+      {
+       "value": "Global Report on Food Crises partners",
+       "count": 1
+      },
+      {
+       "value": "Harvard Medical School",
+       "count": 2
+      },
+      {
+       "value": "Human Rights Measurement Initiative (HRMI)",
+       "count": 1
+      },
+      {
+       "value": "IASC Reference Group on Risk, Early Warning and Preparedness",
+       "count": 5
+      },
+      {
+       "value": "IFC",
+       "count": 1
+      },
+      {
+       "value": "Institute for Health Metrics and Evaluation (IHME)",
+       "count": 5
+      },
+      {
+       "value": "Integrated Food Security Phase Classification (IPC)",
+       "count": 1
+      },
+      {
+       "value": "Inter-American Development Bank (IDB)",
+       "count": 4
+      },
+      {
+       "value": "Inter-Parliamentary Union",
+       "count": 1
+      },
+      {
+       "value": "Inter-Parliamentary Union (IPU)",
+       "count": 1
+      },
+      {
+       "value": "Internal Displacement Monitoring Centre (IDMC)",
+       "count": 4
+      },
+      {
+       "value": "International Association for the Evaluation of Educational Achievement (IEA)",
+       "count": 42
+      },
+      {
+       "value": "International Budget Partnership (IBP)",
+       "count": 7
+      },
+      {
+       "value": "International Civil Aviation Organization (ICAO)",
+       "count": 3
+      },
+      {
+       "value": "International Diabetes Federation",
+       "count": 1
+      },
+      {
+       "value": "International Energy Agency (IEA)",
+       "count": 71
+      },
+      {
+       "value": "International Finance Corporation (IFC)",
+       "count": 15
+      },
+      {
+       "value": "International Food Policy Research Institute (IFPRI)",
+       "count": 1
+      },
+      {
+       "value": "International Institute for Strategic Studies",
+       "count": 2
+      },
+      {
+       "value": "International Labour Organization (ILO)",
+       "count": 167
+      },
+      {
+       "value": "International Monetary Fund",
+       "count": 1
+      },
+      {
+       "value": "International Monetary Fund (IMF)",
+       "count": 2636
+      },
+      {
+       "value": "International Renewable Energy Agency (IRENA)",
+       "count": 4
+      },
+      {
+       "value": "International Telecommunication Union (ITU)",
+       "count": 66
+      },
+      {
+       "value": "International Union for Conservation of Nature (IUCN)",
+       "count": 6
+      },
+      {
+       "value": "International Union of Railways (UIC)",
+       "count": 3
+      },
+      {
+       "value": "Joint Monitoring Programme (JMP) for Water Supply, Sanitation and Hygiene",
+       "count": 3
+      },
+      {
+       "value": "Joint Research Center (JRC) - European Commission",
+       "count": 10
+      },
+      {
+       "value": "Joint Research Centre (JRC) - European Commission",
+       "count": 42
+      },
+      {
+       "value": "Joint United Nations Programme on HIV/AIDS (UNAIDS)",
+       "count": 20
+      },
+      {
+       "value": "MDS Transmodal",
+       "count": 3
+      },
+      {
+       "value": "MIGA",
+       "count": 14
+      },
+      {
+       "value": "Marine Traffic",
+       "count": 10
+      },
+      {
+       "value": "Max Planck Institute for Demographic Research",
+       "count": 1
+      },
+      {
+       "value": "Max Planck Institute for Demographic Research (MPIDR)",
+       "count": 2
+      },
+      {
+       "value": "Mo Ibrahim Foundation (MIF)",
+       "count": 114
+      },
+      {
+       "value": "National Science Foundation (NSF)",
+       "count": 1
+      },
+      {
+       "value": "National Statistical Offices (NSOs)",
+       "count": 59
+      },
+      {
+       "value": "National Statistical Organizations and/or Central Banks",
+       "count": 84
+      },
+      {
+       "value": "Netcraft",
+       "count": 2
+      },
+      {
+       "value": "Netherlands Environmental Assessment Agency (PBL)",
+       "count": 10
+      },
+      {
+       "value": "OECD",
+       "count": 2
+      },
+      {
+       "value": "OECD Affordable Housing Database",
+       "count": 18
+      },
+      {
+       "value": "Ocean Health Index",
+       "count": 2
+      },
+      {
+       "value": "Office of the United Nations High Commissioner for Refugees (UNHCR)",
+       "count": 1
+      },
+      {
+       "value": "Ookla",
+       "count": 1
+      },
+      {
+       "value": "Open Data Watch (ODW)",
+       "count": 1
+      },
+      {
+       "value": "Organisation for Economic Co-operation and Development (OECD)",
+       "count": 375
+      },
+      {
+       "value": "Organisation for Economic Cooperation and Development (OECD)",
+       "count": 15
+      },
+      {
+       "value": "Our World in Data (OWID)",
+       "count": 77
+      },
+      {
+       "value": "Pacific Institute",
+       "count": 1
+      },
+      {
+       "value": "Packet Clearing House (PCH)",
+       "count": 3
+      },
+      {
+       "value": "Pan American Health Organization (PAHO)",
+       "count": 1
+      },
+      {
+       "value": "Peering DB",
+       "count": 1
+      },
+      {
+       "value": "PeeringDB",
+       "count": 1
+      },
+      {
+       "value": "Portulans Institute",
+       "count": 1
+      },
+      {
+       "value": "Poseidon Aquatic Resource Management Ltd.",
+       "count": 4
+      },
+      {
+       "value": "Prometeus",
+       "count": 1
+      },
+      {
+       "value": "Reporters Without Borders (RSF)",
+       "count": 1
+      },
+      {
+       "value": "Reporters without Borders (RSF)",
+       "count": 6
+      },
+      {
+       "value": "S&P Dow Jones Indices",
+       "count": 1
+      },
+      {
+       "value": "S&P Global Market Intelligence",
+       "count": 1
+      },
+      {
+       "value": "Solargis",
+       "count": 1
+      },
+      {
+       "value": "Southern and Eastern Africa Consortium for Monitoring Educational Quality (SACMEQ)",
+       "count": 3
+      },
+      {
+       "value": "Stockholm International Peace Research Institute (SIPRI)",
+       "count": 6
+      },
+      {
+       "value": "Sustainable Energy for All (SE4ALL)",
+       "count": 7
+      },
+      {
+       "value": "TOP500",
+       "count": 1
+      },
+      {
+       "value": "The Integrated Food Security Phase Classification (IPC) ",
+       "count": 2
+      },
+      {
+       "value": "The International Journal on Hydropower and Dams",
+       "count": 1
+      },
+      {
+       "value": "The National Energy Research Scientific Computing Center/Lawrence Berkeley National Laboratory",
+       "count": 1
+      },
+      {
+       "value": "The Spanish National Research Council (CSIC)",
+       "count": 1
+      },
+      {
+       "value": "The World Bank.",
+       "count": 8
+      },
+      {
+       "value": "The World Bank; International Energy Agency (IEA); UN-Energy.",
+       "count": 1
+      },
+      {
+       "value": "The World Bank; UNESCO Institute for Statistics (UIS).",
+       "count": 1
+      },
+      {
+       "value": "The World Bank; United Nations Children's Fund (UNICEF); World Health Organization (WHO).",
+       "count": 1
+      },
+      {
+       "value": "Third Generation Environmentalism (E3G)",
+       "count": 1
+      },
+      {
+       "value": "Turku School of Economics",
+       "count": 2
+      },
+      {
+       "value": "U.S. Energy Information Administration (EIA)",
+       "count": 6
+      },
+      {
+       "value": "UN Children's Fund",
+       "count": 1
+      },
+      {
+       "value": "UN Children's Fund (UNICEF)",
+       "count": 235
+      },
+      {
+       "value": "UN Conference on Trade and Development",
+       "count": 12
+      },
+      {
+       "value": "UN Conference on Trade and Development (UNCTAD)",
+       "count": 41
+      },
+      {
+       "value": "UN Educational, Scientific and Cultural Organization (UNESCO)",
+       "count": 879
+      },
+      {
+       "value": "UN Environment Programme World Conservation Monitoring Centre (UNEP-WCMC)",
+       "count": 11
+      },
+      {
+       "value": "UN Framework Convention on Climate Change",
+       "count": 1
+      },
+      {
+       "value": "UN High Commissioner for Refugees (UNHCR)",
+       "count": 12
+      },
+      {
+       "value": "UN Human Settlements Programme (UN-Habitat)",
+       "count": 1
+      },
+      {
+       "value": "UN Industrial Development Organization (UNIDO)",
+       "count": 7
+      },
+      {
+       "value": "UN Inter-agency Group for Child Mortality Estimation (UN IGME)",
+       "count": 1
+      },
+      {
+       "value": "UN Inter-agency Group for Child Mortality Estimation (UNICEF, WHO, World Bank, UN DESA Population Division)",
+       "count": 2
+      },
+      {
+       "value": "UN International Strategy for Disaster Reduction (UNDRR)",
+       "count": 1
+      },
+      {
+       "value": "UN Office for Disaster Risk Reduction (UNDRR)",
+       "count": 14
+      },
+      {
+       "value": "UN Office on Drugs and Crime (UNODC)",
+       "count": 3
+      },
+      {
+       "value": "UN Population Division (UN DESA/PD)",
+       "count": 13
+      },
+      {
+       "value": "UN Population Fund (UNFPA)",
+       "count": 5
+      },
+      {
+       "value": "UN Relief and Works Agency for Palestine Refugees in the Near East (UNRWA)",
+       "count": 2
+      },
+      {
+       "value": "UN Statistics (UNSTATS)",
+       "count": 1
+      },
+      {
+       "value": "UN Statistics Division",
+       "count": 1
+      },
+      {
+       "value": "UN Tourism",
+       "count": 10
+      },
+      {
+       "value": "UN Women",
+       "count": 1
+      },
+      {
+       "value": "UN World Health Organization (WHO)",
+       "count": 1
+      },
+      {
+       "value": "UN-Water ",
+       "count": 1
+      },
+      {
+       "value": "UNESCO Institute for Statistics",
+       "count": 18
+      },
+      {
+       "value": "UNESCO Institute for Statistics (UIS)",
+       "count": 9
+      },
+      {
+       "value": "UNESCO Institute for Statistics, UN Educational, Scientific and Cultural Organization (UNESCO)",
+       "count": 1
+      },
+      {
+       "value": "United Nations (UN)",
+       "count": 176
+      },
+      {
+       "value": "United Nations (UN).",
+       "count": 1
+      },
+      {
+       "value": "United Nations Department of Economic and Social Affairs (UN DESA)",
+       "count": 1
+      },
+      {
+       "value": "United Nations E-Government Knowledgebase",
+       "count": 4
+      },
+      {
+       "value": "United Nations Human Settlements Programme (UN-Habitat).",
+       "count": 1
+      },
+      {
+       "value": "United Nations International Strategy for Disaster Reduction (UNDRR)",
+       "count": 7
+      },
+      {
+       "value": "United Nations Population Division",
+       "count": 1
+      },
+      {
+       "value": "United Nations Relief and Works Agency for Palestine Refugees in the Near East (UNRWA)",
+       "count": 1
+      },
+      {
+       "value": "United Nations Statistics Division",
+       "count": 8
+      },
+      {
+       "value": "United Nations Statistics Division (UNSD)",
+       "count": 1
+      },
+      {
+       "value": "Universal Postal Union (UPU)",
+       "count": 4
+      },
+      {
+       "value": "University of California, Berkeley",
+       "count": 1
+      },
+      {
+       "value": "University of California, Berkeley (USA)",
+       "count": 2
+      },
+      {
+       "value": "University of California, Santa Barbara",
+       "count": 1
+      },
+      {
+       "value": "University of Notre Dame",
+       "count": 20
+      },
+      {
+       "value": "University of Notre Dame's Global Adaptation Initiative",
+       "count": 1
+      },
+      {
+       "value": "University of Tennessee, Knoxville",
+       "count": 1
+      },
+      {
+       "value": "Uppsala Conflict Data Program (UCDP)",
+       "count": 1
+      },
+      {
+       "value": "Varieties of Democracy Institute (V-Dem)",
+       "count": 84
+      },
+      {
+       "value": "Varieties of Democracy Institute (VDEM)",
+       "count": 1
+      },
+      {
+       "value": "WHO/UNICEF Joint Monitoring Programme for Water Supply, Sanitation and Hygiene (JMP)",
+       "count": 2
+      },
+      {
+       "value": "What a Waste 3.0, World Bank Group (WBG)",
+       "count": 1
+      },
+      {
+       "value": "World Bank",
+       "count": 44
+      },
+      {
+       "value": "World Bank ",
+       "count": 1
+      },
+      {
+       "value": "World Bank (WB)",
+       "count": 3191
+      },
+      {
+       "value": "World Bank (WB) ",
+       "count": 3
+      },
+      {
+       "value": "World Bank (WB), Technical University of Denmark (DTU)",
+       "count": 2
+      },
+      {
+       "value": "World Bank (WBG)",
+       "count": 1
+      },
+      {
+       "value": "World Bank Enterprise Surveys",
+       "count": 3
+      },
+      {
+       "value": "World Bank Global Poverty Working Group (GPWG)",
+       "count": 3
+      },
+      {
+       "value": "World Bank Group",
+       "count": 8
+      },
+      {
+       "value": "World Bank Group (WBG)",
+       "count": 117
+      },
+      {
+       "value": "World Economic Forum",
+       "count": 3
+      },
+      {
+       "value": "World Economic Forum (WEF)",
+       "count": 468
+      },
+      {
+       "value": "World Energy Council",
+       "count": 1
+      },
+      {
+       "value": "World Federation of Exchanges (WFE)",
+       "count": 6
+      },
+      {
+       "value": "World Health Organization",
+       "count": 2
+      },
+      {
+       "value": "World Health Organization (WHO)",
+       "count": 227
+      },
+      {
+       "value": "World Health Organization (WHO) / United Nations Children's Fund (UNICEF) Joint Monitoring Programme (JMP) for Water Supply, Sanitation and Hygiene.",
+       "count": 1
+      },
+      {
+       "value": "World Health Organization (WHO) [WHO]",
+       "count": 1
+      },
+      {
+       "value": "World Intellectual Property Organization (WIPO)",
+       "count": 13
+      },
+      {
+       "value": "World Justice Project (WJP)",
+       "count": 10
+      },
+      {
+       "value": "World Resources Institute (WRI)",
+       "count": 12
+      },
+      {
+       "value": "World Trade Organization (WTO)",
+       "count": 21
+      },
+      {
+       "value": "World Values Survey (WVS)",
+       "count": 1
+      },
+      {
+       "value": "Wuppertal Institute",
+       "count": 1
+      },
+      {
+       "value": "Wuppertal Institute (WI)",
+       "count": 4
+      },
+      {
+       "value": "Yale University",
+       "count": 1
+      }
+     ],
+     "document_type": [
+      {
+       "value": "Atlas Data Story",
+       "count": 11
+      },
+      {
+       "value": "Economy Analytics",
+       "count": 157
+      },
+      {
+       "value": "Global Report",
+       "count": 68
+      },
+      {
+       "value": "Insights & Resources",
+       "count": 100
+      },
+      {
+       "value": "Resources",
+       "count": 1
+      }
+     ],
+     "topics/name": [
+      {
+       "value": "\tJobs in Agriculture",
+       "count": 1
+      },
+      {
+       "value": "\tLandlocked developing countries (LLDC)",
+       "count": 2
+      },
+      {
+       "value": "AI Aggregate Indicators",
+       "count": 5
+      },
+      {
+       "value": "AI Indices",
+       "count": 7
+      },
+      {
+       "value": "AI R&D",
+       "count": 3
+      },
+      {
+       "value": "Acute Food Insecurity",
+       "count": 4
+      },
+      {
+       "value": "Adulthood and Elderly",
+       "count": 7
+      },
+      {
+       "value": "Affordability",
+       "count": 8
+      },
+      {
+       "value": "AgTech Solutions",
+       "count": 1
+      },
+      {
+       "value": "Aggregation of Producers and their Cooperatives",
+       "count": 1
+      },
+      {
+       "value": "AgriConnect",
+       "count": 8
+      },
+      {
+       "value": "Agricultural Production",
+       "count": 5
+      },
+      {
+       "value": "Agricultural Productivity",
+       "count": 7
+      },
+      {
+       "value": "Agricultural Water Management",
+       "count": 3
+      },
+      {
+       "value": "Agriculture and Food",
+       "count": 107
+      },
+      {
+       "value": "Agriculture, Food & Rural Development",
+       "count": 24
+      },
+      {
+       "value": "Air Transport",
+       "count": 10
+      },
+      {
+       "value": "Artificial Intelligence",
+       "count": 10
+      },
+      {
+       "value": "Assets",
+       "count": 97
+      },
+      {
+       "value": "Aviation",
+       "count": 1
+      },
+      {
+       "value": "Blue Economy",
+       "count": 11
+      },
+      {
+       "value": "Business Environment",
+       "count": 5
+      },
+      {
+       "value": "Business, Trade & Investment",
+       "count": 40
+      },
+      {
+       "value": "Capacity Development",
+       "count": 1
+      },
+      {
+       "value": "Carbon Pricing, Climate Finance and GHG accounting",
+       "count": 14
+      },
+      {
+       "value": "Children Ages 0-14",
+       "count": 8
+      },
+      {
+       "value": "Chronic Food Insecurity",
+       "count": 2
+      },
+      {
+       "value": "City Governance and Management and Finance",
+       "count": 8
+      },
+      {
+       "value": "Climate Adaptation and Resilience",
+       "count": 49
+      },
+      {
+       "value": "Climate Change",
+       "count": 93
+      },
+      {
+       "value": "Climate Smart Agriculture",
+       "count": 4
+      },
+      {
+       "value": "Coastal countries",
+       "count": 9
+      },
+      {
+       "value": "Competency",
+       "count": 7
+      },
+      {
+       "value": "Compute",
+       "count": 6
+      },
+      {
+       "value": "Connectivity",
+       "count": 127
+      },
+      {
+       "value": "Context",
+       "count": 3
+      },
+      {
+       "value": "Cooperation Framework",
+       "count": 1
+      },
+      {
+       "value": "Core",
+       "count": 5
+      },
+      {
+       "value": "Crisis and Disaster Risk Finance",
+       "count": 15
+      },
+      {
+       "value": "Cross Cutting Infrastructure Themes",
+       "count": 2
+      },
+      {
+       "value": "Cybersecurity",
+       "count": 12
+      },
+      {
+       "value": "Dams and Hydropower",
+       "count": 6
+      },
+      {
+       "value": "Data Centers",
+       "count": 4
+      },
+      {
+       "value": "Data Infrastructure",
+       "count": 11
+      },
+      {
+       "value": "Digital",
+       "count": 204
+      },
+      {
+       "value": "Digital ",
+       "count": 1
+      },
+      {
+       "value": "Digital & AI",
+       "count": 3
+      },
+      {
+       "value": "Digital Adoption",
+       "count": 25
+      },
+      {
+       "value": "Digital Industry and Jobs",
+       "count": 78
+      },
+      {
+       "value": "Digital Public Infrastructure - DPI",
+       "count": 118
+      },
+      {
+       "value": "Digital Services",
+       "count": 40
+      },
+      {
+       "value": "Digital Skills",
+       "count": 8
+      },
+      {
+       "value": "Digital Transformation Database",
+       "count": 123
+      },
+      {
+       "value": "Digital financial services",
+       "count": 113
+      },
+      {
+       "value": "Disaster Risk Management (DRM) and Resilience",
+       "count": 35
+      },
+      {
+       "value": "E-Government",
+       "count": 14
+      },
+      {
+       "value": "Economic Growth",
+       "count": 8
+      },
+      {
+       "value": "Economic Policy",
+       "count": 2297
+      },
+      {
+       "value": "Economic and Sociopolitical Governance",
+       "count": 346
+      },
+      {
+       "value": "Economics, Policies and Institutions",
+       "count": 3
+      },
+      {
+       "value": "Economy & Growth",
+       "count": 52
+      },
+      {
+       "value": "Education",
+       "count": 234
+      },
+      {
+       "value": "Education & Skills",
+       "count": 174
+      },
+      {
+       "value": "Emerging Risks for Food Security",
+       "count": 5
+      },
+      {
+       "value": "Employment and Time Use",
+       "count": 46
+      },
+      {
+       "value": "Energy & Extractives",
+       "count": 106
+      },
+      {
+       "value": "Energy Access",
+       "count": 15
+      },
+      {
+       "value": "Energy Economics and Financing",
+       "count": 18
+      },
+      {
+       "value": "Energy Efficiency",
+       "count": 13
+      },
+      {
+       "value": "Energy Efficiency ",
+       "count": 1
+      },
+      {
+       "value": "Energy Markets, Planning and Trade",
+       "count": 16
+      },
+      {
+       "value": "Entrepreneurship",
+       "count": 19
+      },
+      {
+       "value": "Environment",
+       "count": 57
+      },
+      {
+       "value": "Equity and Inclusiveness",
+       "count": 2
+      },
+      {
+       "value": "Expenditures and Finance",
+       "count": 13
+      },
+      {
+       "value": "Finance",
+       "count": 960
+      },
+      {
+       "value": "Financial Inclusion, Infrastructure and Access",
+       "count": 312
+      },
+      {
+       "value": "Financial Sector Development",
+       "count": 4
+      },
+      {
+       "value": "Financial Stability and Integrity",
+       "count": 619
+      },
+      {
+       "value": "Financial Structuring and Guarantees",
+       "count": 2
+      },
+      {
+       "value": "Fiscal Policy",
+       "count": 462
+      },
+      {
+       "value": "Food and Nutrition Security",
+       "count": 45
+      },
+      {
+       "value": "Forests, Landscapes and Biodiversity",
+       "count": 11
+      },
+      {
+       "value": "Gender",
+       "count": 305
+      },
+      {
+       "value": "Geothermal",
+       "count": 2
+      },
+      {
+       "value": "Global Infrastructure Finance",
+       "count": 31
+      },
+      {
+       "value": "Government, Finance & Debt",
+       "count": 24
+      },
+      {
+       "value": "Green and Inclusive Mobility",
+       "count": 6
+      },
+      {
+       "value": "Growth",
+       "count": 10
+      },
+      {
+       "value": "Growth and Jobs",
+       "count": 283
+      },
+      {
+       "value": "Health",
+       "count": 23
+      },
+      {
+       "value": "Health & Well-being",
+       "count": 44
+      },
+      {
+       "value": "Health Financing",
+       "count": 10
+      },
+      {
+       "value": "Health, Nutrition & Population",
+       "count": 124
+      },
+      {
+       "value": "Healthy Sustainable Diets",
+       "count": 44
+      },
+      {
+       "value": "Highway Asset Management and Rural Access",
+       "count": 9
+      },
+      {
+       "value": "Housing",
+       "count": 76
+      },
+      {
+       "value": "Human Capital",
+       "count": 14
+      },
+      {
+       "value": "Human Resources for Health",
+       "count": 4
+      },
+      {
+       "value": "Hydropower",
+       "count": 6
+      },
+      {
+       "value": "ICT Industry",
+       "count": 17
+      },
+      {
+       "value": "ITU Global Cybersecurity Index (GCI)",
+       "count": 6
+      },
+      {
+       "value": "Inequality and Shared Prosperity",
+       "count": 63
+      },
+      {
+       "value": "Infectious Diseases",
+       "count": 7
+      },
+      {
+       "value": "InfraSAPs",
+       "count": 5
+      },
+      {
+       "value": "Infrastructure",
+       "count": 349
+      },
+      {
+       "value": "Infrastructure & Technology",
+       "count": 33
+      },
+      {
+       "value": "Infrastructure Analytics and Indicators",
+       "count": 2
+      },
+      {
+       "value": "Infrastructure Funding and Finance",
+       "count": 10
+      },
+      {
+       "value": "Inputs and Infrastructure",
+       "count": 2
+      },
+      {
+       "value": "Institutional Framework",
+       "count": 1
+      },
+      {
+       "value": "Institutions",
+       "count": 737
+      },
+      {
+       "value": "Internet Exchange Points (IXPs)",
+       "count": 3
+      },
+      {
+       "value": "Investment and Business Climate",
+       "count": 726
+      },
+      {
+       "value": "Jobs",
+       "count": 10
+      },
+      {
+       "value": "Jobs in Agriculture",
+       "count": 1
+      },
+      {
+       "value": "Labor",
+       "count": 2
+      },
+      {
+       "value": "Labor Market Programs",
+       "count": 4
+      },
+      {
+       "value": "Land and Geospatial",
+       "count": 17
+      },
+      {
+       "value": "Landlocked developing countries (LLDC)",
+       "count": 2
+      },
+      {
+       "value": "Leadership",
+       "count": 5
+      },
+      {
+       "value": "Learning",
+       "count": 42
+      },
+      {
+       "value": "Legal Framework",
+       "count": 1
+      },
+      {
+       "value": "Long-Term Finance",
+       "count": 12
+      },
+      {
+       "value": "Macro-financial Policies",
+       "count": 1569
+      },
+      {
+       "value": "Maritime",
+       "count": 15
+      },
+      {
+       "value": "Maritime Transport and Logistics",
+       "count": 33
+      },
+      {
+       "value": "Markets, Competition, and Technology",
+       "count": 380
+      },
+      {
+       "value": "Mining Policy and Regulation",
+       "count": 2
+      },
+      {
+       "value": "Mortality",
+       "count": 6
+      },
+      {
+       "value": "National Climate Change Policy and NDCs",
+       "count": 5
+      },
+      {
+       "value": "Noncommunicable Diseases",
+       "count": 8
+      },
+      {
+       "value": "Norms and Decision-making",
+       "count": 19
+      },
+      {
+       "value": "Nutrition",
+       "count": 15
+      },
+      {
+       "value": "Overall Indices",
+       "count": 2
+      },
+      {
+       "value": "People",
+       "count": 647
+      },
+      {
+       "value": "Physical Infrastructure",
+       "count": 1
+      },
+      {
+       "value": "Planet",
+       "count": 358
+      },
+      {
+       "value": "Policy Reforms",
+       "count": 1
+      },
+      {
+       "value": "Pollution Management, Environmental Health and Circular Economy",
+       "count": 7
+      },
+      {
+       "value": "Population",
+       "count": 17
+      },
+      {
+       "value": "Population & Demography",
+       "count": 51
+      },
+      {
+       "value": "Postal",
+       "count": 4
+      },
+      {
+       "value": "Poverty",
+       "count": 91
+      },
+      {
+       "value": "Power Sector Policies and Regulations",
+       "count": 8
+      },
+      {
+       "value": "Prenatal and Early Childhood",
+       "count": 5
+      },
+      {
+       "value": "Private Public Partnerships",
+       "count": 5
+      },
+      {
+       "value": "Private Transfers",
+       "count": 1
+      },
+      {
+       "value": "Prosperity",
+       "count": 4652
+      },
+      {
+       "value": "Public Finance Management",
+       "count": 111
+      },
+      {
+       "value": "Public Institutions",
+       "count": 284
+      },
+      {
+       "value": "Public Policy and Expenditures",
+       "count": 8
+      },
+      {
+       "value": "Quality",
+       "count": 2
+      },
+      {
+       "value": "Railways",
+       "count": 3
+      },
+      {
+       "value": "Regional Connectivity and Transport Corridors",
+       "count": 23
+      },
+      {
+       "value": "Renewable Energy",
+       "count": 12
+      },
+      {
+       "value": "Renewable Energy ",
+       "count": 1
+      },
+      {
+       "value": "Reproductive, Maternal, Neonatal and Child Health",
+       "count": 7
+      },
+      {
+       "value": "Resource Assessments",
+       "count": 7
+      },
+      {
+       "value": "Road Safety",
+       "count": 6
+      },
+      {
+       "value": "SDGs",
+       "count": 8
+      },
+      {
+       "value": "School-aged Children",
+       "count": 7
+      },
+      {
+       "value": "Schooling",
+       "count": 103
+      },
+      {
+       "value": "Social Assistance",
+       "count": 14
+      },
+      {
+       "value": "Social Insurance",
+       "count": 4
+      },
+      {
+       "value": "Social Protection",
+       "count": 37
+      },
+      {
+       "value": "Social Sustainability",
+       "count": 6
+      },
+      {
+       "value": "Solar",
+       "count": 2
+      },
+      {
+       "value": "Strengthening Agri Food Systems",
+       "count": 6
+      },
+      {
+       "value": "Supplementary",
+       "count": 15
+      },
+      {
+       "value": "Survey-based Indicators",
+       "count": 8
+      },
+      {
+       "value": "Sustainable Forests and Land Use, Climate Smart Agriculture, Food Security",
+       "count": 3
+      },
+      {
+       "value": "Sustainable Urban Infrastructure and Services",
+       "count": 2
+      },
+      {
+       "value": "Teaching",
+       "count": 28
+      },
+      {
+       "value": "Technical Capacity",
+       "count": 1
+      },
+      {
+       "value": "Technology",
+       "count": 19
+      },
+      {
+       "value": "Telecom Markets and Competition",
+       "count": 5
+      },
+      {
+       "value": "Telecom Networks",
+       "count": 15
+      },
+      {
+       "value": "Telecom Regulation",
+       "count": 10
+      },
+      {
+       "value": "Telecom Subscriptions",
+       "count": 5
+      },
+      {
+       "value": "Trade Outcomes",
+       "count": 64
+      },
+      {
+       "value": "Trade Policies and Enabling Factors",
+       "count": 157
+      },
+      {
+       "value": "Trade, Investment and Competitiveness",
+       "count": 1134
+      },
+      {
+       "value": "Transmission and Distribution",
+       "count": 4
+      },
+      {
+       "value": "Transport",
+       "count": 85
+      },
+      {
+       "value": "Transport Economics",
+       "count": 11
+      },
+      {
+       "value": "Trends in the Determinants of Food Security Outcomes",
+       "count": 18
+      },
+      {
+       "value": "Upgrading Skills, Extension, and Research",
+       "count": 1
+      },
+      {
+       "value": "Urban Mobility",
+       "count": 2
+      },
+      {
+       "value": "Urban, Resilience and Land",
+       "count": 139
+      },
+      {
+       "value": "Utility Performance",
+       "count": 7
+      },
+      {
+       "value": "Violence",
+       "count": 25
+      },
+      {
+       "value": "Water",
+       "count": 97
+      },
+      {
+       "value": "Water Resources Management",
+       "count": 27
+      },
+      {
+       "value": "Water Supply and Sanitation",
+       "count": 35
+      },
+      {
+       "value": "Water and Health",
+       "count": 3
+      },
+      {
+       "value": "Water and the Economy",
+       "count": 16
+      },
+      {
+       "value": "Water and the Environment",
+       "count": 11
+      },
+      {
+       "value": "Wind",
+       "count": 3
+      },
+      {
+       "value": "Youth Ages 15-24",
+       "count": 5
+      }
+     ],
+     "economy_analytics_source_names": [
+      {
+       "value": "Country Private Sector Diagnostics",
+       "count": 97
+      },
+      {
+       "value": "Digital Economy for Africa",
+       "count": 39
+      },
+      {
+       "value": "Digital Economy for Latin America and Caribbean",
+       "count": 4
+      }
+     ]
+    },
+    "results": [
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_DOD_DSDR",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Use of IMF credit, SDR allocations",
+      "description": "SDR allocations are also included in this category. According to the BPM6, SDR allocations are recorded as the incurrence of a debt liability of the member receiving them (because of a requirement to repay the allocation in certain circumstances, and also because interest accrues). This debt item is introduced for the first time this year with historical data starting in 1999.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [
+       "Counterpart Area"
+      ],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1999",
+       "end": "2025"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_UND",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Undisbursed external debt creditors",
+      "description": "Undisbursed debt is the total public and publicly guaranteed debt undrawn at year end; data for private nonguaranteed debt are not available. Debt from official creditors includes loans from international organizations (multilateral loans) and loans from governments (bilateral loans). Loans from international organization include loans and credits from the World Bank, regional development banks, and other multilateral and intergovernmental agencies. Excluded are loans from funds administered by an international organization on behalf of a single donor government; these are classified as loans from governments. Government loans include loans from governments and their agencies (including central banks), loans from autonomous bodies, and direct loans from official export credit agencies. \n\nDebt from private creditors include bonds that are either publicly issued or privately placed; commercial bank loans from private banks and other private financial institutions; and other private credits from manufacturers, exporters, and other suppliers of goods, and bank credits covered by a guarantee of an export credit agency. \n\nPublic and publicly guaranteed long-term debt are aggregated. Public debt is an external obligation of a public debtor, including the national government, a political subdivision (or an agency of either), and autonomous public bodies. Publicly guaranteed debt is an external obligation of a private debtor that is guaranteed for repayment by a public entity. \n\nData are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2025"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_DOD_DECT_PC",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Total external debt per capita",
+      "description": "Total external debt is debt owed to nonresidents repayable in currency, goods, or services. It is the sum of public, publicly guaranteed, and private nonguaranteed long-term debt, short-term debt, and use of IMF credit. Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2025"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_DOD_DECT_CD_CG",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Total change in external debt stocks",
+      "description": "Total change in debt stocks shows the variation in debt stock between two consecutive years. Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1989",
+       "end": "2025"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_TXR_DPPG",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Total amount of debt rescheduled",
+      "description": "Total amount of debt rescheduled includes the debt stock, principal, interest, charges and penalties rescheduled. Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 117,
+      "dimensions": [
+       "Counterpart Area"
+      ],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1989",
+       "end": "2025"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_BX_GRT_TECH_CD_DT",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Technical cooperation grants",
+      "description": "Technical cooperation grants include free-standing technical cooperation grants, which are intended to finance the transfer of technical and managerial skills or of technology for the purpose of building up general national capacity without reference to any specific investment projects; and investment-related technical cooperation grants, which are provided to strengthen the capacity to execute specific investment projects. Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2024"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_DOD_RSDL",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Residual, debt stock-flow reconciliation",
+      "description": "The residual difference, i.e. the change in stock not explained by any of the factors identified under debt stock-flow reconciliation, is calculated as the sum of identified accounts minus the change in stock. Where the latter is large it can, in some cases, serve as an illustration of the inconsistencies in the reported data. More often however, it can be explained by specific borrowing phenomenon in individual countries. Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [
+       "Counterpart Area"
+      ],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1989",
+       "end": "2025"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_MLT_PS",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Public sector debt, multilateral",
+      "description": "Public sector multilateral creditors are international financial institutions such as the World Bank, regional development banks, and other multilateral and intergovernmental agencies whose lending is administered on a multilateral basis. Funds administered by an international financial organization on behalf of a single donor government constitute bilateral loans (or grants). For lending by a number of multilateral creditors, the data presented in this publication are taken from the creditors' records. Such creditors include the African Development Bank, the Asian Development Bank, the IDB, IBRD, and IDA. (IBRD and IDA are institutions of the World Bank.) Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [
+       "Counterpart Area",
+       "Stock or Flow",
+       "Concessionality level"
+      ],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2033"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_PCBK_PS",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Public sector debt, commercial banks",
+      "description": "Public sector guaranteed commercial bank loans from private banks and other private financial institutions. Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [
+       "Counterpart Area",
+       "Stock or Flow"
+      ],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2033"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_PBND_PS",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Public sector debt, bonds",
+      "description": "Public sector debt from bonds that are either publicly issued or privately placed. Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [
+       "Counterpart Area",
+       "Stock or Flow"
+      ],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2033"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_BLT_PS",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Public sector debt, bilateral",
+      "description": "Public sector bilateral debt includes loans from governments and their agencies (including central banks), loans from autonomous bodies, and direct loans from official export credit agencies. Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [
+       "Counterpart Area",
+       "Stock or Flow",
+       "Concessionality level"
+      ],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2033"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_PS",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Public sector creditors",
+      "description": "Public sector debt from official creditors includes loans from international organizations (multilateral loans) and loans from governments (bilateral loans). Loans from international organization include loans and credits from the World Bank, regional development banks, and other multilateral and intergovernmental agencies. Excluded are loans from funds administered by an international organization on behalf of a single donor government; these are classified as loans from governments. Government loans include loans from governments and their agencies (including central banks), loans from autonomous bodies, and direct loans from official export credit agencies. \n\nPublic sector other private credits from manufacturers, exporters, and other suppliers of goods, and bank credits covered by a guarantee of an export credit agency. \n\nPublic sector guaranteed debt from private creditors include bonds that are either publicly issued or privately placed; commercial bank loans from private banks and other private financial institutions; and other private credits from manufacturers, exporters, and other suppliers of goods, and bank credits covered by a guarantee of an export credit agency. \n\nData are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2033"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_MLT",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Public and publicly guaranteed, multilateral",
+      "description": "Public and publicly guaranteed multilateral loans include loans and credits from the World Bank, regional development banks, and other multilateral and intergovernmental agencies. Excluded are loans from funds administered by an international organization on behalf of a single donor government; these are classified as loans from governments. Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [
+       "Counterpart Area",
+       "Stock or Flow",
+       "Concessionality level"
+      ],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2033"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_PCBK",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Public and publicly guaranteed, commercial banks",
+      "description": "Public and publicly guaranteed commercial bank loans from private banks and other private financial institutions. Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [
+       "Counterpart Area",
+       "Stock or Flow"
+      ],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2033"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_PBND",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Public and publicly guaranteed, bonds",
+      "description": "Public and publicly guaranteed debt from bonds that are either publicly issued or privately placed. Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [
+       "Counterpart Area",
+       "Stock or Flow"
+      ],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2033"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_BLT",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Public and publicly guaranteed, bilateral",
+      "description": "Public and publicly guaranteed bilateral debt includes loans from governments and their agencies (including central banks), loans from autonomous bodies, and direct loans from official export credit agencies. Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [
+       "Counterpart Area",
+       "Stock or Flow",
+       "Concessionality level"
+      ],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2033"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_MIDA",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Public and publicly guaranteed, IDA",
+      "description": "Public and publicly guaranteed debt outstanding from the International Development Association (IDA) is concessional. Concessional debt is defined as loans with an original grant element of 35 percent or more. The grant element of a loan is the grant equivalent expressed as a percentage of the amount committed. It is used as a measure of the overall cost of borrowing. The grant equivalent of a loan is its commitment (present) value, less the discounted present value of its contractual debt service; conventionally, future service payments are discounted at 5 percent. Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2025"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_MIBR",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Public and publicly guaranteed, IBRD",
+      "description": "Public and publicly guaranteed debt outstanding from the International Bank for Reconstruction and Development (IBRD) is nonconcessional. Nonconcessional debt excludes loans with an original grant element of 35 percent or more. Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [
+       "Counterpart Area",
+       "Stock or Flow"
+      ],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2025"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_PPG",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Public and publicly guaranteed creditors",
+      "description": "Public and publicly guaranteed debt from official creditors includes loans from international organizations (multilateral loans) and loans from governments (bilateral loans). Loans from international organization include loans and credits from the World Bank, regional development banks, and other multilateral and intergovernmental agencies. Excluded are loans from funds administered by an international organization on behalf of a single donor government; these are classified as loans from governments. Government loans include loans from governments and their agencies (including central banks), loans from autonomous bodies, and direct loans from official export credit agencies. \n\nPublic and publicly guaranteed other private credits from manufacturers, exporters, and other suppliers of goods, and bank credits covered by a guarantee of an export credit agency. \n\nPublic and publicly guaranteed debt from private creditors include bonds that are either publicly issued or privately placed; commercial bank loans from private banks and other private financial institutions; and other private credits from manufacturers, exporters, and other suppliers of goods, and bank credits covered by a guarantee of an export credit agency. \n\nData are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [
+       "Counterpart Area",
+       "Stock or Flow",
+       "Creditor Coverage"
+      ],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2033"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     },
+     {
+      "@search.score": 1.0,
+      "idno": "WB_IDS_DT_PNGC",
+      "data_classification": "public",
+      "type": "indicator",
+      "subtype": null,
+      "name": "Private non-guaranteed,commercial banks and other creditors",
+      "description": "Nonguaranteed long-term commercial bank loans from private banks and other private financial institutions. Private nonguaranteed long-term debt outstanding and disbursed is an external obligation of a private debtor that is not guaranteed for repayment by a public entity. Data are in current U.S. dollars.",
+      "frequency": "Annual",
+      "data_last_updated": "2026-11-13T00:00:00Z",
+      "economies_count": 120,
+      "dimensions": [
+       "Counterpart Area",
+       "Stock or Flow"
+      ],
+      "link": null,
+      "url": null,
+      "document_type": null,
+      "databases": [
+       {
+        "idno": "WB_IDS",
+        "name": "International Debt Statistics (IDS)",
+        "num_entities": null
+       }
+      ],
+      "time_period": {
+       "start": "1970",
+       "end": "2033"
+      },
+      "sources": [
+       {
+        "name": null,
+        "organization": [
+         {
+          "name": "World Bank (WB)",
+          "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+         }
+        ]
+       }
+      ],
+      "tags": [],
+      "connected_entities": [],
+      "version_statement": {
+       "version_date": "2026-11-13"
+      },
+      "links": []
+     }
+    ]
+   }
+  },
+  "types": {
+   "query_string": "System.String",
+   "types": "System.Collections.Generic.List`1[System.String]",
+   "dimensions": "System.Collections.Generic.List`1[System.String]",
+   "database_names": "System.Collections.Generic.List`1[System.String]",
+   "economy_codes": "System.Collections.Generic.List`1[System.String]",
+   "source_names": "System.Collections.Generic.List`1[System.String]",
+   "generic_filter": "System.String",
+   "items_per_page": "System.Int32",
+   "skip": "System.Int32",
+   "orderby": "System.String",
+   "exclude": "System.Collections.Generic.List`1[System.Collections.Generic.Dictionary`2[System.String,System.String]]",
+   "site": "accepts str",
+   "data_classification": "accepts str",
+   "top": "accepts str",
+   "fields": "accepts str",
+   "select": "accepts str",
+   "filter": "accepts str",
+   "facets": "accepts str",
+   "sub_type": "accepts str",
+   "topic_id": "accepts str"
+  }
+ },
+ "/suggester": {
+  "spec_fields": [
+   "site",
+   "partial_string",
+   "data_classification",
+   "types",
+   "num_entities"
+  ],
+  "empty": {
+   "status": 400,
+   "body": {
+    "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+    "title": "One or more validation errors occurred.",
+    "status": 400,
+    "traceId": "00-8569815cc46da7f959693f5ffeb1fb2f-d567151572fed82b-00",
+    "errors": {
+     "Site": [
+      "The Site field is required."
+     ],
+     "PartialString": [
+      "The PartialString field is required."
+     ]
+    }
+   }
+  },
+  "types": {
+   "site": "System.String",
+   "partial_string": "System.String",
+   "data_classification": "System.Collections.Generic.List`1[System.String]",
+   "types": "System.Collections.Generic.List`1[System.String]",
+   "num_entities": "System.Int32",
+   "query_string": "accepts str",
+   "items_per_page": "accepts str",
+   "skip": "accepts str",
+   "orderby": "accepts str",
+   "top": "accepts str",
+   "fields": "accepts str",
+   "select": "accepts str",
+   "filter": "accepts str",
+   "facets": "accepts str",
+   "sub_type": "accepts str",
+   "topic_id": "accepts str"
+  }
+ },
+ "/you_might_also_like": {
+  "spec_fields": [
+   "site",
+   "data_classification",
+   "entity_name",
+   "types",
+   "items_per_page",
+   "skip"
+  ],
+  "empty": {
+   "status": 400,
+   "body": {
+    "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+    "title": "One or more validation errors occurred.",
+    "status": 400,
+    "traceId": "00-5293aed72b1b6b912e302efe0b5e7a65-7b85f5ac1fb572be-00",
+    "errors": {
+     "Site": [
+      "The Site field is required."
+     ],
+     "DataClassification": [
+      "The DataClassification field is required."
+     ]
+    }
+   }
+  },
+  "types": {
+   "site": "System.String",
+   "data_classification": "System.Collections.Generic.List`1[System.String]",
+   "entity_name": "System.String",
+   "types": "System.Collections.Generic.List`1[System.String]",
+   "items_per_page": "System.Int32",
+   "skip": "System.Int32",
+   "query_string": "accepts str",
+   "orderby": "accepts str",
+   "top": "accepts str",
+   "fields": "accepts str",
+   "select": "accepts str",
+   "filter": "accepts str",
+   "facets": "accepts str",
+   "sub_type": "accepts str",
+   "topic_id": "accepts str"
+  }
+ },
+ "/get_entities_by_id": {
+  "spec_fields": [
+   "site",
+   "data_classification",
+   "entity_ids",
+   "fields"
+  ],
+  "empty": {
+   "status": 400,
+   "body": {
+    "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+    "title": "One or more validation errors occurred.",
+    "status": 400,
+    "traceId": "00-8201c04cdbd319d2795316de88d879b2-f8122a31044e385d-00",
+    "errors": {
+     "Site": [
+      "The Site field is required."
+     ],
+     "Fields": [
+      "The Fields field is required."
+     ],
+     "EntityIds": [
+      "The EntityIds field is required."
+     ],
+     "DataClassification": [
+      "The DataClassification field is required."
+     ]
+    }
+   }
+  },
+  "types": {
+   "site": "System.String",
+   "data_classification": "System.Collections.Generic.List`1[System.String]",
+   "entity_ids": "System.Collections.Generic.List`1[System.String]",
+   "fields": "System.Collections.Generic.List`1[System.String]",
+   "query_string": "accepts str",
+   "types": "accepts str",
+   "items_per_page": "accepts str",
+   "skip": "accepts str",
+   "orderby": "accepts str",
+   "top": "accepts str",
+   "select": "accepts str",
+   "filter": "accepts str",
+   "facets": "accepts str",
+   "sub_type": "accepts str",
+   "topic_id": "accepts str"
+  }
+ },
+ "/entity_count": {
+  "spec_fields": [
+   "site",
+   "data_classification",
+   "types",
+   "topic_id",
+   "economy_codes",
+   "dataset_id",
+   "include_topic_counts"
+  ],
+  "empty": {
+   "status": 400,
+   "body": {
+    "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+    "title": "One or more validation errors occurred.",
+    "status": 400,
+    "traceId": "00-4eb6c2b571b522747659531cbb440217-96e268daef3376f2-00",
+    "errors": {
+     "Site": [
+      "The Site field is required."
+     ],
+     "DataClassification": [
+      "The DataClassification field is required."
+     ]
+    }
+   }
+  },
+  "types": {
+   "site": "System.String",
+   "data_classification": "System.Collections.Generic.List`1[System.String]",
+   "types": "System.Collections.Generic.List`1[System.String]",
+   "topic_id": "System.String",
+   "economy_codes": "System.Collections.Generic.List`1[System.String]",
+   "dataset_id": "System.String",
+   "include_topic_counts": "System.Boolean",
+   "query_string": "accepts str",
+   "items_per_page": "accepts str",
+   "skip": "accepts str",
+   "orderby": "accepts str",
+   "top": "accepts str",
+   "fields": "accepts str",
+   "select": "accepts str",
+   "filter": "accepts str",
+   "facets": "accepts str",
+   "sub_type": "accepts str"
+  }
+ },
+ "/entities_by_economy_topic_tag": {
+  "spec_fields": [
+   "site",
+   "data_classification",
+   "types",
+   "economy_codes",
+   "topic_id",
+   "tag_group_to_ids",
+   "items_per_page"
+  ],
+  "empty": {
+   "status": 400,
+   "body": {
+    "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+    "title": "One or more validation errors occurred.",
+    "status": 400,
+    "traceId": "00-844900dff6463855d01260fb6636d053-252c4af08e507dfd-00",
+    "errors": {
+     "Site": [
+      "The Site field is required."
+     ],
+     "Types": [
+      "The Types field is required."
+     ],
+     "DataClassification": [
+      "The DataClassification field is required."
+     ]
+    }
+   }
+  },
+  "types": {
+   "site": "System.String",
+   "data_classification": "System.Collections.Generic.List`1[System.String]",
+   "types": "System.Collections.Generic.List`1[System.String]",
+   "economy_codes": "System.Collections.Generic.List`1[System.String]",
+   "topic_id": "System.String",
+   "tag_group_to_ids": "System.Collections.Generic.Dictionary`2[System.String,System.Collections.Generic.List`1[System.String]]",
+   "items_per_page": "System.Int32",
+   "query_string": "accepts str",
+   "skip": "accepts str",
+   "orderby": "accepts str",
+   "top": "accepts str",
+   "fields": "accepts str",
+   "select": "accepts str",
+   "filter": "accepts str",
+   "facets": "accepts str",
+   "sub_type": "accepts str"
+  }
+ },
+ "/list_topics": {
+  "spec_fields": [
+   "site",
+   "data_classification",
+   "types",
+   "topic_id"
+  ],
+  "empty": {
+   "status": 400,
+   "body": {
+    "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+    "title": "One or more validation errors occurred.",
+    "status": 400,
+    "traceId": "00-e95453ec11647d44cfe5c3e48e6dcba0-dc820d1560ede7df-00",
+    "errors": {
+     "Site": [
+      "The Site field is required."
+     ],
+     "DataClassification": [
+      "The DataClassification field is required."
+     ]
+    }
+   }
+  },
+  "types": {
+   "site": "System.String",
+   "data_classification": "System.Collections.Generic.List`1[System.String]",
+   "types": "System.Collections.Generic.List`1[System.String]",
+   "topic_id": "System.String",
+   "query_string": "accepts str",
+   "items_per_page": "accepts str",
+   "skip": "accepts str",
+   "orderby": "accepts str",
+   "top": "accepts str",
+   "fields": "accepts str",
+   "select": "accepts str",
+   "filter": "accepts str",
+   "facets": "accepts str",
+   "sub_type": "accepts str"
+  }
+ },
+ "/economy_analytics": {
+  "spec_fields": [
+   "site",
+   "data_classification",
+   "parent_id",
+   "topic_id",
+   "economy_codes",
+   "child_items_per_page",
+   "child_skip"
+  ],
+  "empty": {
+   "status": 400,
+   "body": {
+    "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+    "title": "One or more validation errors occurred.",
+    "status": 400,
+    "traceId": "00-dc2a8165ad31c3f491ce91e0e9276018-e562ac01d204a7aa-00",
+    "errors": {
+     "Site": [
+      "The Site field is required."
+     ],
+     "DataClassification": [
+      "The DataClassification field is required."
+     ]
+    }
+   }
+  },
+  "types": {
+   "site": "System.String",
+   "data_classification": "System.Collections.Generic.List`1[System.String]",
+   "parent_id": "System.String",
+   "topic_id": "System.String",
+   "economy_codes": "System.Collections.Generic.List`1[System.String]",
+   "child_items_per_page": "System.Int32",
+   "child_skip": "System.Int32",
+   "query_string": "accepts str",
+   "types": "accepts str",
+   "items_per_page": "accepts str",
+   "skip": "accepts str",
+   "orderby": "accepts str",
+   "top": "accepts str",
+   "fields": "accepts str",
+   "select": "accepts str",
+   "filter": "accepts str",
+   "facets": "accepts str",
+   "sub_type": "accepts str"
+  }
+ },
+ "/economy_factsheets": {
+  "spec_fields": [
+   "site",
+   "data_classification",
+   "economy_codes",
+   "topic_id",
+   "items_per_page",
+   "skip"
+  ],
+  "empty": {
+   "status": 400,
+   "body": {
+    "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+    "title": "One or more validation errors occurred.",
+    "status": 400,
+    "traceId": "00-c4aeaba9bf871fdbbc54116113f1a59c-4ef78c5f7f6dbed1-00",
+    "errors": {
+     "Site": [
+      "The Site field is required."
+     ],
+     "DataClassification": [
+      "The DataClassification field is required."
+     ]
+    }
+   }
+  },
+  "types": {
+   "site": "System.String",
+   "data_classification": "System.Collections.Generic.List`1[System.String]",
+   "economy_codes": "System.Collections.Generic.List`1[System.String]",
+   "topic_id": "System.String",
+   "items_per_page": "System.Int32",
+   "skip": "System.Int32",
+   "query_string": "accepts str",
+   "types": "accepts str",
+   "orderby": "accepts str",
+   "top": "accepts str",
+   "fields": "accepts str",
+   "select": "accepts str",
+   "filter": "accepts str",
+   "facets": "accepts str",
+   "sub_type": "accepts str"
+  }
+ }
+}

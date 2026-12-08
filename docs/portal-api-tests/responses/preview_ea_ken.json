@@ -1,0 +1,215 @@
+{
+ "case": "preview_ea_ken",
+ "server": "preview",
+ "method": "POST",
+ "path": "/economy_analytics",
+ "params": null,
+ "json": {
+  "site": "data360",
+  "data_classification": [
+   "public"
+  ],
+  "economy_codes": [
+   "KEN"
+  ],
+  "child_items_per_page": 2
+ },
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:52:20 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624b266c5dbbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 6063,
+ "is_json": true,
+ "body_full_len": 1,
+ "body": {
+  "data": [
+   {
+    "idno": "DEA",
+    "name": "Digital Economy for Africa",
+    "description": "The Digital Economy for Africa (DE4A) Country Diagnostics provide a snapshot of the state of the digital economy in a given country for each of the five pillars of the DE4A initiative (digital infrastructure, digital public platforms, digital financial services, digital businesses, and digital skills). The objective of these country diagnostics is to assess key levers that drive the development of the digital economy, informing the WBG’s operational engagements in individual countries.",
+    "link": "",
+    "image_url": "",
+    "url": "https://www.worldbank.org/en/programs/all-africa-digital-transformation/country-diagnostics",
+    "links": [
+     {
+      "type": "imageurl",
+      "description": null,
+      "uri": "https://worldbank.scene7.com/is/image/worldbankprod/DE4A-Logo?wid=263&qlt=85,0&resMode=sharp"
+     }
+    ],
+    "sources": [],
+    "topics": [
+     {
+      "id": "P5",
+      "name": "Digital",
+      "parent_id": null,
+      "uri": null,
+      "vocabulary": "WB Practice Groups"
+     },
+     {
+      "id": "P5_000001",
+      "name": "Connectivity",
+      "parent_id": "P5",
+      "uri": null,
+      "vocabulary": "Data360 Topic L1"
+     },
+     {
+      "id": "P5_000003",
+      "name": "Digital Industry and Jobs",
+      "parent_id": "P5",
+      "uri": null,
+      "vocabulary": "Data360 Topic L1"
+     }
+    ],
+    "connected_entities": [
+     {
+      "@search.score": 1.0,
+      "idno": "14810416",
+      "data_classification": "public",
+      "name": "Digital Economy for Africa: Kenya",
+      "description": "",
+      "data_last_updated": "2019-10-01T00:00:00Z",
+      "link": "",
+      "image_url": "",
+      "url": null,
+      "economies": [
+       {
+        "name": "Kenya",
+        "code": "KEN"
+       }
+      ],
+      "topics": [
+       {
+        "id": "P5",
+        "name": "Digital",
+        "parent_id": null,
+        "uri": null,
+        "vocabulary": "WB Practice Groups"
+       },
+       {
+        "id": "P5_000001",
+        "name": "Connectivity",
+        "parent_id": "P5",
+        "uri": null,
+        "vocabulary": "Data360 Topic L1"
+       },
+       {
+        "id": "P5_000003",
+        "name": "Digital Industry and Jobs",
+        "parent_id": "P5",
+        "uri": null,
+        "vocabulary": "Data360 Topic L1"
+       }
+      ],
+      "links": [
+       {
+        "type": "Country Report",
+        "description": null,
+        "uri": "https://pubdocs.worldbank.org/en/345341601590631958/DE4A-Kenya-summary-paper-final.pdf"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "idno": "CPSD",
+    "name": "Country Private Sector Diagnostics",
+    "description": "The Country Private Sector Diagnostic (CPSD) reports seek to unlock private investment and job creation through policy action. Prepared jointly by the IFC Country Economics & Engagement Department in close collaboration with the World Bank's Finance, Competitiveness & Innovation Global Practice, each report provides an analysis of specific sectors of the economy in which private sector investment could accelerate growth, if appropriate policy and regulatory issues are addressed. Designed from the perspective of an investor or entrepreneur, CPSDs seek to identify untapped private investment opportunities and the barriers that stand in their way. Please more information, please refer to: https://www.ifc.org/en/insights-reports/private-sector-diagnostic",
+    "link": "",
+    "image_url": "",
+    "url": "https://www.ifc.org/en/insights-reports/private-sector-diagnostic",
+    "links": [],
+    "sources": [],
+    "topics": [
+     {
+      "id": "P3",
+      "name": "Prosperity",
+      "parent_id": null,
+      "uri": null,
+      "vocabulary": "WB Practice Groups"
+     },
+     {
+      "id": "P3_000006",
+      "name": "Trade, Investment and Competitiveness",
+      "parent_id": "P3",
+      "uri": null,
+      "vocabulary": "Data360 Topic L1"
+     },
+     {
+      "id": "P3_000001",
+      "name": "Economic Policy",
+      "parent_id": "P3",
+      "uri": null,
+      "vocabulary": "Data360 Topic L1"
+     }
+    ],
+    "connected_entities": [
+     {
+      "@search.score": 1.0,
+      "idno": "31514061",
+      "data_classification": "public",
+      "name": "Country Private Sector Diagnostic : Creating Markets in Kenya - Unleashing Private Sector Dynamism to Achieve Full Potential",
+      "description": "Kenya has the opportunities and resources to stimulate sustainable economic growth and development, but its potential has been constrained by under-investment and low firm-level productivity. Altogether, its development has not been sufficiently sustainable or equitable to transform the lives of ordinary citizens. Poverty remains high, with thirty-six percent of Kenyans living under the national poverty line, whereas the richest ten percent of the population receive forty percent of the nation’s income. This country private sector diagnostic (CPSD) sheds light on how the private sector can more effectively contribute to advancing the country’s developmental goals. Applying a sectoral lens, it puts forward operational recommendations highlighting strategic entry points for diversification and growth and addresses key constraints to private sector engagement. It also seeks to inform World Bank and IFC strategies, paving the way for joint programming to create markets and unlock private sector potential.",
+      "data_last_updated": "2019-07-31T00:00:00Z",
+      "link": "",
+      "image_url": "",
+      "url": null,
+      "economies": [
+       {
+        "name": "Kenya",
+        "code": "KEN"
+       }
+      ],
+      "topics": [
+       {
+        "id": "P3",
+        "name": "Prosperity",
+        "parent_id": null,
+        "uri": null,
+        "vocabulary": "WB Practice Groups"
+       },
+       {
+        "id": "P3_000006",
+        "name": "Trade, Investment and Competitiveness",
+        "parent_id": "P3",
+        "uri": null,
+        "vocabulary": "Data360 Topic L1"
+       },
+       {
+        "id": "P3_000001",
+        "name": "Economic Policy",
+        "parent_id": "P3",
+        "uri": null,
+        "vocabulary": "Data360 Topic L1"
+       }
+      ],
+      "links": [
+       {
+        "type": "Country Report",
+        "description": null,
+        "uri": "http://documents.worldbank.org/curated/en/312621572349671823"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "text": null
+}

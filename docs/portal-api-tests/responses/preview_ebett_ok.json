@@ -1,0 +1,171 @@
+{
+ "case": "preview_ebett_ok",
+ "server": "preview",
+ "method": "POST",
+ "path": "/entities_by_economy_topic_tag",
+ "params": null,
+ "json": {
+  "site": "data360",
+  "data_classification": [
+   "public"
+  ],
+  "types": [
+   "indicator"
+  ],
+  "economy_codes": [
+   "IND"
+  ],
+  "items_per_page": 2
+ },
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:52:22 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624b2eddc5bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 3378,
+ "is_json": true,
+ "body_full_len": 2,
+ "body": {
+  "count": 6246,
+  "results": [
+   {
+    "@search.score": 1.0,
+    "idno": "WB_IDS_DT_GPA",
+    "data_classification": "public",
+    "subtype": null,
+    "name": "Average grace period on new external debt commitments",
+    "description": "Grace period is the period from the date of signature of the loan or the issue of the financial instrument to the first repayment of principal. To obtain the average, the grace periods for all public and publicly guaranteed loans have been weighted by the amounts of the loans. Public debt is an external obligation of a public debtor, including the national government, a political subdivision (or an agency of either), and autonomous public bodies. Publicly guaranteed debt is an external obligation of a private debtor that is guaranteed for repayment by a public entity.",
+    "data_last_updated": "2026-11-13T00:00:00Z",
+    "economies_count": 120,
+    "link": null,
+    "image_url": null,
+    "url": null,
+    "databases": [
+     {
+      "idno": "WB_IDS",
+      "name": "International Debt Statistics (IDS)",
+      "num_entities": null
+     }
+    ],
+    "time_period": {
+     "start": "1970",
+     "end": "2025"
+    },
+    "sources": [
+     {
+      "id": null,
+      "name": null,
+      "organization": [
+       {
+        "name": "World Bank (WB)",
+        "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+       }
+      ]
+     }
+    ],
+    "topics": [
+     {
+      "id": "P3",
+      "name": "Prosperity",
+      "parent_id": null,
+      "uri": null,
+      "vocabulary": "WB Practice Groups"
+     },
+     {
+      "id": "P3_000001",
+      "name": "Economic Policy",
+      "parent_id": "P3",
+      "uri": null,
+      "vocabulary": "Data360 Topic L1"
+     },
+     {
+      "id": "P3_000008",
+      "name": "Fiscal Policy",
+      "parent_id": "P3_000001",
+      "uri": null,
+      "vocabulary": "Data360 Topic L2"
+     }
+    ],
+    "authoring_entity": [],
+    "links": []
+   },
+   {
+    "@search.score": 1.0,
+    "idno": "WB_IDS_DT_GRE",
+    "data_classification": "public",
+    "subtype": null,
+    "name": "Average grant element on new external debt commitments",
+    "description": "The grant element of a loan is the grant equivalent expressed as a percentage of the amount committed. It is used as a measure of the overall cost of borrowing. To obtain the average, the grant elements for all public and publicly guaranteed loans have been weighted by the amounts of the loans. The grant equivalent of a loan is its commitment (present) value, less the discounted present value of its contractual debt service; conventionally, future service payments are discounted at 10 percent. Commitments cover the total amount of loans for which contracts were signed in the year specified. Public debt is an external obligation of a public debtor, including the national government, a political subdivision (or an agency of either), and autonomous public bodies. Publicly guaranteed debt is an external obligation of a private debtor that is guaranteed for repayment by a public entity. Data for private nonguaranteed debt are not available.",
+    "data_last_updated": "2026-11-13T00:00:00Z",
+    "economies_count": 120,
+    "link": null,
+    "image_url": null,
+    "url": null,
+    "databases": [
+     {
+      "idno": "WB_IDS",
+      "name": "International Debt Statistics (IDS)",
+      "num_entities": null
+     }
+    ],
+    "time_period": {
+     "start": "1970",
+     "end": "2025"
+    },
+    "sources": [
+     {
+      "id": null,
+      "name": null,
+      "organization": [
+       {
+        "name": "World Bank (WB)",
+        "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+       }
+      ]
+     }
+    ],
+    "topics": [
+     {
+      "id": "P3",
+      "name": "Prosperity",
+      "parent_id": null,
+      "uri": null,
+      "vocabulary": "WB Practice Groups"
+     },
+     {
+      "id": "P3_000001",
+      "name": "Economic Policy",
+      "parent_id": "P3",
+      "uri": null,
+      "vocabulary": "Data360 Topic L1"
+     },
+     {
+      "id": "P3_000008",
+      "name": "Fiscal Policy",
+      "parent_id": "P3_000001",
+      "uri": null,
+      "vocabulary": "Data360 Topic L2"
+     }
+    ],
+    "authoring_entity": [],
+    "links": []
+   }
+  ]
+ },
+ "text": null
+}

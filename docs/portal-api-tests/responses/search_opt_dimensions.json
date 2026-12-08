@@ -1,0 +1,55 @@
+{
+ "case": "search_opt_dimensions",
+ "server": "prod",
+ "method": "POST",
+ "path": "/search",
+ "params": null,
+ "json": {
+  "site": "data360",
+  "data_classification": [
+   "public"
+  ],
+  "query_string": "population",
+  "items_per_page": 2,
+  "dimensions": [
+   "SEX"
+  ]
+ },
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:53:01 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624c28dc6cbbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 164,
+ "is_json": true,
+ "body_full_len": 3,
+ "body": {
+  "count": 0,
+  "facets": {
+   "type": [],
+   "dimensions": [],
+   "databases/idno": [],
+   "economies/name": [],
+   "subtype": [],
+   "sources/organization/name": [],
+   "document_type": []
+  },
+  "results": []
+ },
+ "text": null
+}

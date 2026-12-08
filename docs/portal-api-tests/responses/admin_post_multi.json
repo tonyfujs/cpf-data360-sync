@@ -1,0 +1,184 @@
+{
+ "case": "admin_post_multi",
+ "server": "prod",
+ "method": "POST",
+ "path": "/adminmetadata",
+ "params": null,
+ "json": {
+  "type": "indicator",
+  "ids": [
+   "WB_WDI_SP_POP_TOTL",
+   "WB_WDI_NY_GDP_MKTP_CD"
+  ]
+ },
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:50:03 GMT",
+  "Content-Type": "application/json",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a66247d1a951bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 2386,
+ "is_json": true,
+ "body_full_len": 3,
+ "body": {
+  "code": "200",
+  "message": "Admin metadata retrieved successfully.",
+  "data": [
+   {
+    "id": "WB_WDI_NY_GDP_MKTP_CD",
+    "admin_metadata": {
+     "data360": {
+      "visualization": {
+       "remove_chart": [
+        {
+         "chart_types": "stackedBar"
+        },
+        {
+         "chart_types": "pie"
+        }
+       ]
+      },
+      "topics": [
+       {
+        "id": "P3",
+        "label": "Prosperity",
+        "vocabulary": "WB Practice Groups"
+       },
+       {
+        "id": "P3_000007",
+        "label": "Growth and Jobs",
+        "vocabulary": "Data360 Topic L1",
+        "parent_id": "P3"
+       },
+       {
+        "id": "P3_000032",
+        "label": "Growth",
+        "vocabulary": "Data360 Topic L2",
+        "parent_id": "P3_000007"
+       }
+      ],
+      "tags": [
+       {
+        "tag": "P4_000040",
+        "tag_group": "feature-topic-profile"
+       }
+      ]
+     },
+     "wdi": {
+      "visualization": {
+       "remove_chart": [
+        {
+         "chart_types": "stackedBar"
+        },
+        {
+         "chart_types": "pie"
+        }
+       ]
+      },
+      "topics": [
+       {
+        "id": "WDI_000003",
+        "label": "Economy & Growth",
+        "vocabulary": "WDI Topic"
+       },
+       {
+        "label": "Economic Output",
+        "parent_id": "WDI_000003",
+        "vocabulary": "WDI Subtopic"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "id": "WB_WDI_SP_POP_TOTL",
+    "admin_metadata": {
+     "data360": {
+      "visualization": {
+       "remove_chart": [
+        {
+         "chart_types": "stackedBar"
+        },
+        {
+         "chart_types": "pie"
+        }
+       ]
+      },
+      "topics": [
+       {
+        "id": "P4",
+        "label": "Infrastructure",
+        "vocabulary": "WB Practice Groups"
+       },
+       {
+        "id": "P4_000034",
+        "label": "Urban, Resilience and Land",
+        "vocabulary": "Data360 Topic L1",
+        "parent_id": "P4"
+       },
+       {
+        "id": "P4_000040",
+        "label": "Housing",
+        "vocabulary": "Data360 Topic L2",
+        "parent_id": "P4_000034"
+       }
+      ],
+      "tags": [
+       {
+        "tag_group": "overview-region-profile-region",
+        "tag": "EAS"
+       },
+       {
+        "tag": "ECS",
+        "tag_group": "overview-region-profile-region"
+       },
+       {
+        "tag": "LCN",
+        "tag_group": "overview-region-profile-region"
+       }
+      ]
+     },
+     "wdi": {
+      "visualization": {
+       "remove_chart": [
+        {
+         "chart_types": "stackedBar"
+        },
+        {
+         "chart_types": "pie"
+        }
+       ]
+      },
+      "topics": [
+       {
+        "id": "WDI_000010",
+        "label": "Population & Demography",
+        "vocabulary": "WDI Topic"
+       },
+       {
+        "label": "Population Size, Structure and Growth",
+        "parent_id": "WDI_000010",
+        "vocabulary": "WDI Subtopic"
+       }
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "text": null
+}

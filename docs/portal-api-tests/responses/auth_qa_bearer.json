@@ -1,0 +1,38 @@
+{
+ "case": "auth_qa_bearer",
+ "server": "qa",
+ "method": "GET",
+ "path": "/metadata",
+ "params": {
+  "type": "indicator",
+  "id": "WB_WDI_SP_POP_TOTL"
+ },
+ "json": null,
+ "req_headers": {
+  "Authorization": "Bearer invalid.token.value"
+ },
+ "status": 401,
+ "content_type": "application/json",
+ "allow": null,
+ "www_authenticate": "AzureApiManagementKey realm=\"https://opssearchapimqa.worldbank.org/data360\",name=\"Ocp-Apim-Subscription-Key\",type=\"header\"",
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:50:54 GMT",
+  "Content-Type": "application/json",
+  "Content-Length": "152",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624910fb4d2f2b-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Server": "cloudflare",
+  "WWW-Authenticate": "AzureApiManagementKey realm=\"https://opssearchapimqa.worldbank.org/data360\",name=\"Ocp-Apim-Subscription-Key\",type=\"header\"",
+  "Request-Context": "appId=cid-v1:801f9820-51d0-482e-add7-0b0e20b45d66"
+ },
+ "bom": false,
+ "size": 152,
+ "is_json": true,
+ "body_full_len": 2,
+ "body": {
+  "statusCode": 401,
+  "message": "Access denied due to missing subscription key. Make sure to include subscription key when making requests to an API."
+ },
+ "text": null
+}

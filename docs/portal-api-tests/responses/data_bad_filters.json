@@ -1,0 +1,40 @@
+{
+ "case": "data_bad_filters",
+ "server": "prod",
+ "method": "GET",
+ "path": "/data",
+ "params": {
+  "database_id": "WB_WDI",
+  "indicator_id": "WB_WDI_SP_POP_TOTL",
+  "timePeriodFrom": "2020",
+  "timePeriodTo": "2021",
+  "filters": "not-json"
+ },
+ "json": null,
+ "req_headers": null,
+ "status": 400,
+ "content_type": "application/json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:50:56 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a662491dab32bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 99,
+ "is_json": true,
+ "body_full_len": 2,
+ "body": {
+  "code": "400",
+  "message": "Invalid filters parameter. Must be a valid JSON array of Filter objects."
+ },
+ "text": null
+}

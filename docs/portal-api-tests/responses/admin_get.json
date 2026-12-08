@@ -1,0 +1,34 @@
+{
+ "case": "admin_get",
+ "server": "prod",
+ "method": "GET",
+ "path": "/adminmetadata",
+ "params": {
+  "type": "indicator",
+  "id": "WB_WDI_SP_POP_TOTL"
+ },
+ "json": null,
+ "req_headers": null,
+ "status": 405,
+ "content_type": "",
+ "allow": "POST",
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:49:58 GMT",
+  "Content-Length": "0",
+  "Connection": "keep-alive",
+  "CF-Ray": "a66247b21cf8bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Allow": "POST",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 0,
+ "is_json": false,
+ "body_full_len": null,
+ "body": null,
+ "text": ""
+}

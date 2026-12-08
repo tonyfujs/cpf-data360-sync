@@ -1,0 +1,38 @@
+{
+ "case": "415/economy_factsheets",
+ "server": "prod",
+ "method": "POST",
+ "path": "/economy_factsheets",
+ "params": null,
+ "json": null,
+ "req_headers": {
+  "Content-Type": "text/plain"
+ },
+ "status": 415,
+ "content_type": "application/problem+json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:49:52 GMT",
+  "Content-Type": "application/problem+json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a662478c8dccbbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 175,
+ "is_json": true,
+ "body_full_len": 4,
+ "body": {
+  "type": "https://tools.ietf.org/html/rfc7231#section-6.5.13",
+  "title": "Unsupported Media Type",
+  "status": 415,
+  "traceId": "00-be69233569ea726763e2a9183e07d48b-6ea9824a8f9bfe1c-00"
+ },
+ "text": null
+}

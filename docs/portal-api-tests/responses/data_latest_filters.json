@@ -1,0 +1,67 @@
+{
+ "case": "data_latest_filters",
+ "server": "prod",
+ "method": "GET",
+ "path": "/data",
+ "params": {
+  "database_id": "WB_WDI",
+  "indicator_id": "WB_WDI_SP_POP_TOTL",
+  "isLatestData": "true",
+  "filters": "[{\"filterColumn\": \"REF_AREA\", \"filterValue\": \"IND\"}]"
+ },
+ "json": null,
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:51:00 GMT",
+  "Content-Type": "application/json",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624936de79bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "accept-encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": true,
+ "size": 590,
+ "is_json": true,
+ "body_full_len": 1,
+ "body": [
+  {
+   "AGE": "_T",
+   "AGG_METHOD": "_Z",
+   "COMP_BREAKDOWN_1": "_Z",
+   "COMP_BREAKDOWN_2": "_Z",
+   "COMP_BREAKDOWN_3": "_Z",
+   "DATABASE_ID": "WB_WDI",
+   "DECIMALS": "2",
+   "FREQ": "A",
+   "INDICATOR": "WB_WDI_SP_POP_TOTL",
+   "OBS_CONF": "PU",
+   "OBS_STATUS": "A",
+   "REF_AREA": "IND",
+   "SEX": "_T",
+   "UNIT_MEASURE": "PS",
+   "UNIT_MULT": 0,
+   "UNIT_TYPE": null,
+   "URBANISATION": "_T",
+   "range": "latest",
+   "data": {
+    "xAxis": [
+     "2025"
+    ],
+    "yAxis": [
+     "1463865525"
+    ]
+   }
+  }
+ ],
+ "text": null
+}

@@ -1,0 +1,38 @@
+{
+ "case": "415/entities_by_economy_topic_tag",
+ "server": "prod",
+ "method": "POST",
+ "path": "/entities_by_economy_topic_tag",
+ "params": null,
+ "json": null,
+ "req_headers": {
+  "Content-Type": "text/plain"
+ },
+ "status": 415,
+ "content_type": "application/problem+json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:49:52 GMT",
+  "Content-Type": "application/problem+json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624790cbd8bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 175,
+ "is_json": true,
+ "body_full_len": 4,
+ "body": {
+  "type": "https://tools.ietf.org/html/rfc7231#section-6.5.13",
+  "title": "Unsupported Media Type",
+  "status": 415,
+  "traceId": "00-7ff6b8223180114598d633259823a36d-094441b137077e37-00"
+ },
+ "text": null
+}

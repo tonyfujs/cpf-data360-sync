@@ -1,0 +1,35 @@
+{
+ "case": "auth_prod-int_none",
+ "server": "prod-int",
+ "method": "GET",
+ "path": "/metadata",
+ "params": {
+  "type": "indicator",
+  "id": "WB_WDI_SP_POP_TOTL"
+ },
+ "json": null,
+ "req_headers": null,
+ "status": 401,
+ "content_type": "application/json",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:50:10 GMT",
+  "Content-Type": "application/json",
+  "Content-Length": "73",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624801bcc3bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Server": "cloudflare",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955"
+ },
+ "bom": false,
+ "size": 73,
+ "is_json": true,
+ "body_full_len": 2,
+ "body": {
+  "statusCode": 401,
+  "message": "Unauthorized - unable to verify oauth"
+ },
+ "text": null
+}

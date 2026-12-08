@@ -1,0 +1,38 @@
+{
+ "case": "415/get_entities_by_id",
+ "server": "prod",
+ "method": "POST",
+ "path": "/get_entities_by_id",
+ "params": null,
+ "json": null,
+ "req_headers": {
+  "Content-Type": "text/plain"
+ },
+ "status": 415,
+ "content_type": "application/problem+json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:49:54 GMT",
+  "Content-Type": "application/problem+json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a66247995f0fbbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 175,
+ "is_json": true,
+ "body_full_len": 4,
+ "body": {
+  "type": "https://tools.ietf.org/html/rfc7231#section-6.5.13",
+  "title": "Unsupported Media Type",
+  "status": 415,
+  "traceId": "00-6b402f4fbb6ea53180b3c3f243b27c64-383c0e6eed38e73d-00"
+ },
+ "text": null
+}

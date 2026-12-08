@@ -1,0 +1,168 @@
+{
+ "case": "dimensions_format_json",
+ "server": "prod",
+ "method": "GET",
+ "path": "/dimensions",
+ "params": {
+  "database_id": "WB_WDI",
+  "indicator_id": "WB_WDI_SP_POP_TOTL",
+  "format": "json"
+ },
+ "json": null,
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:51:24 GMT",
+  "Content-Type": "application/json",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a66249c6b8f2bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 114106,
+ "is_json": true,
+ "body_full_len": 4,
+ "body": {
+  "dimensions": [
+   {
+    "field_name": "FREQ",
+    "label_name": "FREQ",
+    "field_value": [
+     {
+      "code": "A",
+      "description": "Annual",
+      "long_description": null,
+      "short_label": null
+     }
+    ]
+   },
+   {
+    "field_name": "REF_AREA",
+    "label_name": "REF_AREA",
+    "field_value": [
+     {
+      "code": "ABW",
+      "description": "Aruba",
+      "long_description": null,
+      "short_label": null
+     },
+     {
+      "code": "AFE",
+      "description": "Eastern and Southern Africa",
+      "long_description": null,
+      "short_label": null
+     },
+     {
+      "code": "AFG",
+      "description": "Afghanistan",
+      "long_description": null,
+      "short_label": null
+     }
+    ]
+   },
+   {
+    "field_name": "INDICATOR",
+    "label_name": "INDICATOR",
+    "field_value": [
+     {
+      "code": "WB_WDI_SP_POP_TOTL",
+      "description": "Population, total",
+      "long_description": null,
+      "short_label": null
+     }
+    ]
+   }
+  ],
+  "dimensions_filtered": [
+   {
+    "field_name": "AGE",
+    "label_name": "AGE",
+    "field_value": [
+     {
+      "code": "_T",
+      "description": "All age ranges or no breakdown by age",
+      "short_label": null,
+      "long_description": null
+     }
+    ]
+   },
+   {
+    "field_name": "COMP_BREAKDOWN_1",
+    "label_name": "COMP_BREAKDOWN_1",
+    "field_value": [
+     {
+      "code": "_Z",
+      "description": "Not Applicable",
+      "short_label": null,
+      "long_description": null
+     }
+    ]
+   },
+   {
+    "field_name": "COMP_BREAKDOWN_2",
+    "label_name": "COMP_BREAKDOWN_2",
+    "field_value": [
+     {
+      "code": "_Z",
+      "description": "Not Applicable",
+      "short_label": null,
+      "long_description": null
+     }
+    ]
+   }
+  ],
+  "attributes": [
+   {
+    "field_name": "AGG_METHOD",
+    "label_name": "AGG_METHOD",
+    "field_value": [
+     {
+      "code": "_Z",
+      "description": "Not Applicable",
+      "long_description": null,
+      "order": null,
+      "short_label": null
+     }
+    ]
+   },
+   {
+    "field_name": "UNIT_TYPE",
+    "label_name": "UNIT_TYPE",
+    "field_value": [
+     {
+      "code": "COUNT",
+      "description": "Count (Integer)",
+      "long_description": null,
+      "order": null,
+      "short_label": null
+     }
+    ]
+   },
+   {
+    "field_name": "DECIMALS",
+    "label_name": "DECIMALS",
+    "field_value": [
+     {
+      "code": "2",
+      "description": "Two",
+      "long_description": null,
+      "order": null,
+      "short_label": null
+     }
+    ]
+   }
+  ],
+  "geocollection": []
+ },
+ "text": null
+}

@@ -1,0 +1,265 @@
+{
+ "case": "search_multi_dc",
+ "server": "prod",
+ "method": "POST",
+ "path": "/search",
+ "params": null,
+ "json": {
+  "site": "data360",
+  "data_classification": [
+   "public",
+   "internal"
+  ],
+  "query_string": "population",
+  "items_per_page": 1
+ },
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:52:57 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624c11ec66bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 25426,
+ "is_json": true,
+ "body_full_len": 3,
+ "body": {
+  "count": 200,
+  "facets": {
+   "type": [
+    {
+     "value": "indicator",
+     "count": 194,
+     "@search.facets": {
+      "subtype": []
+     }
+    },
+    {
+     "value": "dataset",
+     "count": 3,
+     "@search.facets": {
+      "subtype": []
+     }
+    },
+    {
+     "value": "document",
+     "count": 3,
+     "@search.facets": {
+      "subtype": [
+       {
+        "value": "Data Portal",
+        "count": 1
+       },
+       {
+        "value": "Report",
+        "count": 1
+       }
+      ]
+     }
+    }
+   ],
+   "dimensions": [
+    {
+     "value": "Age",
+     "count": 16
+    },
+    {
+     "value": "Agency",
+     "count": 4
+    },
+    {
+     "value": "Connection Type",
+     "count": 1
+    }
+   ],
+   "databases/idno": [
+    {
+     "value": "FAO_AS",
+     "count": 4
+    },
+    {
+     "value": "FAO_RP",
+     "count": 1
+    },
+    {
+     "value": "FSIN_GRFC",
+     "count": 1
+    }
+   ],
+   "economies/name": [
+    {
+     "value": "Afghanistan",
+     "count": 129
+    },
+    {
+     "value": "Africa Eastern and Southern",
+     "count": 62
+    },
+    {
+     "value": "Africa Eastern and Southern (IBRD only)",
+     "count": 4
+    }
+   ],
+   "subtype": [
+    {
+     "value": "Data Portal",
+     "count": 1,
+     "@search.facets": {
+      "sources/name": []
+     }
+    },
+    {
+     "value": "Report",
+     "count": 1,
+     "@search.facets": {
+      "sources/name": []
+     }
+    }
+   ],
+   "sources/organization/name": [
+    {
+     "value": " World Bank (WB)",
+     "count": 1
+    },
+    {
+     "value": "CUNY Institute for Demographic Research (CIDR) - City University of New York",
+     "count": 1
+    },
+    {
+     "value": "Center For International Earth Science Information Network (CIESIN) - Columbia University",
+     "count": 1
+    }
+   ],
+   "document_type": [
+    {
+     "value": "Insights & Resources",
+     "count": 3
+    }
+   ],
+   "topics/name": [
+    {
+     "value": "Acute Food Insecurity",
+     "count": 1
+    },
+    {
+     "value": "Agriculture and Food",
+     "count": 2
+    },
+    {
+     "value": "Agriculture, Food & Rural Development",
+     "count": 1
+    }
+   ]
+  },
+  "results": [
+   {
+    "@search.score": 0.6739479303359985,
+    "idno": "WB_WDI_SP_POP_TOTL",
+    "data_classification": "public",
+    "type": "indicator",
+    "subtype": null,
+    "name": "Population, total",
+    "description": "Total population is based on the de facto definition of population, which counts all residents regardless of legal status or citizenship. The values shown are midyear estimates.",
+    "frequency": "Annual",
+    "data_last_updated": "2026-07-01T00:00:00Z",
+    "economies_count": 217,
+    "dimensions": [],
+    "link": null,
+    "url": null,
+    "document_type": null,
+    "databases": [
+     {
+      "idno": "WB_WDI",
+      "name": "World Development Indicators (WDI)",
+      "num_entities": null
+     }
+    ],
+    "time_period": {
+     "start": "1960",
+     "end": "2025"
+    },
+    "sources": [
+     {
+      "name": "World Population Prospects",
+      "organization": [
+       {
+        "name": "United Nations (UN)",
+        "uri": "https://population.un.org/wpp/"
+       }
+      ]
+     },
+     {
+      "name": "Statistical databases and publications from national statistical offices",
+      "organization": [
+       {
+        "name": "National Statistical Offices (NSOs)",
+        "uri": "https://unstats.un.org/home/nso_sites/"
+       }
+      ]
+     },
+     {
+      "name": "Eurostat: Demographic Statistics",
+      "organization": [
+       {
+        "name": "Eurostat (ESTAT)",
+        "uri": "https://ec.europa.eu/eurostat/data/database?node_code=earn_ses_monthly"
+       }
+      ]
+     }
+    ],
+    "tags": [
+     {
+      "tag_group": "overview-region-profile-region",
+      "tag": "EAS"
+     },
+     {
+      "tag_group": "overview-region-profile-region",
+      "tag": "ECS"
+     },
+     {
+      "tag_group": "overview-region-profile-region",
+      "tag": "LCN"
+     }
+    ],
+    "connected_entities": [
+     {
+      "type": "indicator",
+      "idno": "WB_GS_SP_POP_ZS",
+      "parent_idno": "WB_GS",
+      "parent_name": "Gender Statistics"
+     },
+     {
+      "type": "indicator",
+      "idno": "SPPOPTOTL",
+      "parent_idno": "WB_MPO",
+      "parent_name": "Macro Poverty Outlook"
+     },
+     {
+      "type": "indicator",
+      "idno": "WB_GS_SP_POP",
+      "parent_idno": "WB_GS",
+      "parent_name": "Gender Statistics"
+     }
+    ],
+    "version_statement": {
+     "version_date": "2026-07-01"
+    },
+    "links": []
+   }
+  ]
+ },
+ "text": null
+}

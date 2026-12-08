@@ -1,0 +1,125 @@
+{
+ "case": "data_other_IMF_WORLD",
+ "server": "prod",
+ "method": "GET",
+ "path": "/data",
+ "params": {
+  "database_id": "IMF_WORLD",
+  "indicator_id": "G11_POGDP_PT_R",
+  "isLatestData": "true"
+ },
+ "json": null,
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:51:05 GMT",
+  "Content-Type": "application/json",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a662494d9998bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "accept-encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": true,
+ "size": 119152,
+ "is_json": true,
+ "body_full_len": 195,
+ "body": [
+  {
+   "AGE": null,
+   "AGG_METHOD": "_Z",
+   "COMP_BREAKDOWN_1": null,
+   "COMP_BREAKDOWN_2": null,
+   "COMP_BREAKDOWN_3": null,
+   "DATABASE_ID": "IMF_WORLD",
+   "DECIMALS": "2",
+   "FREQ": "A",
+   "INDICATOR": "G11_POGDP_PT_R",
+   "OBS_CONF": "PU",
+   "OBS_STATUS": "A",
+   "REF_AREA": "ABW",
+   "SECTOR": "S13",
+   "SEX": null,
+   "UNIT_MEASURE": "PT_GDP",
+   "UNIT_MULT": 0,
+   "UNIT_TYPE": null,
+   "URBANISATION": null,
+   "range": "latest",
+   "data": {
+    "xAxis": [
+     "2024"
+    ],
+    "yAxis": [
+     "20.958389"
+    ]
+   }
+  },
+  {
+   "AGE": null,
+   "AGG_METHOD": "_Z",
+   "COMP_BREAKDOWN_1": null,
+   "COMP_BREAKDOWN_2": null,
+   "COMP_BREAKDOWN_3": null,
+   "DATABASE_ID": "IMF_WORLD",
+   "DECIMALS": "2",
+   "FREQ": "A",
+   "INDICATOR": "G11_POGDP_PT_R",
+   "OBS_CONF": "PU",
+   "OBS_STATUS": "A",
+   "REF_AREA": "AFG",
+   "SECTOR": "S1311MIXED",
+   "SEX": null,
+   "UNIT_MEASURE": "PT_GDP",
+   "UNIT_MULT": 0,
+   "UNIT_TYPE": null,
+   "URBANISATION": null,
+   "range": "latest",
+   "data": {
+    "xAxis": [
+     "2024"
+    ],
+    "yAxis": [
+     "10.866711"
+    ]
+   }
+  },
+  {
+   "AGE": null,
+   "AGG_METHOD": "_Z",
+   "COMP_BREAKDOWN_1": null,
+   "COMP_BREAKDOWN_2": null,
+   "COMP_BREAKDOWN_3": null,
+   "DATABASE_ID": "IMF_WORLD",
+   "DECIMALS": "2",
+   "FREQ": "A",
+   "INDICATOR": "G11_POGDP_PT_R",
+   "OBS_CONF": "PU",
+   "OBS_STATUS": "A",
+   "REF_AREA": "AGO",
+   "SECTOR": "S13",
+   "SEX": null,
+   "UNIT_MEASURE": "PT_GDP",
+   "UNIT_MULT": 0,
+   "UNIT_TYPE": null,
+   "URBANISATION": null,
+   "range": "latest",
+   "data": {
+    "xAxis": [
+     "2024"
+    ],
+    "yAxis": [
+     "5.607641"
+    ]
+   }
+  }
+ ],
+ "text": null
+}

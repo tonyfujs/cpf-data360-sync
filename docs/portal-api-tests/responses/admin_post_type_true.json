@@ -1,0 +1,46 @@
+{
+ "case": "admin_post_type_true",
+ "server": "prod",
+ "method": "POST",
+ "path": "/adminmetadata",
+ "params": null,
+ "json": {
+  "type": true,
+  "ids": [
+   "WB_WDI_SP_POP_TOTL"
+  ]
+ },
+ "req_headers": null,
+ "status": 400,
+ "content_type": "application/problem+json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:50:04 GMT",
+  "Content-Type": "application/problem+json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a66247db2cb3bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 326,
+ "is_json": true,
+ "body_full_len": 5,
+ "body": {
+  "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "traceId": "00-baed67b940c71c12e37a83f511651dff-44fbe4cce8cc6fd3-00",
+  "errors": {
+   "$.type": [
+    "The JSON value could not be converted to System.String. Path: $.type | LineNumber: 0 | BytePositionInLine: 13."
+   ]
+  }
+ },
+ "text": null
+}
