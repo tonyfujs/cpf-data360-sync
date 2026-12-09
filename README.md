@@ -514,19 +514,38 @@ the manifest from the repo root:
 ```bash
 rsconnect write-manifest quarto . --overwrite \
   -x .env -x data -x docs -x .pytest_cache -x fetch-progress.log \
-  -x cpf_sync/__pycache__ -x tests/__pycache__
+  -x cpf_sync/__pycache__ -x tests/__pycache__ -x cpf-data360-sync.html -x .quarto
 ```
 
 Because `_quarto.yml` marks this a project, the manifest picks up the whole
 directory — including the `cpf_sync/` package the document imports. `rsconnect`
 sweeps the filesystem (**not** `.gitignore`), so the `-x` flags keep local-only
 files out of the manifest: `.env` (secrets), the `data/` folder board, `docs/` (API
-notes and test scripts the job does not need), caches, the fetch log, and compiled
-`__pycache__`. Use literal exclude paths (**not** `*` globs):
+notes and test scripts the job does not need), caches, the fetch log, compiled
+`__pycache__`, and the output of a local render. Use literal exclude paths (**not** `*` globs):
 on Windows the `rsconnect.exe` launcher expands wildcards before the tool sees them,
 which silently pulls the matched files back in. Cross-check that every path in
 `manifest.json`'s `files` is tracked by git (`git ls-files`) — Connect deploys
 exactly what the manifest lists.
+
+Then take the checksums from the committed bytes. `rsconnect` hashes the files on
+disk, and with `core.autocrlf=true` (the Git for Windows default) these have CRLF
+line ends, while Connect pulls the LF bytes git stores. Stage every changed file
+first (`git add`): the checksums are read from the index, and a listed file git does
+not hold fails the step.
+
+```bash
+python - <<'EOF'
+import hashlib, json, subprocess
+with open("manifest.json", encoding="utf-8") as f:
+    manifest = json.load(f)
+for path, entry in manifest["files"].items():
+    blob = subprocess.run(["git", "show", f":{path}"], capture_output=True, check=True).stdout
+    entry["checksum"] = hashlib.md5(blob).hexdigest()
+with open("manifest.json", "w", encoding="utf-8", newline="\n") as f:
+    f.write(json.dumps(manifest, indent=2) + "\n")
+EOF
+```
 
 Commit the generated `manifest.json` (and `requirements.txt`), then set the same
 [content environment variables](#content-environment-variables) as the push deploy.
