@@ -85,28 +85,22 @@ pipeline.fetch_all_observations
 - `resolve_data360_backend(raw) -> str`: parses `CPF_DATA360_BACKEND` (trimmed, case-insensitive).
   Unset or blank means the default. Any other value raises `ValueError` naming the valid ones,
   before any fetch.
-- `resolve_data360_url(raw, backend=DEFAULT_BACKEND)`: unset now means `BACKEND_URLS[backend]`.
-  The `http(s)://` check is unchanged.
 - `_backend_fetch(backend)`: returns `fetch_portal_observations` or
   `fetch_indicator_observations`, looked up at call time. The ~15 existing tests that
   monkeypatch `pipeline.fetch_indicator_observations` keep working untouched.
-- `fetch_all_observations(..., data_url: str | None = None, backend: str = DEFAULT_BACKEND)`
-  and `run_theme(..., data_url=None, backend=DEFAULT_BACKEND)`: `data_url=None` means the
-  backend's default URL. The fetch is called exactly as today
-  (`fetch(dataset_id, indicator_id, time_from=, session=, base_url=)`).
-- `main()` and `cpf-data360-sync.qmd`: resolve the backend first, then the URL; pass both to
-  `run_theme`. The report's Configuration table gets a row
-  `Data360 backend (CPF_DATA360_BACKEND)`; `main()` prints it.
+- `fetch_all_observations(..., backend: str = DEFAULT_BACKEND)` and
+  `run_theme(..., backend=DEFAULT_BACKEND)`. The fetch is called exactly as today, with the
+  backend's endpoint: `fetch(dataset_id, indicator_id, time_from=, session=,
+  base_url=BACKEND_URLS[backend])`.
+- `main()` and `cpf-data360-sync.qmd`: resolve the backend and pass it to `run_theme`. The
+  report's Configuration table gets the rows `Data360 backend (CPF_DATA360_BACKEND)` and
+  `Data360 endpoint` (its `BACKEND_URLS` entry); `main()` prints both.
 
-`CPF_DATA360_URL` keeps its meaning: an override of the endpoint for the selected backend (for
-example the PRE-PROD portal, `.../data360/preview/portal/v1/data`). If it names the other
-backend's API, every fetch fails and the theme error says so through the existing
-`fetch_errors_note` (already in the working tree).
-
-**Update 2026-12-08:** `CPF_DATA360_URL` was removed, with `resolve_data360_url` and the
-`data_url` parameters; the backend alone picks the endpoint (`BACKEND_URLS`). A content that
-still set it to the legacy URL sent the portal client to the legacy API, and every fetch failed
-with `417`. Reading another server, such as the PRE-PROD portal, needs a new `BACKEND_URLS` entry.
+*Changed on 2026-12-08.* An earlier version also read `CPF_DATA360_URL`, an override of the
+selected backend's endpoint. It was removed, with `resolve_data360_url` and the `data_url`
+parameters: a content that still set it to the legacy URL sent the portal client to the legacy
+API, and every fetch failed with `417`. Reading another server, such as the PRE-PROD portal
+(`.../data360/preview/portal/v1/data`), needs a new `BACKEND_URLS` entry.
 
 **What does not change:** pin names, pin schemas, `fetch_report` keys, `records`,
 `indicator_metadata`, the themes index, the selection contract, cpf-api. The backend name
@@ -118,7 +112,7 @@ appears only in the HTML report and the log.
 
 - Reads the selection and the FMR reference as `pipeline.main()` does. Honours
   `CPF_SELECTION_DIR`, `CPF_SELECTION_REF`, `CPF_THEMES`, `CPF_MAX_INDICATORS`. Each backend
-  uses its default URL; `CPF_DATA360_URL` is ignored (one variable cannot name two endpoints).
+  uses its endpoint in `BACKEND_URLS`.
 - Per theme, calls `fetch_all_observations` twice, `backend="legacy"` and `backend="portal"`,
   so it compares the pipeline's own output with no second copy of the logic.
 - `compare_runs(legacy, portal) -> list[dict]`, one row per indicator: both statuses and row
@@ -155,7 +149,7 @@ fails its theme; the run fails at the end. New failure modes land in the same pl
 | `tests/test_data360_portal_client.py` | new |
 | `tests/test_compare_backends.py` | new |
 | `tests/test_pipeline.py` | add backend tests; existing tests untouched |
-| `README.md` | ENV table (`CPF_DATA360_BACKEND`, `CPF_DATA360_URL`, `CPF_TIME_FROM` note), layout, new section "Data360 backends and the switch to the portal API" (compare command, rollout, rollback, known gaps, removal checklist), `-x docs` in the manifest command |
+| `README.md` | ENV table (`CPF_DATA360_BACKEND`, `CPF_TIME_FROM` note), layout, new section "Data360 backends and the switch to the portal API" (compare command, rollout, rollback, known gaps, removal checklist), `-x docs` in the manifest command |
 | `docs/data360-portal-api-findings.md` | three more issues for the API owners: empty series for the `WB_ES` database; `YYYY-MMM` monthly periods; the unpaginated 131 MB response |
 | `specs/2026-12-07-data360-portal-backend-design.md` | new: this design, as the repo's record (same place as the existing plan in `specs/`) |
 | `manifest.json` | regenerated: adds the new modules and tests, excludes `docs/` (untracked today, 190 files) |
@@ -180,7 +174,6 @@ Reused as is: `normalize_observations`, `fetch_all_observations`, `make_fetch_pr
    Then write the module.
 3. **Backend switch.** Tests in `tests/test_pipeline.py`:
    - `resolve_data360_backend`: default, `" Portal "`, invalid value raises
-   - `resolve_data360_url` default per backend
    - `fetch_all_observations(backend="portal")` calls the portal fetch with `PORTAL_DATA_URL`;
      with the default it calls the legacy one
    - `run_theme(..., backend="portal")` publishes through the portal fetch
