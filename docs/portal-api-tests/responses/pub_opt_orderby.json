@@ -1,0 +1,257 @@
+{
+ "case": "pub_opt_orderby",
+ "server": "prod",
+ "method": "POST",
+ "path": "/public_data360_search",
+ "params": null,
+ "json": {
+  "query_string": "population",
+  "items_per_page": 2,
+  "orderby": "name asc"
+ },
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:52:46 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624bcafc0cbbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 26574,
+ "is_json": true,
+ "body_full_len": 3,
+ "body": {
+  "count": 200,
+  "facets": {
+   "type": [
+    {
+     "value": "indicator",
+     "count": 194,
+     "@search.facets": {
+      "subtype": []
+     }
+    },
+    {
+     "value": "dataset",
+     "count": 3,
+     "@search.facets": {
+      "subtype": []
+     }
+    },
+    {
+     "value": "document",
+     "count": 3,
+     "@search.facets": {
+      "subtype": [
+       {
+        "value": "Data Portal",
+        "count": 1
+       },
+       {
+        "value": "Report",
+        "count": 1
+       }
+      ]
+     }
+    }
+   ],
+   "dimensions": [
+    {
+     "value": "Age",
+     "count": 16
+    },
+    {
+     "value": "Agency",
+     "count": 4
+    },
+    {
+     "value": "Connection Type",
+     "count": 1
+    }
+   ],
+   "databases/idno": [
+    {
+     "value": "FAO_AS",
+     "count": 4
+    },
+    {
+     "value": "FAO_RP",
+     "count": 1
+    },
+    {
+     "value": "FSIN_GRFC",
+     "count": 1
+    }
+   ],
+   "economies/name": [
+    {
+     "value": "Afghanistan",
+     "count": 129
+    },
+    {
+     "value": "Africa Eastern and Southern",
+     "count": 62
+    },
+    {
+     "value": "Africa Eastern and Southern (IBRD only)",
+     "count": 4
+    }
+   ],
+   "subtype": [
+    {
+     "value": "Data Portal",
+     "count": 1,
+     "@search.facets": {
+      "sources/name": []
+     }
+    },
+    {
+     "value": "Report",
+     "count": 1,
+     "@search.facets": {
+      "sources/name": []
+     }
+    }
+   ],
+   "sources/organization/name": [
+    {
+     "value": " World Bank (WB)",
+     "count": 1
+    },
+    {
+     "value": "CUNY Institute for Demographic Research (CIDR) - City University of New York",
+     "count": 1
+    },
+    {
+     "value": "Center For International Earth Science Information Network (CIESIN) - Columbia University",
+     "count": 1
+    }
+   ],
+   "document_type": [
+    {
+     "value": "Insights & Resources",
+     "count": 3
+    }
+   ],
+   "topics/name": [
+    {
+     "value": "Acute Food Insecurity",
+     "count": 1
+    },
+    {
+     "value": "Agriculture and Food",
+     "count": 2
+    },
+    {
+     "value": "Agriculture, Food & Rural Development",
+     "count": 1
+    }
+   ]
+  },
+  "results": [
+   {
+    "@search.score": 1.0,
+    "idno": "SP_TRN_PUBL",
+    "data_classification": "public",
+    "type": "indicator",
+    "subtype": null,
+    "name": "11.2.1 Proportion of population that has convenient access to public transport",
+    "description": "Under Goal 11, Target 11.2, this indicator is monitored by the proportion of the population that has convenient access to public transport, by sex, age and persons with disabilities. Access to public transport is considered convenient when an officially recognized stop is accessible within a walking distance along the street network of 500 m from a reference point such as a home, school, work place or market to a low-capacity public transport system (e.g. bus, Bus Rapid Transit) and/or 1 km to a high-capacity system (e.g. rail, metro, ferry). Additional criteria for defining public transport that is convenient include: public transport accessible to all special-needs customers, including those who are physically, visually and/or hearing-impaired, as well as those with temporary disabilities, the elderly, children and other people in vulnerable situations; public transport with frequent service during peak travel times; and stops that present a safe and comfortable station environment. Public transport is defined as a shared passenger transport service that is available to the public and is provided for the public good, and may also include informal modes of transport (e.g. community transport, paratransit, unregulated public transport). Countries are encouraged to adopt the Degree of Urbanisation (DEGURBA), endorsed by the United Nations Statistical Commission at its 51st Session (March 2020), to define the analysis area. The custodian agency is the United Nations Human Settlements Programme (UN-Habitat).",
+    "frequency": "Annual",
+    "data_last_updated": "2026-07-21T00:00:00Z",
+    "economies_count": 28,
+    "dimensions": [
+     "Sex"
+    ],
+    "link": null,
+    "url": null,
+    "document_type": null,
+    "databases": [
+     {
+      "idno": "UN_SDG",
+      "name": "Sustainable Development Goals (SDG) Database",
+      "num_entities": null
+     }
+    ],
+    "time_period": {
+     "start": "2000.0",
+     "end": "2025.0"
+    },
+    "sources": [
+     {
+      "name": null,
+      "organization": [
+       {
+        "name": "United Nations (UN)",
+        "uri": "https://unstats.un.org/sdgs/dataportal"
+       }
+      ]
+     }
+    ],
+    "tags": [],
+    "connected_entities": [],
+    "version_statement": {
+     "version_date": "2026-07-21"
+    },
+    "links": []
+   },
+   {
+    "@search.score": 1.0,
+    "idno": "EN_LND_CNSPOP",
+    "data_classification": "public",
+    "type": "indicator",
+    "subtype": null,
+    "name": "11.3.1 Ratio of land consumption rate to population growth rate",
+    "description": "Under Goal 11, Target 11.3, the indicator is defined as the ratio of land consumption rate to population growth rate. Land consumption is defined as the uptake of land by urbanized land uses, which often involves conversion of land from non-urban to urban functions. The land consumption rate (LCR) is the rate at which urbanized land or land occupied by a city/urban area changes during a period of time (usually one year), expressed as a percentage of the land occupied by the city/urban area at the start of that time. The population growth rate (PGR) is the change of a population in a defined area during a period, usually one year, expressed as a percentage of the population at the start of that period; in indicator 11.3.1 this is computed for the area defined as urban/city. Because there is no unequivocal measure of whether land being developed is truly newly developed or partially redeveloped, the percentage of current total urban land that was newly developed (consumed) is used as the measure of the land consumption rate. Countries are encouraged to adopt the Degree of Urbanisation (DEGURBA), endorsed by the United Nations Statistical Commission at its 51st Session (March 2020), to define the analysis area. The custodian agency is the United Nations Human Settlements Programme (UN-Habitat).",
+    "frequency": "Annual",
+    "data_last_updated": "2026-07-21T00:00:00Z",
+    "economies_count": 16,
+    "dimensions": [],
+    "link": null,
+    "url": null,
+    "document_type": null,
+    "databases": [
+     {
+      "idno": "UN_SDG",
+      "name": "Sustainable Development Goals (SDG) Database",
+      "num_entities": null
+     }
+    ],
+    "time_period": {
+     "start": "2001.0",
+     "end": "2025.0"
+    },
+    "sources": [
+     {
+      "name": null,
+      "organization": [
+       {
+        "name": "United Nations (UN)",
+        "uri": "https://unstats.un.org/sdgs/dataportal"
+       }
+      ]
+     }
+    ],
+    "tags": [],
+    "connected_entities": [],
+    "version_statement": {
+     "version_date": "2026-07-21"
+    },
+    "links": []
+   }
+  ]
+ },
+ "text": null
+}

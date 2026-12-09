@@ -1,0 +1,168 @@
+{
+ "case": "metadata_dataset",
+ "server": "prod",
+ "method": "GET",
+ "path": "/metadata",
+ "params": {
+  "type": "dataset",
+  "id": "WB_WDI"
+ },
+ "json": null,
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:52:08 GMT",
+  "Content-Type": "application/json",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624adcdc82bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 25423,
+ "is_json": true,
+ "body_full_len": 3,
+ "body": {
+  "code": "200",
+  "message": "Metadata retrieved successfully.",
+  "data": {
+   "schema": "http://ihsn.org/schemas/timeseries-db",
+   "schema_version": "0.0.1",
+   "type": "timeseries-db",
+   "idno": "16459ad1-4769-4c4b-812a-6d9f898bdd7b",
+   "changed": "1788557853",
+   "changed_utc": "2026-09-04T17:37:33-04:00",
+   "created": "1742569323",
+   "created_utc": "2025-03-21T11:02:03-04:00",
+   "created_by": "51",
+   "changed_by": "91",
+   "database_description": {
+    "title_statement": {
+     "idno": "WB_WDI",
+     "title": "World Development Indicators (WDI)"
+    },
+    "abstract": "The World Development Indicators (WDI) is the primary World Bank collection of development indicators, compiled from officially-recognized international sources. It presents the most current and accurate global development data available, and includes national, regional and global estimates.\n\nFor further details, please refer to https://datatopics.worldbank.org/world-development-indicators/",
+    "authoring_entity": [
+     {
+      "name": "World Bank (WB)",
+      "uri": "https://www.worldbank.org/"
+     }
+    ],
+    "url": "https://databank.worldbank.org/source/world-development-indicators",
+    "update_frequency": "Quarterly",
+    "license": [
+     {
+      "name": "CC BY 4.0",
+      "uri": "https://creativecommons.org/licenses/by/4.0/",
+      "note": "You are free to:\nShare — copy and redistribute the material in any medium or format for any purpose, even commercially.\nAdapt — remix, transform, and build upon the material for any purpose, even commercially.\nThe licensor cannot revoke these freedoms as long as you follow the license terms.\nUnder the following terms:\nAttribution — You must give appropriate credit , provide a link to the license, and indicate if changes were made . You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use.\nNo additional restrictions — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.\nNotices:\nYou do not have to comply with the license for elements of the material in the public domain or where your use is permitted by an applicable exception or limitation .\n\nNo warranties are given. The license may not give you all of the permissions necessary for your intended use. For example, other rights such as publicity, privacy, or moral rights may limit how you use the material.\"\n"
+     }
+    ],
+    "citation": "World Bank. (2024). World Development Indicators. Washington, DC: World Bank. https://datatopics.worldbank.org/world-development-indicators/",
+    "version": [
+     {
+      "date": "2026-06-22"
+     },
+     {
+      "date": "2026-06-22"
+     },
+     {
+      "date": "2025-07-10",
+      "notes": "https://datatopics.worldbank.org/world-development-indicators/release-note/jul-2025.html"
+     }
+    ],
+    "languages": [
+     {
+      "name": "English",
+      "code": "EN"
+     }
+    ],
+    "confidentiality_status": "PU",
+    "topics": [
+     {
+      "id": "P1",
+      "name": "Planet",
+      "vocabulary": "WB Practice Groups",
+      "uri": "https://fmr.worldbank.org/FMR/sdmx/v2/structure/codelist/WB.DATA360/CL_D360_TOPICS/1.0"
+     },
+     {
+      "id": "P2",
+      "name": "People",
+      "vocabulary": "WB Practice Groups",
+      "uri": "https://fmr.worldbank.org/FMR/sdmx/v2/structure/codelist/WB.DATA360/CL_D360_TOPICS/1.0"
+     },
+     {
+      "id": "P3",
+      "name": "Prosperity",
+      "vocabulary": "WB Practice Groups",
+      "uri": "https://fmr.worldbank.org/FMR/sdmx/v2/structure/codelist/WB.DATA360/CL_D360_TOPICS/1.0"
+     }
+    ],
+    "time_coverage": [
+     {
+      "start": "1960",
+      "end": "2025"
+     }
+    ],
+    "ref_country": [
+     {
+      "code": "ABW",
+      "name": "Aruba"
+     },
+     {
+      "code": "AFG",
+      "name": "Afghanistan"
+     },
+     {
+      "code": "AGO",
+      "name": "Angola"
+     }
+    ],
+    "geographic_units": [
+     {
+      "code": "AFE",
+      "name": "Africa Eastern and Southern"
+     },
+     {
+      "code": "AFW",
+      "name": "Africa Western and Central"
+     },
+     {
+      "code": "ARB",
+      "name": "Arab World"
+     }
+    ]
+   },
+   "tags": [
+    {
+     "tag_group": "feature-topic-profile",
+     "tag": "P2_000001"
+    },
+    {
+     "tag_group": "feature-topic-profile",
+     "tag": "P3_000001"
+    }
+   ],
+   "metadata_information": {
+    "title": "Metadata for World Development Indicators (WDI)",
+    "idno": "META_WB_WDI",
+    "producers": [
+     {
+      "name": "Development Economics Data Group",
+      "abbr": "DECDG",
+      "affiliation": "World Bank"
+     }
+    ]
+   }
+  }
+ },
+ "text": null
+}

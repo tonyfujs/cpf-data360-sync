@@ -1,0 +1,87 @@
+{
+ "case": "admin_post_dataset",
+ "server": "prod",
+ "method": "POST",
+ "path": "/adminmetadata",
+ "params": null,
+ "json": {
+  "type": "dataset",
+  "ids": [
+   "WB_WDI"
+  ]
+ },
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:50:00 GMT",
+  "Content-Type": "application/json",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a66247bf8de2bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 6791,
+ "is_json": true,
+ "body_full_len": 3,
+ "body": {
+  "code": "200",
+  "message": "Admin metadata retrieved successfully.",
+  "data": [
+   {
+    "id": "WB_WDI",
+    "admin_metadata": {
+     "data360": {
+      "tags": [
+       {
+        "tag_group": "feature-topic-profile",
+        "tag": "P2_000001"
+       },
+       {
+        "tag_group": "feature-topic-profile",
+        "tag": "P3_000001"
+       }
+      ],
+      "visualization": {
+       "remove_chart": [
+        {
+         "chart_types": "stackedBar"
+        },
+        {
+         "chart_types": "pie"
+        }
+       ]
+      },
+      "topics": [
+       {
+        "id": "P1",
+        "label": "Planet",
+        "vocabulary": "WB Practice Groups"
+       },
+       {
+        "id": "P2",
+        "label": "People",
+        "vocabulary": "WB Practice Groups"
+       },
+       {
+        "id": "P3",
+        "label": "Prosperity",
+        "vocabulary": "WB Practice Groups"
+       }
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "text": null
+}

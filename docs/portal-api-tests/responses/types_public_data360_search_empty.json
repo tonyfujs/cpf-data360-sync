@@ -1,0 +1,307 @@
+{
+ "case": "types/public_data360_search_empty",
+ "server": "prod",
+ "method": "POST",
+ "path": "/public_data360_search",
+ "params": null,
+ "json": {},
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:53:19 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624c9d6da8bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 78596,
+ "is_json": true,
+ "body_full_len": 3,
+ "body": {
+  "count": 9751,
+  "facets": {
+   "type": [
+    {
+     "value": "indicator",
+     "count": 9238,
+     "@search.facets": {
+      "subtype": []
+     }
+    },
+    {
+     "value": "document",
+     "count": 337,
+     "@search.facets": {
+      "subtype": [
+       {
+        "value": "Atlas Data Story",
+        "count": 10
+       },
+       {
+        "value": "Atlas data story",
+        "count": 1
+       },
+       {
+        "value": "Blog",
+        "count": 1
+       }
+      ]
+     }
+    },
+    {
+     "value": "dataset",
+     "count": 176,
+     "@search.facets": {
+      "subtype": []
+     }
+    }
+   ],
+   "dimensions": [
+    {
+     "value": "Accounting entry",
+     "count": 371
+    },
+    {
+     "value": "Activity",
+     "count": 26
+    },
+    {
+     "value": "Additional Breakdowns ",
+     "count": 182
+    }
+   ],
+   "databases/idno": [
+    {
+     "value": "BS_BTI",
+     "count": 77
+    },
+    {
+     "value": "BS_SGI",
+     "count": 194
+    },
+    {
+     "value": "DHS_SD",
+     "count": 2
+    }
+   ],
+   "economies/name": [
+    {
+     "value": "Afghanistan",
+     "count": 5308
+    },
+    {
+     "value": "Africa",
+     "count": 25
+    },
+    {
+     "value": "Africa Eastern and Southern",
+     "count": 1144
+    }
+   ],
+   "sources/organization/name": [
+    {
+     "value": " World Bank (WB)",
+     "count": 37
+    },
+    {
+     "value": "ACRA Europe",
+     "count": 1
+    },
+    {
+     "value": "Abu Dhabi Investment Authority Lab",
+     "count": 1
+    }
+   ],
+   "document_type": [
+    {
+     "value": "Atlas Data Story",
+     "count": 11
+    },
+    {
+     "value": "Economy Analytics",
+     "count": 157
+    },
+    {
+     "value": "Global Report",
+     "count": 68
+    }
+   ],
+   "topics/name": [
+    {
+     "value": "\tJobs in Agriculture",
+     "count": 1
+    },
+    {
+     "value": "\tLandlocked developing countries (LLDC)",
+     "count": 2
+    },
+    {
+     "value": "AI Aggregate Indicators",
+     "count": 5
+    }
+   ],
+   "economy_analytics_source_names": [
+    {
+     "value": "Country Private Sector Diagnostics",
+     "count": 97
+    },
+    {
+     "value": "Digital Economy for Africa",
+     "count": 39
+    },
+    {
+     "value": "Digital Economy for Latin America and Caribbean",
+     "count": 4
+    }
+   ]
+  },
+  "results": [
+   {
+    "@search.score": 1.0,
+    "idno": "WB_IDS_DT_DOD_DSDR",
+    "data_classification": "public",
+    "type": "indicator",
+    "subtype": null,
+    "name": "Use of IMF credit, SDR allocations",
+    "description": "SDR allocations are also included in this category. According to the BPM6, SDR allocations are recorded as the incurrence of a debt liability of the member receiving them (because of a requirement to repay the allocation in certain circumstances, and also because interest accrues). This debt item is introduced for the first time this year with historical data starting in 1999.",
+    "frequency": "Annual",
+    "data_last_updated": "2026-11-13T00:00:00Z",
+    "economies_count": 120,
+    "dimensions": [
+     "Counterpart Area"
+    ],
+    "link": null,
+    "url": null,
+    "document_type": null,
+    "databases": [
+     {
+      "idno": "WB_IDS",
+      "name": "International Debt Statistics (IDS)",
+      "num_entities": null
+     }
+    ],
+    "time_period": {
+     "start": "1999",
+     "end": "2025"
+    },
+    "sources": [
+     {
+      "name": null,
+      "organization": [
+       {
+        "name": "World Bank (WB)",
+        "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+       }
+      ]
+     }
+    ],
+    "tags": [],
+    "connected_entities": [],
+    "version_statement": {
+     "version_date": "2026-11-13"
+    },
+    "links": []
+   },
+   {
+    "@search.score": 1.0,
+    "idno": "WB_IDS_DT_UND",
+    "data_classification": "public",
+    "type": "indicator",
+    "subtype": null,
+    "name": "Undisbursed external debt creditors",
+    "description": "Undisbursed debt is the total public and publicly guaranteed debt undrawn at year end; data for private nonguaranteed debt are not available. Debt from official creditors includes loans from international organizations (multilateral loans) and loans from governments (bilateral loans). Loans from international organization include loans and credits from the World Bank, regional development banks, and other multilateral and intergovernmental agencies. Excluded are loans from funds administered by an international organization on behalf of a single donor government; these are classified as loans from governments. Government loans include loans from governments and their agencies (including central banks), loans from autonomous bodies, and direct loans from official export credit agencies. \n\nDebt from private creditors include bonds that are either publicly issued or privately placed; commercial bank loans from private banks and other private financial institutions; and other private credits from manufacturers, exporters, and other suppliers of goods, and bank credits covered by a guarantee of an export credit agency. \n\nPublic and publicly guaranteed long-term debt are aggregated. Public debt is an external obligation of a public debtor, including the national government, a political subdivision (or an agency of either), and autonomous public bodies. Publicly guaranteed debt is an external obligation of a private debtor that is guaranteed for repayment by a public entity. \n\nData are in current U.S. dollars.",
+    "frequency": "Annual",
+    "data_last_updated": "2026-11-13T00:00:00Z",
+    "economies_count": 120,
+    "dimensions": [],
+    "link": null,
+    "url": null,
+    "document_type": null,
+    "databases": [
+     {
+      "idno": "WB_IDS",
+      "name": "International Debt Statistics (IDS)",
+      "num_entities": null
+     }
+    ],
+    "time_period": {
+     "start": "1970",
+     "end": "2025"
+    },
+    "sources": [
+     {
+      "name": null,
+      "organization": [
+       {
+        "name": "World Bank (WB)",
+        "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+       }
+      ]
+     }
+    ],
+    "tags": [],
+    "connected_entities": [],
+    "version_statement": {
+     "version_date": "2026-11-13"
+    },
+    "links": []
+   },
+   {
+    "@search.score": 1.0,
+    "idno": "WB_IDS_DT_DOD_DECT_PC",
+    "data_classification": "public",
+    "type": "indicator",
+    "subtype": null,
+    "name": "Total external debt per capita",
+    "description": "Total external debt is debt owed to nonresidents repayable in currency, goods, or services. It is the sum of public, publicly guaranteed, and private nonguaranteed long-term debt, short-term debt, and use of IMF credit. Data are in current U.S. dollars.",
+    "frequency": "Annual",
+    "data_last_updated": "2026-11-13T00:00:00Z",
+    "economies_count": 120,
+    "dimensions": [],
+    "link": null,
+    "url": null,
+    "document_type": null,
+    "databases": [
+     {
+      "idno": "WB_IDS",
+      "name": "International Debt Statistics (IDS)",
+      "num_entities": null
+     }
+    ],
+    "time_period": {
+     "start": "1970",
+     "end": "2025"
+    },
+    "sources": [
+     {
+      "name": null,
+      "organization": [
+       {
+        "name": "World Bank (WB)",
+        "uri": "https://www.worldbank.org/en/programs/debt-statistics/ids"
+       }
+      ]
+     }
+    ],
+    "tags": [],
+    "connected_entities": [],
+    "version_statement": {
+     "version_date": "2026-11-13"
+    },
+    "links": []
+   }
+  ]
+ },
+ "text": null
+}

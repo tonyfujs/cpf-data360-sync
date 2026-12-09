@@ -20,43 +20,49 @@
   },
   "files": {
     "requirements.txt": {
-      "checksum": "05ad4d56d5fa698bf3e3b819c51f63ad"
+      "checksum": "6c466dbef50c51cf6ad6ef9b669a76c7"
     },
     ".gitignore": {
-      "checksum": "640235114e2e878bbe79fe25bfbb6a0d"
+      "checksum": "d2b3caffeb51bbcc209f01abb7e00fa9"
     },
     "README.md": {
-      "checksum": "e8bdc6321de4dc3dffac0fcc7406e077"
+      "checksum": "842b87626d76b5b0974b062532f51561"
     },
     "_quarto.yml": {
       "checksum": "2268c4d1b12a1ee808e3096cc4704880"
     },
     "cpf-data360-sync.qmd": {
-      "checksum": "73e0682444364eb35a1bec4519ebbf86"
+      "checksum": "288e3375b24f7fbf3f5de6c71c71a1a5"
     },
     "cpf_sync/__init__.py": {
-      "checksum": "b2b907d689527e74b6fce237886c6c1a"
+      "checksum": "d6d5a41e2de696c69bcec4b4e52a2ac3"
+    },
+    "cpf_sync/compare_backends.py": {
+      "checksum": "1e730f65e42405c7afcd330a09a6ff50"
     },
     "cpf_sync/data360_client.py": {
-      "checksum": "bcda2b2d80007b0713ad7ecaafc00368"
+      "checksum": "c83149656ff6edad618df4ccfe9a382f"
+    },
+    "cpf_sync/data360_portal_client.py": {
+      "checksum": "5f8941ba4bb9444dfc2079f34414cd3a"
     },
     "cpf_sync/indicator_yaml.py": {
-      "checksum": "01b8bc42caafc587c12871486f2651ba"
+      "checksum": "d6486d4e3a6c1e386ebd211236fd3a9c"
     },
     "cpf_sync/pin_store.py": {
-      "checksum": "49b63358ad62b52201a59067ff70800c"
+      "checksum": "54eede185cea6598e03ab636b369d63c"
     },
     "cpf_sync/pipeline.py": {
-      "checksum": "bb48f8decb76259d541a903b22d6b11e"
+      "checksum": "6eb5c822cf563376a76fd5a14cfc45f6"
     },
     "cpf_sync/reference.py": {
-      "checksum": "0e9d7eff5e0113f2e2bb6a6290059287"
+      "checksum": "16f9fcef64047b42dcdcd91ad8032473"
     },
     "cpf_sync/reference_client.py": {
-      "checksum": "dd71b2601b11f4ac09122d33701ae6eb"
+      "checksum": "688a62f1b30267357a07d5f5b92da523"
     },
     "cpf_sync/selection.py": {
-      "checksum": "860ffc4357d139215d612f0d2b6b7eaa"
+      "checksum": "9926ab8742fff6d36947e7efc87b0934"
     },
     "pyproject.toml": {
       "checksum": "d5dfaa3e98d35b1283a9ad447d95cb3a"
@@ -65,13 +71,16 @@
       "checksum": "37cbb15d10b73bcf4569bb755ed64190"
     },
     "specs/2026-09-25-multi-theme-sync-plan.md": {
-      "checksum": "553afc7d4d97f7db72bcd3fd8d9ad3b7"
+      "checksum": "f7947b98c9816abf7d378122a6d4a71d"
+    },
+    "specs/2026-12-07-data360-portal-backend-design.md": {
+      "checksum": "d11bcf17a9425d594dacfad1e9ed9b74"
     },
     "tests/conftest.py": {
       "checksum": "80c7fab83bbf07e11052fb88ae966515"
     },
     "tests/fixtures/selection/schema/theme.schema.json": {
-      "checksum": "142d6f6c06933eb58314aa648867f840"
+      "checksum": "7444bc846ff72725fed0407d801dd9cf"
     },
     "tests/fixtures/selection/schema/themes-index.schema.json": {
       "checksum": "6d78824789fc141b8d5be9708279681e"
@@ -85,26 +94,32 @@
     "tests/fixtures/selection/themes/planet.yaml": {
       "checksum": "7e1920b9b10b652cf0476a4748533a75"
     },
+    "tests/test_compare_backends.py": {
+      "checksum": "107f7f6650019ad7cf0eed186a75acf7"
+    },
     "tests/test_data360_client.py": {
-      "checksum": "5c98c8a2fcbce4590cce829e973dc5cf"
+      "checksum": "2696a9d48d4136d6ddb4d26e55a63b1c"
+    },
+    "tests/test_data360_portal_client.py": {
+      "checksum": "c97f483a47dbe50813578b1a20e6a383"
     },
     "tests/test_indicator_yaml.py": {
-      "checksum": "5d619fe8d3a3c597ad6c86c701da5e25"
+      "checksum": "2e818b92bef6bb054819cddbce5c7d5e"
     },
     "tests/test_pin_store.py": {
       "checksum": "22fcb822d9010f729cba1ad5fad5146b"
     },
     "tests/test_pipeline.py": {
-      "checksum": "14e7862d08a9c963fcd33eaf1aa54842"
+      "checksum": "f04cbe9f51fe4071ca4e3701192531f2"
     },
     "tests/test_reference.py": {
-      "checksum": "dedc40f05dca4ab5160e1edfccdcc8f3"
+      "checksum": "554432689fea1aa60881e8fa094cd5ae"
     },
     "tests/test_reference_client.py": {
-      "checksum": "7b973c96921524e00259150b7b73abdc"
+      "checksum": "73513331016a81a33a433482a3b06268"
     },
     "tests/test_selection.py": {
-      "checksum": "bf745d53af0cc2b21e729a8d2ccde6a6"
+      "checksum": "fda1781f200a325dd9bce1bfcd3673a4"
     }
   }
 }

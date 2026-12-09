@@ -1,0 +1,41 @@
+{
+ "case": "ec_ok",
+ "server": "prod",
+ "method": "POST",
+ "path": "/entity_count",
+ "params": null,
+ "json": {
+  "site": "data360",
+  "data_classification": [
+   "public"
+  ]
+ },
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:51:43 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624a3cfba1bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 37,
+ "is_json": true,
+ "body_full_len": 2,
+ "body": {
+  "total_count": 9751,
+  "topics_count": 0
+ },
+ "text": null
+}

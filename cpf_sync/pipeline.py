@@ -25,7 +25,14 @@ Environment variables:
                               for the DEV chain); ignored with ``CPF_SELECTION_DIR``
   * ``CPF_THEMES``          – comma-separated theme ids to refresh (default all);
                               skipped themes keep their previous index entries
-  * ``CPF_TIME_FROM``       – earliest year to fetch (default 2000)
+  * ``CPF_TIME_FROM``       – first year to publish (default 2000)
+  * ``CPF_TIME_TO``         – last year to publish (default: the year of the
+                              refresh, so forecasts for later years are left
+                              out). Both are four-digit years
+  * ``CPF_DATA360_BACKEND`` – the Data360 API to fetch from: ``legacy`` (default,
+                              ``data360_client``) or ``portal``
+                              (``data360_portal_client``), each at its
+                              endpoint in ``BACKEND_URLS``
   * ``CPF_MAX_INDICATORS``  – cap each theme to its first N indicators for local
                               testing (unset/<=0 = all). A set value publishes a
                               PARTIAL pin set — see the qmd report warning.
@@ -39,6 +46,7 @@ Environment variables:
 from __future__ import annotations
 
 import os
+import re
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -46,7 +54,16 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
-from cpf_sync.data360_client import fetch_indicator_observations, normalize_observations
+from cpf_sync.data360_client import (
+    DATA_URL,
+    _codes,
+    _period_to_year,
+    fetch_indicator_observations,
+    filter_total_disaggregation,
+    normalize_observations,
+    select_dimensions,
+)
+from cpf_sync.data360_portal_client import PORTAL_DATA_URL, fetch_portal_observations
 from cpf_sync.indicator_yaml import IndicatorSelection, parse_theme
 from cpf_sync.pin_store import (
     get_board,
@@ -69,8 +86,14 @@ RAW_COLUMNS = [
     "sector", "indicator", "indicator_short",
     "country_code", "country", "year", "value",
 ]
-DEFAULT_TIME_FROM = int(os.getenv("CPF_TIME_FROM", "2000"))
+DEFAULT_TIME_FROM = 2000
 INDEX_SCHEMA_VERSION = 1
+
+# The Data360 APIs the observations can be fetched from (``CPF_DATA360_BACKEND``),
+# each with its default data endpoint. ``legacy`` is about to be deprecated;
+# README → "Data360 backends" describes the switch to ``portal``.
+DEFAULT_BACKEND = "legacy"
+BACKEND_URLS = {"legacy": DATA_URL, "portal": PORTAL_DATA_URL}
 
 
 def build_session():
@@ -136,6 +159,66 @@ def check_partial_publish(board_target: str, limit: int | None,
         )
 
 
+def resolve_data360_backend(raw: str | None) -> str:
+    """
+    Parse ``CPF_DATA360_BACKEND``, ignoring case and surrounding spaces.
+    Unset/blank means ``DEFAULT_BACKEND``. A name that is not a ``BACKEND_URLS``
+    key raises ``ValueError`` before any fetch.
+    """
+    name = (raw or "").strip().lower() or DEFAULT_BACKEND
+    if name not in BACKEND_URLS:
+        raise ValueError(
+            f"CPF_DATA360_BACKEND must be one of {sorted(BACKEND_URLS)}, got {name!r}"
+        )
+    return name
+
+
+def refresh_year() -> int:
+    """The year of the refresh: the current year, in UTC."""
+    return datetime.now(timezone.utc).year
+
+
+def _year(raw: str | None, variable: str) -> int | None:
+    """A four-digit year from an ENV value; ``None`` when unset/blank."""
+    text = (raw or "").strip()
+    if not text:
+        return None
+    if not re.fullmatch(r"\d{4}", text):
+        raise ValueError(f"{variable} must be a four-digit year, got {text!r}")
+    return int(text)
+
+
+def resolve_time_window(raw_from: str | None, raw_to: str | None) -> tuple[int, int]:
+    """
+    Parse ``CPF_TIME_FROM`` and ``CPF_TIME_TO`` into the first and last year to
+    publish, both included. Unset/blank means ``DEFAULT_TIME_FROM`` and
+    ``refresh_year()``. Anything but a four-digit year, or a start after the
+    end, raises ``ValueError`` before any fetch.
+
+    Years only: both Data360 APIs compare a full date as text, which drops
+    periods (an end of ``2023-12-31`` loses every quarter of 2023).
+    """
+    time_from = _year(raw_from, "CPF_TIME_FROM")
+    time_to = _year(raw_to, "CPF_TIME_TO")
+    time_from = DEFAULT_TIME_FROM if time_from is None else time_from
+    time_to = refresh_year() if time_to is None else time_to
+    if time_from > time_to:
+        raise ValueError(f"CPF_TIME_FROM ({time_from}) is after the end year ({time_to})")
+    return time_from, time_to
+
+
+def _backend_fetch(backend: str) -> Callable[..., pd.DataFrame]:
+    """
+    The fetch function of ``backend``; an unknown name raises ``KeyError``. Both
+    functions take the same arguments and return the same raw observation rows.
+    They are read from the module at call time, so a test can replace either one.
+    """
+    return {
+        "legacy": fetch_indicator_observations,
+        "portal": fetch_portal_observations,
+    }[backend]
+
+
 def resolve_indicator_limit(raw: str | None) -> int | None:
     """
     Parse ``CPF_MAX_INDICATORS``. A positive int caps the run to the first N
@@ -174,6 +257,42 @@ def make_fetch_progress(log_path: str | None = None) -> Callable[[dict], None]:
     return _cb
 
 
+def several_rows_warning(raw: pd.DataFrame, dimensions: dict[str, str]) -> str:
+    """
+    What ``normalize_observations`` averaged without being asked to: ``""`` when
+    each country and period has one row left after the theme file's
+    ``dimensions`` and the total filter, else how many country-periods have
+    several, the most rows in one, and every column those rows differ in, with
+    its codes.
+
+    ``normalize_observations`` refuses several series only in its
+    ``SERIES_DIMENSIONS``; rows that differ in any other column (a revenue
+    category, a sector) are averaged. Several periods of one year (months,
+    quarters) are not several rows of a period.
+    """
+    df = filter_total_disaggregation(select_dimensions(raw, dimensions))
+    has_year = df["TIME_PERIOD"].map(_period_to_year).notna()
+    has_value = pd.to_numeric(df["OBS_VALUE"], errors="coerce").notna()
+    df = df[has_year & has_value]                 # the rows normalize_observations keeps
+    period = ["REF_AREA", "TIME_PERIOD"]
+    n_rows = df.groupby(period).size()
+    several = n_rows[n_rows > 1]
+    if several.empty:
+        return ""
+    found = (f"{len(several)} of {len(n_rows)} country-periods average several rows "
+             f"(up to {several.max()}): ")
+    repeated = df[df.duplicated(period, keep=False)]
+    columns = [c for c in repeated.columns if c not in (*period, "OBS_VALUE")]
+    differing = []
+    if columns:
+        n_codes = repeated.groupby(period)[columns].nunique(dropna=False).max()
+        differing = [c for c in columns if n_codes[c] > 1]
+    if not differing:
+        return found + "no column tells the rows apart"
+    return (found + "; ".join(f"{c}: {_codes(repeated[c])}" for c in differing)
+            + "; select one series with `dimensions` in the theme file")
+
+
 def fetch_all_observations(
     fetch_specs: list[dict],
     country_codes: set[str],
@@ -181,6 +300,8 @@ def fetch_all_observations(
     time_from: int = DEFAULT_TIME_FROM,
     limit: int | None = None,
     on_progress: Callable[[dict], None] | None = None,
+    backend: str = DEFAULT_BACKEND,
+    time_to: int | None = None,
 ) -> tuple[pd.DataFrame, list[dict]]:
     """
     Fetch + normalise every indicator, filtered to reference countries.
@@ -192,13 +313,23 @@ def fetch_all_observations(
     ``indicator_id`` as sent to Data360, and ``dimensions``, the theme file's
     series filter on the downloaded rows, as ``"DIM=code; DIM=code"`` text.
 
+    Only the years ``time_from`` to ``time_to``, both included, are published;
+    ``time_to=None`` means ``refresh_year()``. Both years are sent to Data360,
+    which ignores a start year sent alone, and years outside them are dropped
+    here too, because the APIs also ignore a year they cannot read.
+
     ``limit`` (if set) caps the run to the first N ``fetch_specs`` — a local
     testing knob (see ``CPF_MAX_INDICATORS``). ``on_progress`` (if set) is called
     once per indicator with an event dict ``{i, n, short_name, status, n_rows}``
-    (``n`` is the post-limit count); see ``make_fetch_progress``.
+    (``n`` is the post-limit count); see ``make_fetch_progress``. ``backend``
+    is the Data360 API to fetch from (see ``CPF_DATA360_BACKEND``), at its
+    endpoint in ``BACKEND_URLS``.
     """
     specs = fetch_specs if limit is None else fetch_specs[:limit]
     n = len(specs)
+    fetch = _backend_fetch(backend)
+    data_url = BACKEND_URLS[backend]
+    time_to = refresh_year() if time_to is None else time_to
     frames: list[pd.DataFrame] = []
     report: list[dict] = []
 
@@ -213,9 +344,9 @@ def fetch_all_observations(
             "dimensions": "; ".join(f"{dim}={code}" for dim, code in dimensions.items()),
         }
         try:
-            raw = fetch_indicator_observations(
+            raw = fetch(
                 query["dataset_id"], query["indicator_id"],
-                time_from=time_from, session=session,
+                time_from=time_from, time_to=time_to, session=session, base_url=data_url,
             )
             if not raw.empty:
                 # Before normalising, so aggregates (WLD, regions) neither drive
@@ -226,6 +357,8 @@ def fetch_all_observations(
                 dimensions=dimensions,
                 most_recent=spec.get("most_recent", False),
             )
+            tidy = tidy[tidy["year"].between(time_from, time_to)]
+            warning = several_rows_warning(raw, dimensions) if len(tidy) else ""
         except Exception as exc:  # isolate one bad indicator from the whole run
             report.append({
                 "short_name": short, **query, "status": "error",
@@ -245,6 +378,8 @@ def fetch_all_observations(
             "status": status,
             "n_rows": n_rows,
             "n_countries": int(tidy["country_code"].nunique()),
+            # Present only when rows were averaged, as `error` is only on an error.
+            **({"warning": warning} if warning else {}),
         })
         if on_progress is not None:
             on_progress({"i": i, "n": n, "short_name": short,
@@ -312,10 +447,27 @@ def sectors_without_data(sel, data: pd.DataFrame, report: list[dict]) -> list[st
     return [sector for sector, has_data in sectors.items() if not has_data]
 
 
+def fetch_errors_note(sel, report: list[dict], sectors: list[str]) -> str:
+    """
+    For the theme error on empty ``sectors``: how many of their fetched
+    indicators failed to fetch, and the first error; ``""`` when none failed.
+    Without it, an API that fails every request (down, or rejecting every
+    query) reads like a theme with no data.
+    """
+    fetched = [r for r in report
+               if sel.metadata.get(r["short_name"], {}).get("sector") in sectors]
+    errors = [r["error"] for r in fetched if r["status"] == "error"]
+    if not errors:
+        return ""
+    return (f"; {len(errors)} of their {len(fetched)} indicators failed to fetch, "
+            f"first: {errors[0]}")
+
+
 def run_theme(entry: dict, selection: Selection, ref: pd.DataFrame, board, *,
               session=None, time_from: int = DEFAULT_TIME_FROM, limit: int | None = None,
               on_progress: Callable[[dict], None] | None = None,
-              generated_at: str | None = None) -> ThemeResult:
+              generated_at: str | None = None,
+              backend: str = DEFAULT_BACKEND, time_to: int | None = None) -> ThemeResult:
     """
     Validate, fetch and publish one theme (``entry`` is its ``themes.yaml`` row).
 
@@ -332,12 +484,13 @@ def run_theme(entry: dict, selection: Selection, ref: pd.DataFrame, board, *,
         country_codes = set(ref["country_code"].dropna())
         data, result.report = fetch_all_observations(
             result.sel.fetch_specs, country_codes, session=session, time_from=time_from,
-            limit=limit, on_progress=on_progress,
+            time_to=time_to, limit=limit, on_progress=on_progress, backend=backend,
         )
         data = assemble_data(data, ref, result.sel.metadata)
         empty = sectors_without_data(result.sel, data, result.report)
         if empty:
-            raise ValueError(f"no indicator data for sector(s): {empty}")
+            raise ValueError(f"no indicator data for sector(s): {empty}"
+                             + fetch_errors_note(result.sel, result.report, empty))
 
         result.generated_at = generated_at or datetime.now(timezone.utc).isoformat()
         result.metadata = build_snapshot_payload(
@@ -405,6 +558,11 @@ def main() -> list[ThemeResult]:
     limit = resolve_indicator_limit(os.getenv("CPF_MAX_INDICATORS"))
     only = resolve_theme_filter(os.getenv("CPF_THEMES"))
     check_partial_publish(board_target, limit, only, os.getenv("CPF_ALLOW_PARTIAL_PUBLISH"))
+    backend = resolve_data360_backend(os.getenv("CPF_DATA360_BACKEND"))
+    time_from, time_to = resolve_time_window(os.getenv("CPF_TIME_FROM"),
+                                             os.getenv("CPF_TIME_TO"))
+    print(f"[refresh] Data360 backend: {backend}, endpoint: {BACKEND_URLS[backend]}")
+    print(f"[refresh] years: {time_from} to {time_to}")
     if limit is not None:
         print(f"[refresh] LIMIT ACTIVE - first {limit} indicators per theme "
               f"(CPF_MAX_INDICATORS); pins will be PARTIAL")
@@ -424,14 +582,19 @@ def main() -> list[ThemeResult]:
     results = []
     for entry in entries:
         print(f"[refresh] theme {entry['id']}: fetching Data360 observations ...")
-        result = run_theme(entry, selection, ref, board, session=session, limit=limit,
-                           on_progress=progress)
+        result = run_theme(entry, selection, ref, board, session=session,
+                           time_from=time_from, time_to=time_to, limit=limit,
+                           on_progress=progress, backend=backend)
         if result.ok:
             print(f"[refresh] theme {entry['id']}: published {result.observations_pin}, "
                   f"{result.metadata_pin} ({result.n_rows} rows, "
                   f"{len(result.metadata['selection'])} active indicators)")
         else:
             print(f"[refresh] theme {entry['id']}: NOT published - {result.error}")
+        for row in result.report:
+            if row.get("warning"):
+                print(f"[refresh] theme {entry['id']}: WARNING {row['short_name']}: "
+                      f"{row['warning']}")
         results.append(result)
 
     reference_name = write_reference(board, ref)

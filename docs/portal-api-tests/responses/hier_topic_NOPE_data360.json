@@ -1,0 +1,39 @@
+{
+ "case": "hier_topic_NOPE_data360",
+ "server": "prod",
+ "method": "GET",
+ "path": "/hierarchy",
+ "params": {
+  "type": "topic",
+  "id": "NOPE",
+  "site": "data360"
+ },
+ "json": null,
+ "req_headers": null,
+ "status": 404,
+ "content_type": "application/json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:52:00 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624aafdd7cbbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET",
+  "Content-Encoding": "gzip"
+ },
+ "bom": false,
+ "size": 52,
+ "is_json": true,
+ "body_full_len": 2,
+ "body": {
+  "code": "404",
+  "message": "Hierarchy file not found."
+ },
+ "text": null
+}

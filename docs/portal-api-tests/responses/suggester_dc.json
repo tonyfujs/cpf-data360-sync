@@ -1,0 +1,118 @@
+{
+ "case": "suggester_dc",
+ "server": "prod",
+ "method": "POST",
+ "path": "/suggester",
+ "params": null,
+ "json": {
+  "site": "data360",
+  "data_classification": [
+   "public"
+  ],
+  "partial_string": "popul",
+  "types": [
+   "indicator"
+  ],
+  "num_entities": 3
+ },
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:53:12 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624c72f81cbbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 1082,
+ "is_json": true,
+ "body_full_len": 1,
+ "body": {
+  "results": [
+   {
+    "@search.text": "Direct popular vote index",
+    "idno": "VDEM_CORE_V2XDD_DD",
+    "type": "indicator",
+    "subtype": null,
+    "link": null,
+    "databases": [
+     {
+      "name": "V-Dem Core"
+     }
+    ],
+    "sources": [
+     {
+      "id": null,
+      "name": "V-Dem Core",
+      "organization": [
+       {
+        "name": "Varieties of Democracy Institute (V-Dem)",
+        "uri": "https://www.v-dem.net/data/the-v-dem-dataset/"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "@search.text": "Sustainable Governance Indicators: Popular Decision-Making",
+    "idno": "BS_SGI_125",
+    "type": "indicator",
+    "subtype": null,
+    "link": null,
+    "databases": [
+     {
+      "name": "Sustainable Governance Indicators (SGI)"
+     }
+    ],
+    "sources": [
+     {
+      "id": null,
+      "name": "Sustainable Governance Indicators (SGI) Project",
+      "organization": [
+       {
+        "name": "Bertelsmann Stiftung Foundation",
+        "uri": "https://www.bertelsmann-stiftung.de/en/home"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "@search.text": "Top-Down component of direct popular vote index",
+    "idno": "VDEM_CORE_V2XDD_TOC",
+    "type": "indicator",
+    "subtype": null,
+    "link": null,
+    "databases": [
+     {
+      "name": "V-Dem Core"
+     }
+    ],
+    "sources": [
+     {
+      "id": null,
+      "name": "V-Dem Core",
+      "organization": [
+       {
+        "name": "Varieties of Democracy Institute (V-Dem)",
+        "uri": "https://www.v-dem.net/data/the-v-dem-dataset/"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "text": null
+}

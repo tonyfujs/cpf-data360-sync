@@ -1,0 +1,181 @@
+{
+ "case": "ebett_tag",
+ "server": "prod",
+ "method": "POST",
+ "path": "/entities_by_economy_topic_tag",
+ "params": null,
+ "json": {
+  "site": "data360",
+  "data_classification": [
+   "public"
+  ],
+  "types": [
+   "indicator"
+  ],
+  "tag_group_to_ids": {
+   "feature-topic-profile": [
+    "P4_000040"
+   ]
+  },
+  "items_per_page": 2
+ },
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:51:40 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624a314d44bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 3574,
+ "is_json": true,
+ "body_full_len": 2,
+ "body": {
+  "count": 19,
+  "results": [
+   {
+    "@search.score": 1.0,
+    "idno": "WB_HCP_EMP_2WAP_A",
+    "data_classification": "public",
+    "subtype": null,
+    "name": "Labor force participation rate (%)",
+    "description": "Percentage of the working-age population that is either employed or actively seeking employment. It is calculated by dividing the labor force (the sum of employed and unemployed persons) by the total working-age population and multiplying the result by 100.\r\nName in source: Labour force participation rate by sex and age -- ILO modelled estimates, Nov. 2024 (%) -- Annual.",
+    "data_last_updated": "2026-11-09T00:00:00Z",
+    "economies_count": 188,
+    "link": null,
+    "image_url": null,
+    "url": null,
+    "databases": [
+     {
+      "idno": "WB_HCP",
+      "name": "Human Capital Project (HCP)",
+      "num_entities": null
+     }
+    ],
+    "time_period": {
+     "start": "1990",
+     "end": "2025"
+    },
+    "sources": [
+     {
+      "id": null,
+      "name": "Labour Force Statistics (LFS)",
+      "organization": [
+       {
+        "name": "International Labour Organization (ILO)",
+        "uri": "https://ilostat.ilo.org/data/"
+       }
+      ]
+     }
+    ],
+    "topics": [
+     {
+      "id": "P2",
+      "name": "People",
+      "parent_id": "P2",
+      "uri": "http://wbgmsdcsextqa01:8080/FMR/sdmx/v2/structure/hierarchy/WB.DATA360/HCL_TOPICS_D360/1.2",
+      "vocabulary": "WB Practice Groups"
+     },
+     {
+      "id": "P2_000002",
+      "name": "Gender",
+      "parent_id": "P2",
+      "uri": "http://wbgmsdcsextqa01:8080/FMR/sdmx/v2/structure/hierarchy/WB.DATA360/HCL_TOPICS_D360/1.2",
+      "vocabulary": "Data360 Topic L1"
+     },
+     {
+      "id": "P2_000038",
+      "name": "Employment and Time Use",
+      "parent_id": "P2_000002",
+      "uri": "http://wbgmsdcsextqa01:8080/FMR/sdmx/v2/structure/hierarchy/WB.DATA360/HCL_TOPICS_D360/1.2",
+      "vocabulary": "Data360 Topic L2"
+     }
+    ],
+    "authoring_entity": [
+     {
+      "name": "Human Capital Project",
+      "affiliation": "World Bank",
+      "abbreviation": null,
+      "email": null,
+      "uri": "https://www.worldbank.org/en/publication/human-capital"
+     }
+    ],
+    "links": []
+   },
+   {
+    "@search.score": 1.0,
+    "idno": "WB_FINDEX_FIN22A",
+    "data_classification": "public",
+    "subtype": null,
+    "name": "Borrowed from a formal bank or similar financial institution",
+    "description": "The percentage of respondents who report borrowing any money from a bank or similar financial institution or using a credit card in the past year. The respondents are the entire civilian, noninstitutionalized population age 15 and up in the target economies.",
+    "data_last_updated": "2026-09-24T00:00:00Z",
+    "economies_count": 159,
+    "link": null,
+    "image_url": null,
+    "url": null,
+    "databases": [
+     {
+      "idno": "WB_FINDEX",
+      "name": "Global Findex Database",
+      "num_entities": null
+     }
+    ],
+    "time_period": {
+     "start": "2014",
+     "end": "2024"
+    },
+    "sources": [
+     {
+      "id": null,
+      "name": "Global Findex Database",
+      "organization": [
+       {
+        "name": "World Bank (WB)",
+        "uri": "https://www.worldbank.org/en/publication/globalfindex"
+       }
+      ]
+     }
+    ],
+    "topics": [
+     {
+      "id": "P3",
+      "name": "Prosperity",
+      "parent_id": null,
+      "uri": null,
+      "vocabulary": "WB Practice Groups"
+     },
+     {
+      "id": "P3_000002",
+      "name": "Finance",
+      "parent_id": "P3",
+      "uri": null,
+      "vocabulary": "Data360 Topic L1"
+     },
+     {
+      "id": "P3_000011",
+      "name": "Financial Inclusion, Infrastructure and Access",
+      "parent_id": "P3_000002",
+      "uri": null,
+      "vocabulary": "Data360 Topic L2"
+     }
+    ],
+    "authoring_entity": [],
+    "links": []
+   }
+  ]
+ },
+ "text": null
+}

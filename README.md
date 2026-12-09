@@ -90,16 +90,31 @@ refused, not read.
 
 How the per-indicator options shape the observations (`normalize_observations`):
 
-- **`dimensions`** keeps only the rows with the given code in each given dimension
-  (`UNIT_MEASURE`, `SEX`, `AGE`, `URBANISATION`, `COMP_BREAKDOWN_1..3`), before the
-  automatic total filter. A dimension missing from the data, or a code with no rows,
-  fails the indicator with the codes present.
-- **Several series are never averaged.** An indicator that, after `dimensions` and the
-  total filter, still holds several codes of one of those dimensions for a country and
-  period fails with `several series per country and period (<dimension>: <codes>)`: it
-  is reported as `error` in the fetch report and left out of the pins. Fix it by
-  setting `dimensions` in its theme file. Aggregate areas (WLD, regions) are dropped
-  before this check.
+- **`dimensions`** keeps only the rows with the given code in each given dimension,
+  before the automatic total filter. The job accepts any column of the data as a
+  dimension; the names a theme file may use are the ones `schema/theme.schema.json`
+  lists. A dimension missing from the data, or a code with no rows, fails the indicator
+  with the codes present.
+- **Several series in the seven common dimensions are refused.** An indicator that,
+  after `dimensions` and the total filter, still holds several codes of `UNIT_MEASURE`,
+  `SEX`, `AGE`, `URBANISATION` or `COMP_BREAKDOWN_1..3` for a country and period fails
+  with `several series per country and period (<dimension>: <codes>)`: it is reported
+  as `error` in the fetch report and left out of the pins. Fix it by setting
+  `dimensions` in its theme file. Aggregate areas (WLD, regions) are dropped before
+  this check.
+- **Several rows that differ in any other column are averaged, with a warning.** Some
+  databases have their own dimensions (`REVENUE_CATEGORY` and `SECTOR` in
+  `OECD_RSGLOBAL`, for example). When a country and period still has several rows, the
+  indicator is published as their mean and its fetch-report row carries a `warning`:
+  how many country-periods are affected, the most rows in one, and each column the rows
+  differ in with its codes. The render report lists these indicators under their
+  theme. Fix it the same way, with `dimensions`; a dimension name the selection schema
+  does not list yet has to be added there first. Several months or quarters of one
+  year are different periods and give no warning.
+- **Only the years from `CPF_TIME_FROM` to `CPF_TIME_TO` are published**, both
+  included: 2000 to the year of the refresh unless a content sets them. Forecasts for
+  later years are therefore left out. Both years are sent to Data360, and the job also
+  drops any other year it receives.
 - **`most_recent: true`** keeps each country-year's latest period (the latest month of
   a monthly series) instead of the year's mean, comparing `TIME_PERIOD` as text, which
   is right for zero-padded periods such as `2019-01-01`. The flag is also published in
@@ -167,8 +182,9 @@ Inside `cpf_metadata_<id>`:
   **not** carry `indicator_id`, which is presentation-only and belongs on `records`.
 - `fetch_report` rows — one per indicator fetched, in list order — carry
   `short_name, dataset_id, indicator_id, dimensions, status, n_rows, n_countries`,
-  plus `error` when `status` is `error`. `dataset_id` / `indicator_id` are the
-  Data360 `DATABASE_ID` / `INDICATOR` requested; `dimensions` is the theme file's
+  plus `error` when `status` is `error`, and `warning` when the indicator was published
+  as the mean of several rows per country and period. `dataset_id` / `indicator_id` are the
+  Data360 database and indicator requested; `dimensions` is the theme file's
   series filter on the downloaded rows, as text (`UNIT_MEASURE=PT_GDP; SEX=_T`, `""`
   when none is set). They record the query for review, not for computing with; the
   report's per-theme tables show the same rows.
@@ -179,7 +195,9 @@ Inside `cpf_metadata_<id>`:
 cpf-data360-sync.qmd     # the scheduled job (thin orchestrator + report)
 cpf_sync/                # vendored refresh pipeline
   __init__.py            # package marker + provenance notes
-  data360_client.py      # Data360 HTTP client   (verbatim from cpf-api/src)
+  data360_client.py      # Data360 HTTP client, legacy API + normalisation (verbatim from cpf-api/src)
+  data360_portal_client.py  # Data360 HTTP client, Portal API (CPF_DATA360_BACKEND=portal)
+  compare_backends.py    # python -m cpf_sync.compare_backends: legacy vs portal, per indicator
   reference_client.py    # FMR HTTP client        (verbatim from cpf-api/src)
   selection.py           # loads themes.yaml, theme files + schemas (local checkout or raw URL)
   indicator_yaml.py      # parse_theme: one theme file -> IndicatorSelection
@@ -188,6 +206,8 @@ cpf_sync/                # vendored refresh pipeline
   pipeline.py            # per-theme refresh, themes index, main()
 tests/                   # unit tests for cpf_sync/ (no network)
   fixtures/selection/    # a copy of the cpf-indicator-selection layout (2 themes + schemas)
+docs/                    # Data360 Portal API: OpenAPI description, test findings, test scripts
+specs/                   # design documents
 requirements.txt
 requirements-dev.txt     # pytest, pytest-cov
 ```
@@ -268,6 +288,149 @@ gets its own tests so this repo stays self-verifying against drift in its copy.
 uv pip install -r requirements-dev.txt
 pytest
 ```
+
+## Data360 backends
+
+The observations come from one of two Data360 APIs. `CPF_DATA360_BACKEND` picks it:
+
+| Backend | Data endpoint | Client |
+|---|---|---|
+| `legacy` (default) | `https://data360api.worldbank.org/data360/data` | `cpf_sync/data360_client.py` |
+| `portal` | `https://data360api.worldbank.org/data360/portal/v1/data` | `cpf_sync/data360_portal_client.py` |
+
+The legacy API is about to be deprecated, and the Portal API replaces it. The backend
+changes only where the observations are fetched from. The selection files, the pins and
+their schemas are the same on both, so `cpf-api` cannot tell which backend a pin came
+from. The report's Configuration table shows the backend of each render.
+
+The Portal API returns one series per economy and dimension combination, with its periods
+and values in two arrays. The portal client turns each series into the observation rows
+the legacy API returns, and everything after the fetch (`normalize_observations` first) is
+shared by both backends. The portal client also:
+
+- strips the UTF-8 byte order mark the response starts with;
+- leaves out the periods for which a series has no value;
+- rewrites monthly periods from `2001-APR` to `2001-04-01`, the legacy form. Month names
+  do not sort as text, and `most_recent` finds the latest month by comparing periods as
+  text.
+
+The API is described in [`docs/data360-portal-api.yaml`](docs/data360-portal-api.yaml),
+with test notes in [`docs/data360-portal-api-findings.md`](docs/data360-portal-api-findings.md).
+The design of this backend is in
+[`specs/2026-12-07-data360-portal-backend-design.md`](specs/2026-12-07-data360-portal-backend-design.md).
+
+### Check that both backends agree
+
+```bash
+python -m cpf_sync.compare_backends
+```
+
+This fetches every indicator of the selection through both backends, with the job's own
+fetch code, and compares the observations per indicator. It prints one line per indicator,
+`same` or `DIFFERENT` with what differs, and exits with 1 if any indicator differs. It
+publishes nothing.
+
+It reads `CPF_SELECTION_DIR`, `CPF_SELECTION_REF`, `CPF_THEMES`, `CPF_MAX_INDICATORS`,
+`CPF_TIME_FROM` and `CPF_TIME_TO` as the job does; it does not read `.env`. Each backend
+is read at its default endpoint, for the same years.
+A full run is as slow as a legacy fetch: about two hours for the `DEV` selection, nearly
+all of it on the legacy backend. Run it before switching a content, and again when the
+selection changes.
+
+Compare the selection the content reads. For the DEV content that is
+`CPF_SELECTION_REF=DEV` with `CPF_SELECTION_DIR` unset, which reads the branch from
+GitHub. A local checkout named by `CPF_SELECTION_DIR` is read as it is on disk, so pull
+it first: a checkout that is behind compares an old selection.
+
+Result on 2026-12-07 for the `DEV` selection (4 themes, 93 indicators): 89 the same and
+4 different. The job still published every year then, so these counts are for all
+years.
+
+| Indicator | Theme | Legacy | Portal | Cause (see Known gaps) |
+|---|---|---|---|---|
+| `electricity_constraint_manufacturing` | Infrastructure | 470 country-years | none | `WB_ES` has no data on the portal |
+| `annual_employment_growth` | Prosperity | 471 country-years | none | `WB_ES` has no data on the portal |
+| `labor_productivity_growth` | Prosperity | 468 country-years | none | `WB_ES` has no data on the portal |
+| `tax_revenue` | Prosperity | 1,980 country-years | 3,909 country-years | the legacy client reads only part of the data |
+
+Of the 89, 88 have the same observations. `poverty_headcount_rate` fails with the same
+error on both backends: its theme file filtered on `URBANISATION`, which `WB_PIP` spells
+`URBANIZATION`. The theme file on `DEV` has been corrected since.
+
+### Switch a content to the portal
+
+The default is `legacy`, so deploying this code changes nothing until a content sets the
+variable.
+
+1. Run the comparison for the selection branch the content reads (`CPF_SELECTION_REF=DEV`
+   for the DEV content). Raise each difference with the Data360 API owners, or accept it.
+2. On the DEV content, set `CPF_DATA360_BACKEND=portal` and "Render now". In the report,
+   check that the Configuration table shows `portal`, and that the indicator statuses
+   match the previous render apart from the differences found in step 1. Restart
+   `dev-cpf-api` and check the DEV app.
+3. Do the same on the PROD content once DEV checks out, then restart `cpf-api`.
+
+To go back at any point: unset the variable (or set it to `legacy`), render, and restart
+the API.
+
+### Known gaps
+
+- **The `WB_ES` database has no data on the portal.** The Portal API returns the series
+  of its indicators without any observation, while the legacy API returns them. On the
+  portal backend these indicators are reported as `empty` and are left out of the pins.
+  The `DEV` selection has three: `WB_ES_M_IN12` (Infrastructure,
+  `electricity_constraint_manufacturing`), `WB_ES_T_PERF2` and `WB_ES_T_PERF3`
+  (Prosperity, `annual_employment_growth` and `labor_productivity_growth`). It is issue 9
+  in the findings file, to raise with the API owners.
+- **`tax_revenue` differs, and the portal is the complete one.** `OECD_RSGLOBAL` /
+  `FP_TAX_REV` holds 2,078,824 observations, 1,675,425 of them from 2000 to 2026. The
+  legacy client stops after 1,000 pages of 1,000 observations, without a warning, so it
+  reads only part of them. The portal backend reads them all. On all years it published
+  more country-years (3,909 against 1,980) and different values for 1,500 of the shared
+  ones.
+- **`tax_revenue` is one very large, slow response on the portal.** The Portal API does
+  not page: this indicator arrives as a single response, 131 MB for all years and 104 MB
+  for 2000 to 2026, and the job needs about 1.7 GB of memory while it reads the larger
+  one. The portal took between 58 and 165 seconds to start answering on 2026-12-07 and
+  08. The client waits up to 300 seconds for it (`PORTAL_TIMEOUT`), more than the slowest
+  seen, and tries five times, up to 25 minutes in all; the indicator is then reported as
+  `error`. Check the memory the content has on Connect before switching it. Sending the theme file's `dimensions` to the portal as `filters`
+  would shrink the response to a few megabytes; the job does not do that yet. It is
+  issue 11 in the findings file.
+- **`tax_revenue` is published as an average.** Its theme file selects only
+  `UNIT_MEASURE`, and the data also varies by `REVENUE_CATEGORY` and `SECTOR`, so the
+  job averages up to 286 rows per country and year and reports a `warning`. Adding
+  `REVENUE_CATEGORY: _T` and `SECTOR: S13` leaves one row per country and year; both
+  names first have to be allowed in cpf-indicator-selection's `schema/theme.schema.json`.
+
+### What changed when the year range started to apply
+
+Until 2026-12-08 the job sent only a start year, which both APIs ignore, so the pins
+held every year. The first render with the year range removes, for the `DEV` selection:
+
+- the years before 2000: 155,810 of the 402,572 published country-years (39%), in 50
+  indicators;
+- the years after the refresh year: 4,846 country-years of forecasts in 14 indicators
+  (`WB_MPO` to 2028, `IMF_WEO` to 2031, `IMF_FFS` to 2030). Values for the refresh year
+  itself stay.
+
+Set `CPF_TIME_FROM` or `CPF_TIME_TO` on a content to publish other years. Both must be
+plain years: the APIs compare a full date as text, which drops periods (an end of
+`2023-12-31` loses every quarter of 2023).
+
+### Retire the legacy backend
+
+1. Once both contents run on `portal`, change `DEFAULT_BACKEND` to `portal` in
+   `cpf_sync/pipeline.py`. The variable can then be unset on the contents; `legacy` stays
+   available for as long as its endpoint answers.
+2. After the legacy endpoint is switched off, delete:
+   - `fetch_indicator_observations`, `DATA_URL` and `_MAX_PAGES` from
+     `cpf_sync/data360_client.py` (it is then no longer a verbatim copy of cpf-api's
+     module; update the note in `cpf_sync/__init__.py`);
+   - `CPF_DATA360_BACKEND`, `BACKEND_URLS` and `_backend_fetch` from `cpf_sync/pipeline.py`;
+   - `cpf_sync/compare_backends.py` and `tests/test_compare_backends.py`;
+   - `docs/portal-api-tests/`, as its README says;
+   - the comparison and switch steps of this section.
 
 ## DEV and PROD
 
@@ -350,19 +513,39 @@ the manifest from the repo root:
 
 ```bash
 rsconnect write-manifest quarto . --overwrite \
-  -x .env -x data -x .pytest_cache -x fetch-progress.log \
-  -x cpf_sync/__pycache__ -x tests/__pycache__
+  -x .env -x data -x docs -x .pytest_cache -x fetch-progress.log \
+  -x cpf_sync/__pycache__ -x tests/__pycache__ -x cpf-data360-sync.html -x .quarto
 ```
 
 Because `_quarto.yml` marks this a project, the manifest picks up the whole
 directory — including the `cpf_sync/` package the document imports. `rsconnect`
 sweeps the filesystem (**not** `.gitignore`), so the `-x` flags keep local-only
-files out of the manifest: `.env` (secrets), the `data/` folder board, caches, the
-fetch log, and compiled `__pycache__`. Use literal exclude paths (**not** `*` globs):
+files out of the manifest: `.env` (secrets), the `data/` folder board, `docs/` (API
+notes and test scripts the job does not need), caches, the fetch log, compiled
+`__pycache__`, and the output of a local render. Use literal exclude paths (**not** `*` globs):
 on Windows the `rsconnect.exe` launcher expands wildcards before the tool sees them,
 which silently pulls the matched files back in. Cross-check that every path in
 `manifest.json`'s `files` is tracked by git (`git ls-files`) — Connect deploys
 exactly what the manifest lists.
+
+Then take the checksums from the committed bytes. `rsconnect` hashes the files on
+disk, and with `core.autocrlf=true` (the Git for Windows default) these have CRLF
+line ends, while Connect pulls the LF bytes git stores. Stage every changed file
+first (`git add`): the checksums are read from the index, and a listed file git does
+not hold fails the step.
+
+```bash
+python - <<'EOF'
+import hashlib, json, subprocess
+with open("manifest.json", encoding="utf-8") as f:
+    manifest = json.load(f)
+for path, entry in manifest["files"].items():
+    blob = subprocess.run(["git", "show", f":{path}"], capture_output=True, check=True).stdout
+    entry["checksum"] = hashlib.md5(blob).hexdigest()
+with open("manifest.json", "w", encoding="utf-8", newline="\n") as f:
+    f.write(json.dumps(manifest, indent=2) + "\n")
+EOF
+```
 
 Commit the generated `manifest.json` (and `requirements.txt`), then set the same
 [content environment variables](#content-environment-variables) as the push deploy.
@@ -374,12 +557,15 @@ Set on the deployed content (Connect dashboard → **Vars**):
 | Var | Value | Notes |
 |---|---|---|
 | `CPF_PINS_BOARD` | `connect` | switches `pin_write` to the Connect board |
-| `CPF_TIME_FROM` | `2000` | *(optional)* earliest year to fetch |
+| `CPF_TIME_FROM` | `2000` | *(optional)* first year to publish |
+| `CPF_TIME_TO` | *(unset)* | *(optional)* last year to publish; unset means the year of each refresh |
+| `CPF_DATA360_BACKEND` | `portal` | *(optional)* fetch from the Data360 Portal API; unset means `legacy`. Set it per content when switching, see [Data360 backends](#data360-backends) |
 
-**Unset `CPF_PILLAR`, `CPF_PIN_OBSERVATIONS` and `CPF_PIN_METADATA`** if an older
-deployment set them. The job no longer reads them, and the last two cannot name
-per-theme pins. Leave `CPF_THEMES` and `CPF_MAX_INDICATORS` unset on the scheduled
-content: the scheduled run refreshes every listed theme.
+**Unset `CPF_PILLAR`, `CPF_PIN_OBSERVATIONS`, `CPF_PIN_METADATA` and `CPF_DATA360_URL`**
+if an older deployment set them. The job no longer reads them: `CPF_PIN_OBSERVATIONS`
+and `CPF_PIN_METADATA` cannot name per-theme pins, and the Data360 endpoint now
+follows `CPF_DATA360_BACKEND`. Leave `CPF_THEMES` and `CPF_MAX_INDICATORS` unset on
+the scheduled content: the scheduled run refreshes every listed theme.
 
 The DEV content also sets `CPF_SELECTION_REF=DEV` and `CPF_PIN_PREFIX=dev_`; see
 [DEV and PROD](#dev-and-prod).
@@ -459,7 +645,9 @@ with some data are shown as warnings in the report; they do not fail the run.
 | `CPF_SELECTION_DIR` | *(unset → GitHub)* | local `cpf-indicator-selection` checkout; else `themes.yaml`, the theme files and `schema/` are fetched from the branch `CPF_SELECTION_REF` names |
 | `CPF_SELECTION_REF` | `main` | branch of `cpf-indicator-selection` to read (`DEV` on the DEV content); ignored when `CPF_SELECTION_DIR` is set |
 | `CPF_THEMES` | *(unset → all)* | comma-separated theme ids to refresh; skipped themes keep their previous index entries |
-| `CPF_TIME_FROM` | `2000` | earliest observation year |
+| `CPF_TIME_FROM` | `2000` | first year to publish, as a four-digit year; anything else fails the run before any fetch |
+| `CPF_TIME_TO` | *(unset → the year of the refresh)* | last year to publish, as a four-digit year. Unset, each render ends at its own year, so forecasts for later years are left out. A year before `CPF_TIME_FROM` fails the run |
+| `CPF_DATA360_BACKEND` | `legacy` | the Data360 API to fetch from: `legacy` or `portal` (case ignored), each at its own endpoint; any other value fails the run before any fetch. See [Data360 backends](#data360-backends) |
 | `CPF_MAX_INDICATORS` | *(unset → all)* | cap each theme to its first N indicators for local testing; a set value publishes a **partial** pin set (report shows a warning) |
 | `CPF_FETCH_PROGRESS_LOG` | *(unset)* | optional file path; also append per-indicator fetch progress here so a `tail -f` can watch a full render live (local testing) |
 | `CPF_ALLOW_PARTIAL_PUBLISH` | *(unset)* | set to `1` to allow a limited run (`CPF_THEMES` or `CPF_MAX_INDICATORS`) to publish to the `connect` board |

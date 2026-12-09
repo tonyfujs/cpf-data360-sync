@@ -1,0 +1,214 @@
+{
+ "case": "search_opt_types",
+ "server": "prod",
+ "method": "POST",
+ "path": "/search",
+ "params": null,
+ "json": {
+  "site": "data360",
+  "data_classification": [
+   "public"
+  ],
+  "query_string": "population",
+  "items_per_page": 2,
+  "types": [
+   "dataset"
+  ]
+ },
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:53:06 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624c495de7bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 12287,
+ "is_json": true,
+ "body_full_len": 3,
+ "body": {
+  "count": 5,
+  "facets": {
+   "type": [
+    {
+     "value": "dataset",
+     "count": 5,
+     "@search.facets": {
+      "subtype": []
+     }
+    }
+   ],
+   "dimensions": [],
+   "databases/idno": [
+    {
+     "value": "GEM_APS",
+     "count": 1
+    },
+    {
+     "value": "WB_HNP",
+     "count": 1
+    },
+    {
+     "value": "WB_LPGD",
+     "count": 1
+    }
+   ],
+   "economies/name": [
+    {
+     "value": "Afghanistan",
+     "count": 3
+    },
+    {
+     "value": "Africa Eastern and Southern",
+     "count": 1
+    },
+    {
+     "value": "Albania",
+     "count": 4
+    }
+   ],
+   "subtype": [],
+   "sources/organization/name": [
+    {
+     "value": "Global Entrepreneurship Monitor (GEM)",
+     "count": 1
+    },
+    {
+     "value": "World Bank (WB)",
+     "count": 3
+    },
+    {
+     "value": "World Health Organization (WHO)",
+     "count": 1
+    }
+   ],
+   "document_type": [],
+   "topics/name": [
+    {
+     "value": "Agriculture and Food",
+     "count": 1
+    },
+    {
+     "value": "Gender",
+     "count": 1
+    },
+    {
+     "value": "Health Financing",
+     "count": 1
+    }
+   ]
+  },
+  "results": [
+   {
+    "@search.score": 0.5992712378501892,
+    "idno": "WB_HNP",
+    "data_classification": "public",
+    "type": "dataset",
+    "subtype": null,
+    "name": "Health Nutrition and Population Statistics",
+    "description": "Health Nutrition and Population Statistics database provides key health, nutrition and population statistics gathered from a variety of international and national sources. Themes include global surgery, health financing, HIV/AIDS, immunization, infectious diseases, medical resources and usage, noncommunicable diseases, nutrition, population dynamics, reproductive health, universal health coverage, and water and sanitation.",
+    "frequency": null,
+    "data_last_updated": "2025-03-07T00:00:00Z",
+    "economies_count": 217,
+    "dimensions": [],
+    "link": null,
+    "url": null,
+    "document_type": null,
+    "databases": [
+     {
+      "idno": "WB_HNP",
+      "name": "Health Nutrition and Population Statistics",
+      "num_entities": 192
+     }
+    ],
+    "time_period": {
+     "start": "1960",
+     "end": "2023"
+    },
+    "sources": [
+     {
+      "name": "World Bank (WB)",
+      "organization": [
+       {
+        "name": "World Bank (WB)",
+        "uri": "https://www.worldbank.org/"
+       }
+      ]
+     }
+    ],
+    "tags": [
+     {
+      "tag_group": "feature-theme-profile",
+      "tag": "P2"
+     },
+     {
+      "tag_group": "feature-topic-profile",
+      "tag": "P2_000003"
+     }
+    ],
+    "connected_entities": [],
+    "version_statement": {
+     "version_date": null
+    },
+    "links": []
+   },
+   {
+    "@search.score": 0.5992376208305359,
+    "idno": "GEM_APS",
+    "data_classification": "public",
+    "type": "dataset",
+    "subtype": null,
+    "name": "Adult Population Survey (APS)",
+    "description": "The Adult Population Survey, conducted by the Global Entrepreneurship Monitor, gathers detailed data on entrepreneurial activity, attitudes, and aspirations. Administered to a minimum of 2,000 adults per participating country, it provides insights into entrepreneurship trends.",
+    "frequency": null,
+    "data_last_updated": "2026-09-22T00:00:00Z",
+    "economies_count": 116,
+    "dimensions": [],
+    "link": null,
+    "url": null,
+    "document_type": null,
+    "databases": [
+     {
+      "idno": "GEM_APS",
+      "name": "Adult Population Survey (APS)",
+      "num_entities": 15
+     }
+    ],
+    "time_period": {
+     "start": "2001",
+     "end": "2024"
+    },
+    "sources": [
+     {
+      "name": "Global Entrepreneurship Monitor (GEM)",
+      "organization": [
+       {
+        "name": "Global Entrepreneurship Monitor (GEM)",
+        "uri": "https://www.gemconsortium.org"
+       }
+      ]
+     }
+    ],
+    "tags": [],
+    "connected_entities": [],
+    "version_statement": {
+     "version_date": null
+    },
+    "links": []
+   }
+  ]
+ },
+ "text": null
+}

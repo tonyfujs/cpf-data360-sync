@@ -1,5 +1,6 @@
 """Tests for cpf_sync/pipeline.py orchestration helpers (Data360 fetch is mocked)."""
 
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -7,6 +8,8 @@ import pins
 import pytest
 
 from cpf_sync import pipeline
+from cpf_sync.data360_client import DATA_URL
+from cpf_sync.data360_portal_client import PORTAL_DATA_URL
 from cpf_sync.indicator_yaml import IndicatorSelection
 from cpf_sync.pipeline import (
     RAW_COLUMNS,
@@ -17,6 +20,7 @@ from cpf_sync.pipeline import (
     check_partial_publish,
     fetch_all_observations,
     make_fetch_progress,
+    resolve_data360_backend,
     resolve_indicator_limit,
     resolve_theme_filter,
     run_theme,
@@ -40,7 +44,7 @@ def _ref():
 
 
 def test_fetch_all_observations_filters_aggregates_and_reports(monkeypatch):
-    def fake_fetch(db, ind, time_from=None, session=None):
+    def fake_fetch(db, ind, time_from=None, time_to=None, session=None, base_url=None):
         return pd.DataFrame([
             {"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0"},
             {"REF_AREA": "WLD", "TIME_PERIOD": "2020", "OBS_VALUE": "9.0"},  # aggregate
@@ -77,7 +81,7 @@ def test_fetch_all_observations_marks_empty(monkeypatch):
 
 
 def test_fetch_all_observations_skips_an_indicator_with_several_series(monkeypatch):
-    def fake_fetch(db, ind, time_from=None, session=None):
+    def fake_fetch(db, ind, time_from=None, time_to=None, session=None, base_url=None):
         return pd.DataFrame([
             {"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "2.5", "UNIT_MEASURE": "PT_GDP"},
             {"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "900", "UNIT_MEASURE": "USD_K_2021"},
@@ -99,7 +103,7 @@ def test_fetch_all_observations_skips_an_indicator_with_several_series(monkeypat
 
 
 def test_fetch_all_observations_aggregates_cannot_trip_the_series_check(monkeypatch):
-    def fake_fetch(db, ind, time_from=None, session=None):
+    def fake_fetch(db, ind, time_from=None, time_to=None, session=None, base_url=None):
         return pd.DataFrame([
             {"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0", "UNIT_MEASURE": "PT"},
             {"REF_AREA": "WLD", "TIME_PERIOD": "2020", "OBS_VALUE": "9.0", "UNIT_MEASURE": "PT"},
@@ -130,7 +134,7 @@ def test_fetch_all_observations_passes_most_recent(monkeypatch):
 def test_fetch_report_rows_carry_the_query(monkeypatch):
     requested = []
 
-    def fake_fetch(db, ind, time_from=None, session=None):
+    def fake_fetch(db, ind, time_from=None, time_to=None, session=None, base_url=None):
         requested.append((db, ind))
         if ind == "I_DOWN":
             raise RuntimeError("network down")
@@ -161,10 +165,111 @@ def test_fetch_report_rows_carry_the_query(monkeypatch):
     }
 
 
+# ── several rows per country and period: published as a mean, with a warning ─
+
+def _tax(area, period, value, category, **other):
+    return {"REF_AREA": area, "TIME_PERIOD": period, "OBS_VALUE": value,
+            "UNIT_MEASURE": "PT_GDP", "REVENUE_CATEGORY": category, **other}
+
+
+def _fetch_rows(rows):
+    def fetch(db, ind, time_from=None, time_to=None, session=None, base_url=None):
+        return pd.DataFrame(rows)
+    return fetch
+
+
+def _one_report_row(monkeypatch, rows, dimensions=None):
+    """Fetch one indicator that returns `rows`: its tidy values and its report row."""
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _fetch_rows(rows))
+    spec = {"short_name": "tax", "dataset_id": "D", "indicator_id": "I",
+            "dimensions": dimensions or {}}
+    data, report = fetch_all_observations([spec], country_codes={"PER"})
+    return data["value"].tolist(), report[0]
+
+
+def test_several_rows_per_country_and_period_are_published_with_a_warning(monkeypatch):
+    # REVENUE_CATEGORY is not one of the dimensions the several-series check
+    # refuses, so the total and its part are averaged.
+    values, row = _one_report_row(monkeypatch, [
+        _tax("PER", "2020", "40", "_T"), _tax("PER", "2020", "10", "T_1000"),
+        _tax("PER", "2021", "41", "_T"),
+    ], dimensions={"UNIT_MEASURE": "PT_GDP"})
+    assert row["status"] == "ok" and values == [25.0, 41.0]     # still published
+    assert row["warning"] == (
+        "1 of 2 country-periods average several rows (up to 2): "
+        "REVENUE_CATEGORY: T_1000, _T; "
+        "select one series with `dimensions` in the theme file"
+    )
+
+
+def test_the_warning_names_every_column_the_rows_differ_in(monkeypatch):
+    _, row = _one_report_row(monkeypatch, [
+        _tax("PER", "2020", str(value), category, SECTOR=sector, OBS_STATUS="A")
+        for value, (category, sector) in enumerate(
+            [("_T", "S13"), ("_T", "S1311"), ("T_1000", "S13")])
+    ])
+    assert row["warning"].startswith(
+        "1 of 1 country-periods average several rows (up to 3): "
+        "REVENUE_CATEGORY: T_1000, _T; SECTOR: S13, S1311; "
+    )
+    assert "OBS_STATUS" not in row["warning"]             # the same on every row
+
+
+def test_dimensions_that_leave_one_row_per_period_give_no_warning(monkeypatch):
+    values, row = _one_report_row(monkeypatch, [
+        _tax("PER", "2020", "40", "_T"), _tax("PER", "2020", "10", "T_1000"),
+    ], dimensions={"UNIT_MEASURE": "PT_GDP", "REVENUE_CATEGORY": "_T"})
+    assert values == [40.0] and "warning" not in row
+
+
+def test_several_periods_of_one_year_give_no_warning(monkeypatch):
+    # Two months are two periods: their yearly mean is by design.
+    values, row = _one_report_row(monkeypatch, [
+        _tax("PER", "2020-01-01", "1", "_T"), _tax("PER", "2020-02-01", "3", "_T"),
+    ])
+    assert values == [2.0] and "warning" not in row
+
+
+def test_aggregate_areas_cannot_cause_a_warning(monkeypatch):
+    values, row = _one_report_row(monkeypatch, [
+        _tax("PER", "2020", "40", "_T"),
+        _tax("WLD", "2020", "30", "_T"), _tax("WLD", "2020", "5", "T_1000"),
+    ])
+    assert values == [40.0] and "warning" not in row
+
+
+def test_rows_without_a_value_cannot_cause_a_warning(monkeypatch):
+    values, row = _one_report_row(monkeypatch, [
+        _tax("PER", "2020", "40", "_T"), _tax("PER", "2020", None, "T_1000"),
+    ])
+    assert values == [40.0] and "warning" not in row
+
+
+def test_rows_that_no_column_tells_apart_are_reported_as_such(monkeypatch):
+    values, row = _one_report_row(monkeypatch, [
+        _tax("PER", "2020", "10", "_T"), _tax("PER", "2020", "20", "_T"),
+    ])
+    assert values == [15.0]
+    assert row["warning"] == (
+        "1 of 1 country-periods average several rows (up to 2): "
+        "no column tells the rows apart"
+    )
+
+
+def test_the_warning_reaches_the_metadata_pin(monkeypatch, selection, folder_board):
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _fetch_rows([
+        _tax("PER", "2020", "40", "_T"), _tax("PER", "2020", "10", "T_1000"),
+    ]))
+    result = run_theme(_entry(selection, "planet"), selection, _ref(), folder_board)
+    assert result.ok
+    row = folder_board.pin_read("cpf_metadata_planet")["fetch_report"][0]
+    assert row["status"] == "ok" and "REVENUE_CATEGORY: T_1000, _T" in row["warning"]
+
+
 def test_fetch_all_observations_respects_limit(monkeypatch):
     calls = []
 
-    def fake_fetch(db, ind, time_from=None, session=None):
+    def fake_fetch(db, ind, time_from=None, time_to=None, session=None, base_url=None):
         calls.append(ind)
         return pd.DataFrame([{"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0"}])
 
@@ -184,7 +289,7 @@ def test_fetch_all_observations_limit_none_runs_all(monkeypatch):
 
 
 def test_on_progress_called_once_per_spec_including_errors(monkeypatch):
-    def fetch(db, ind, time_from=None, session=None):
+    def fetch(db, ind, time_from=None, time_to=None, session=None, base_url=None):
         if ind == "I1":
             raise RuntimeError("boom")
         return pd.DataFrame([{"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0"}])
@@ -204,6 +309,152 @@ def test_on_progress_called_once_per_spec_including_errors(monkeypatch):
 ])
 def test_resolve_indicator_limit(raw, expected):
     assert resolve_indicator_limit(raw) == expected
+
+
+# ── the years to publish (CPF_TIME_FROM / CPF_TIME_TO) ──────────────────────
+
+@pytest.fixture
+def refresh_2026(monkeypatch):
+    """Fix the refresh year, which is otherwise today's."""
+    monkeypatch.setattr(pipeline, "refresh_year", lambda: 2026)
+
+
+def test_refresh_year_is_the_current_utc_year():
+    before = datetime.now(timezone.utc).year
+    assert pipeline.refresh_year() in {before, datetime.now(timezone.utc).year}
+
+
+@pytest.mark.parametrize("raw_from,raw_to,expected", [
+    (None, None, (2000, 2026)), ("", "  ", (2000, 2026)),
+    ("2010", None, (2010, 2026)), (None, "2020", (2000, 2020)),
+    (" 2015 ", "2020\n", (2015, 2020)), ("2020", "2020", (2020, 2020)),
+])
+def test_resolve_time_window(refresh_2026, raw_from, raw_to, expected):
+    assert pipeline.resolve_time_window(raw_from, raw_to) == expected
+
+
+@pytest.mark.parametrize("raw_from,raw_to,message", [
+    ("20x0", None, "CPF_TIME_FROM must be a four-digit year, got '20x0'"),
+    ("99", None, "CPF_TIME_FROM must be a four-digit year, got '99'"),
+    # Both APIs compare a full date as text, which drops periods: years only.
+    (None, "2026-12-08", "CPF_TIME_TO must be a four-digit year, got '2026-12-08'"),
+    ("2030", None, r"CPF_TIME_FROM \(2030\) is after the end year \(2026\)"),
+    ("2021", "2020", r"CPF_TIME_FROM \(2021\) is after the end year \(2020\)"),
+])
+def test_resolve_time_window_rejects_a_bad_year(refresh_2026, raw_from, raw_to, message):
+    with pytest.raises(ValueError, match=message):
+        pipeline.resolve_time_window(raw_from, raw_to)
+
+
+def _window_recording_fetch(windows):
+    def fetch(db, ind, time_from=None, time_to=None, session=None, base_url=None):
+        windows.append((time_from, time_to))
+        return pd.DataFrame([{"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0"}])
+    return fetch
+
+
+@pytest.mark.parametrize("backend,fetch_name", [
+    ("legacy", "fetch_indicator_observations"), ("portal", "fetch_portal_observations"),
+])
+def test_fetch_all_observations_sends_the_start_and_the_end_year(monkeypatch, backend,
+                                                                 fetch_name):
+    # Both Data360 APIs ignore a start year sent without an end year.
+    windows = []
+    monkeypatch.setattr(pipeline, fetch_name, _window_recording_fetch(windows))
+    fetch_all_observations(_specs(2), country_codes={"PER"}, time_from=2010, time_to=2021,
+                           backend=backend)
+    assert windows == [(2010, 2021), (2010, 2021)]
+
+
+def test_fetch_all_observations_ends_at_the_refresh_year_by_default(monkeypatch, refresh_2026):
+    windows = []
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations",
+                        _window_recording_fetch(windows))
+    fetch_all_observations(_specs(1), country_codes={"PER"})
+    assert windows == [(2000, 2026)]
+
+
+def _fetch_years(*years):
+    """A fetch that ignores the window, as both APIs do for a malformed year."""
+    def fetch(db, ind, time_from=None, time_to=None, session=None, base_url=None):
+        return pd.DataFrame([{"REF_AREA": "PER", "TIME_PERIOD": str(year), "OBS_VALUE": "1.0"}
+                             for year in years])
+    return fetch
+
+
+def test_fetch_all_observations_drops_years_outside_the_window(monkeypatch):
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations",
+                        _fetch_years(1999, 2000, 2026, 2027))
+    data, report = fetch_all_observations(_specs(1), country_codes={"PER"},
+                                          time_from=2000, time_to=2026)
+    assert data["year"].tolist() == [2000, 2026]          # both ends are included
+    assert report[0]["n_rows"] == 2 and report[0]["status"] == "ok"
+
+
+def test_an_indicator_with_no_year_in_the_window_is_empty(monkeypatch):
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _fetch_years(1990, 1995))
+    data, report = fetch_all_observations(_specs(1), country_codes={"PER"},
+                                          time_from=2000, time_to=2026)
+    assert data.empty
+    assert (report[0]["status"], report[0]["n_rows"], report[0]["n_countries"]) == ("empty", 0, 0)
+
+
+def _url_recording_fetch(urls):
+    def fetch(db, ind, time_from=None, time_to=None, session=None, base_url=None):
+        urls.append(base_url)
+        return pd.DataFrame([{"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0"}])
+    return fetch
+
+
+def test_fetch_all_observations_uses_default_data_url(monkeypatch):
+    urls = []
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _url_recording_fetch(urls))
+    fetch_all_observations(_specs(2), country_codes={"PER"})
+    assert urls == [DATA_URL, DATA_URL]
+
+
+# ── the Data360 backend (CPF_DATA360_BACKEND) ───────────────────────────────
+
+@pytest.mark.parametrize("raw,expected", [
+    (None, "legacy"), ("", "legacy"), ("  ", "legacy"),
+    ("legacy", "legacy"), ("portal", "portal"), (" Portal\n", "portal"),
+])
+def test_resolve_data360_backend(raw, expected):
+    assert resolve_data360_backend(raw) == expected
+
+
+def test_resolve_data360_backend_rejects_an_unknown_name():
+    with pytest.raises(ValueError, match="CPF_DATA360_BACKEND must be one of .*got 'portl'"):
+        resolve_data360_backend("portl")
+
+
+def _other_backend(*args, **kwargs):
+    raise AssertionError("the fetch of the backend not selected was called")
+
+
+def test_portal_backend_fetches_with_the_portal_client(monkeypatch):
+    urls = []
+    monkeypatch.setattr(pipeline, "fetch_portal_observations", _url_recording_fetch(urls))
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _other_backend)
+    data, report = fetch_all_observations(_specs(2), country_codes={"PER"}, backend="portal")
+    assert urls == [PORTAL_DATA_URL, PORTAL_DATA_URL]     # the portal's own default endpoint
+    assert [r["status"] for r in report] == ["ok", "ok"]
+    assert data["value"].tolist() == [1.0, 1.0]
+
+
+def test_default_backend_fetches_with_the_legacy_client(monkeypatch):
+    urls = []
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _url_recording_fetch(urls))
+    monkeypatch.setattr(pipeline, "fetch_portal_observations", _other_backend)
+    _, report = fetch_all_observations(_specs(1), country_codes={"PER"})
+    assert urls == [DATA_URL] and report[0]["status"] == "ok"
+
+
+def test_unknown_backend_is_refused_not_fetched_from_another(monkeypatch):
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _other_backend)
+    monkeypatch.setattr(pipeline, "fetch_portal_observations", _other_backend)
+    with pytest.raises(KeyError, match="portl"):
+        fetch_all_observations(_specs(1), country_codes={"PER"}, backend="portl")
 
 
 def test_make_fetch_progress_writes_stderr(capsys):
@@ -300,9 +551,14 @@ def test_build_snapshot_payload_keeps_list_order_of_surviving_records():
 
 # ── multi-theme runs ──────────────────────────────────────────────────────
 
-def fake_data360(no_data=()):
-    """A fetch_indicator_observations stand-in: one PER row per indicator, except `no_data`."""
-    def fetch(db, ind, time_from=None, session=None):
+def fake_data360(no_data=(), failing=()):
+    """
+    A fetch_indicator_observations stand-in: one PER row per indicator, except
+    `no_data` (no rows) and `failing` (raises, as an HTTP 400 would).
+    """
+    def fetch(db, ind, time_from=None, time_to=None, session=None, base_url=None):
+        if ind in failing:
+            raise RuntimeError("400 Client Error: Bad Request")
         if ind in no_data:
             return pd.DataFrame(columns=["REF_AREA", "TIME_PERIOD", "OBS_VALUE"])
         return pd.DataFrame([{"REF_AREA": "PER", "TIME_PERIOD": "2020", "OBS_VALUE": "1.0"}])
@@ -339,6 +595,26 @@ def test_run_theme_publishes_both_pins(monkeypatch, selection, folder_board):
     assert len(obs) == result.n_rows == 5
 
 
+def test_run_theme_fetches_through_the_given_backend(monkeypatch, selection, folder_board):
+    urls = []
+    monkeypatch.setattr(pipeline, "fetch_portal_observations", _url_recording_fetch(urls))
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _other_backend)
+    result = run_theme(_entry(selection, "planet"), selection, _ref(), folder_board,
+                       backend="portal")
+    assert result.ok and result.n_rows == 5
+    assert urls and set(urls) == {PORTAL_DATA_URL}
+
+
+def test_run_theme_fetches_the_given_years(monkeypatch, selection, folder_board):
+    windows = []
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations",
+                        _window_recording_fetch(windows))
+    result = run_theme(_entry(selection, "planet"), selection, _ref(), folder_board,
+                       time_from=2010, time_to=2021)
+    assert result.ok
+    assert windows and set(windows) == {(2010, 2021)}
+
+
 def test_same_short_name_in_two_themes_stays_per_theme(monkeypatch, selection, folder_board):
     monkeypatch.setattr(pipeline, "fetch_indicator_observations", fake_data360())
     for theme_id in ("planet", "infrastructure"):
@@ -359,6 +635,24 @@ def test_theme_with_an_empty_sector_is_not_published(monkeypatch, selection, fol
     result = run_theme(_entry(selection, "infrastructure"), selection, _ref(), folder_board)
     assert not result.ok
     assert "no indicator data for sector(s): ['Water']" in result.error
+    assert "failed to fetch" not in result.error  # no data, but no fetch error either
+    assert folder_board.pin_list() == []
+
+
+def test_empty_sector_error_names_its_fetch_failures(monkeypatch, selection, folder_board):
+    # An API that rejects every query fails every fetch; the theme error must
+    # show the fetch error, not only that sectors are empty. Energy is empty
+    # without an error, Water's fetch fails, ICT has data.
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations",
+                        fake_data360(no_data={"WB_WDI_EG_ELC_ACCS_ZS"},
+                                     failing={"WB_WDI_SH_H2O_SMDW_ZS"}))
+    result = run_theme(_entry(selection, "infrastructure"), selection, _ref(), folder_board)
+    assert not result.ok
+    assert result.error == (
+        "ValueError: no indicator data for sector(s): ['Energy', 'Water']; "
+        "1 of their 2 indicators failed to fetch, first: "
+        "RuntimeError: 400 Client Error: Bad Request"
+    )
     assert folder_board.pin_list() == []
 
 
@@ -508,7 +802,8 @@ def run_env(monkeypatch, tmp_path):
     monkeypatch.setenv("CPF_SELECTION_DIR", str(SELECTION_DIR))
     monkeypatch.setenv("CPF_PINS_BOARD", "folder")
     for var in ("CPF_THEMES", "CPF_MAX_INDICATORS", "CPF_ALLOW_PARTIAL_PUBLISH",
-                "CPF_FETCH_PROGRESS_LOG"):
+                "CPF_FETCH_PROGRESS_LOG", "CPF_DATA360_BACKEND",
+                "CPF_TIME_FROM", "CPF_TIME_TO"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(pipeline, "fetch_reference_payloads", lambda session=None: {})
     monkeypatch.setattr(pipeline, "load_country_reference", lambda payloads: _ref())
@@ -550,6 +845,75 @@ def test_main_cpf_themes_restricts_the_run(monkeypatch, run_env):
     results = pipeline.main()
     assert [r.theme_id for r in results] == ["infrastructure"]
     assert [t["theme_id"] for t in run_env.pin_read("cpf_themes")["themes"]] == ["infrastructure"]
+
+
+def test_main_fetches_through_the_backend_the_env_names(monkeypatch, run_env):
+    urls = []
+    monkeypatch.setenv("CPF_DATA360_BACKEND", "portal")
+    monkeypatch.setattr(pipeline, "fetch_portal_observations", _url_recording_fetch(urls))
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _other_backend)
+    results = pipeline.main()
+    assert [r.ok for r in results] == [True, True]
+    assert urls and set(urls) == {PORTAL_DATA_URL}
+
+
+def test_main_ignores_a_leftover_data360_url(monkeypatch, run_env):
+    # A content that still sets the removed CPF_DATA360_URL to the legacy
+    # endpoint: the portal backend must fetch from its own endpoint regardless.
+    urls = []
+    monkeypatch.setenv("CPF_DATA360_BACKEND", "portal")
+    monkeypatch.setenv("CPF_DATA360_URL", DATA_URL)
+    monkeypatch.setattr(pipeline, "fetch_portal_observations", _url_recording_fetch(urls))
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _other_backend)
+    results = pipeline.main()
+    assert [r.ok for r in results] == [True, True]
+    assert urls and set(urls) == {PORTAL_DATA_URL}
+
+
+def test_main_rejects_an_unknown_backend_before_writing_anything(monkeypatch, run_env):
+    monkeypatch.setenv("CPF_DATA360_BACKEND", "portl")
+    with pytest.raises(ValueError, match="CPF_DATA360_BACKEND"):
+        pipeline.main()
+    assert run_env.written == []
+
+
+def test_main_fetches_the_years_the_env_names(monkeypatch, run_env):
+    windows = []
+    monkeypatch.setenv("CPF_TIME_FROM", "2010")
+    monkeypatch.setenv("CPF_TIME_TO", "2021")
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations",
+                        _window_recording_fetch(windows))
+    results = pipeline.main()
+    assert [r.ok for r in results] == [True, True]
+    assert windows and set(windows) == {(2010, 2021)}
+
+
+def test_main_fetches_from_2000_to_the_refresh_year_by_default(monkeypatch, run_env,
+                                                               refresh_2026):
+    windows = []
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations",
+                        _window_recording_fetch(windows))
+    pipeline.main()
+    assert windows and set(windows) == {(2000, 2026)}
+
+
+def test_main_rejects_a_bad_year_before_writing_anything(monkeypatch, run_env):
+    monkeypatch.setenv("CPF_TIME_TO", "2026-12-08")
+    with pytest.raises(ValueError, match="CPF_TIME_TO must be a four-digit year"):
+        pipeline.main()
+    assert run_env.written == []
+
+
+def test_main_prints_the_warning_of_each_indicator(monkeypatch, run_env, capsys):
+    monkeypatch.setenv("CPF_THEMES", "planet")
+    monkeypatch.setattr(pipeline, "fetch_indicator_observations", _fetch_rows([
+        _tax("PER", "2020", "40", "_T"), _tax("PER", "2020", "10", "T_1000"),
+    ]))
+    pipeline.main()
+    warnings = [line for line in capsys.readouterr().out.splitlines() if "WARNING" in line]
+    assert len(warnings) == 5                             # one per planet indicator
+    assert warnings[0].startswith(
+        "[refresh] theme planet: WARNING cereal_yield: 1 of 1 country-periods average")
 
 
 def test_main_refuses_a_partial_publish_to_connect(monkeypatch, run_env):

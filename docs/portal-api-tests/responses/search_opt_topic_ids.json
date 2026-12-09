@@ -1,0 +1,290 @@
+{
+ "case": "search_opt_topic_ids",
+ "server": "prod",
+ "method": "POST",
+ "path": "/search",
+ "params": null,
+ "json": {
+  "site": "data360",
+  "data_classification": [
+   "public"
+  ],
+  "query_string": "population",
+  "items_per_page": 2,
+  "topic_ids": [
+   "P4_000040"
+  ]
+ },
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:53:05 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624c43cf7abbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 17857,
+ "is_json": true,
+ "body_full_len": 3,
+ "body": {
+  "count": 27,
+  "facets": {
+   "type": [
+    {
+     "value": "indicator",
+     "count": 27,
+     "@search.facets": {
+      "subtype": []
+     }
+    }
+   ],
+   "dimensions": [
+    {
+     "value": "Age",
+     "count": 4
+    },
+    {
+     "value": "Definition",
+     "count": 2
+    },
+    {
+     "value": "Degree of urbanisation",
+     "count": 1
+    }
+   ],
+   "databases/idno": [
+    {
+     "value": "ITU_DH",
+     "count": 3
+    },
+    {
+     "value": "OECD_AHD",
+     "count": 4
+    },
+    {
+     "value": "OECD_IDD",
+     "count": 2
+    }
+   ],
+   "economies/name": [
+    {
+     "value": "Afghanistan",
+     "count": 19
+    },
+    {
+     "value": "Africa Eastern and Southern",
+     "count": 15
+    },
+    {
+     "value": "Africa Western and Central",
+     "count": 15
+    }
+   ],
+   "subtype": [],
+   "sources/organization/name": [
+    {
+     "value": "Demographic and Health Surveys (DHS) Program",
+     "count": 1
+    },
+    {
+     "value": "Eurostat (ESTAT)",
+     "count": 2
+    },
+    {
+     "value": "International Labour Organization (ILO)",
+     "count": 3
+    }
+   ],
+   "document_type": [],
+   "topics/name": [
+    {
+     "value": "Adulthood and Elderly",
+     "count": 1
+    },
+    {
+     "value": "Assets",
+     "count": 1
+    },
+    {
+     "value": "City Governance and Management and Finance",
+     "count": 4
+    }
+   ]
+  },
+  "results": [
+   {
+    "@search.score": 0.6739479303359985,
+    "idno": "WB_WDI_SP_POP_TOTL",
+    "data_classification": "public",
+    "type": "indicator",
+    "subtype": null,
+    "name": "Population, total",
+    "description": "Total population is based on the de facto definition of population, which counts all residents regardless of legal status or citizenship. The values shown are midyear estimates.",
+    "frequency": "Annual",
+    "data_last_updated": "2026-07-01T00:00:00Z",
+    "economies_count": 217,
+    "dimensions": [],
+    "link": null,
+    "url": null,
+    "document_type": null,
+    "databases": [
+     {
+      "idno": "WB_WDI",
+      "name": "World Development Indicators (WDI)",
+      "num_entities": null
+     }
+    ],
+    "time_period": {
+     "start": "1960",
+     "end": "2025"
+    },
+    "sources": [
+     {
+      "name": "World Population Prospects",
+      "organization": [
+       {
+        "name": "United Nations (UN)",
+        "uri": "https://population.un.org/wpp/"
+       }
+      ]
+     },
+     {
+      "name": "Statistical databases and publications from national statistical offices",
+      "organization": [
+       {
+        "name": "National Statistical Offices (NSOs)",
+        "uri": "https://unstats.un.org/home/nso_sites/"
+       }
+      ]
+     },
+     {
+      "name": "Eurostat: Demographic Statistics",
+      "organization": [
+       {
+        "name": "Eurostat (ESTAT)",
+        "uri": "https://ec.europa.eu/eurostat/data/database?node_code=earn_ses_monthly"
+       }
+      ]
+     }
+    ],
+    "tags": [
+     {
+      "tag_group": "overview-region-profile-region",
+      "tag": "EAS"
+     },
+     {
+      "tag_group": "overview-region-profile-region",
+      "tag": "ECS"
+     },
+     {
+      "tag_group": "overview-region-profile-region",
+      "tag": "LCN"
+     }
+    ],
+    "connected_entities": [
+     {
+      "type": "indicator",
+      "idno": "WB_GS_SP_POP_ZS",
+      "parent_idno": "WB_GS",
+      "parent_name": "Gender Statistics"
+     },
+     {
+      "type": "indicator",
+      "idno": "SPPOPTOTL",
+      "parent_idno": "WB_MPO",
+      "parent_name": "Macro Poverty Outlook"
+     },
+     {
+      "type": "indicator",
+      "idno": "WB_GS_SP_POP",
+      "parent_idno": "WB_GS",
+      "parent_name": "Gender Statistics"
+     }
+    ],
+    "version_statement": {
+     "version_date": "2026-07-01"
+    },
+    "links": []
+   },
+   {
+    "@search.score": 0.6535933613777161,
+    "idno": "WB_WDI_SP_URB_TOTL",
+    "data_classification": "public",
+    "type": "indicator",
+    "subtype": null,
+    "name": "Urban population",
+    "description": "Urban population refers to people living in urban areas as defined by national statistical offices. It is calculated using World Bank population estimates and urban ratios from the United Nations World Urbanization Prospects. Aggregation of urban and rural population may not add up to total population because of different country coverages.",
+    "frequency": "Annual",
+    "data_last_updated": "2026-07-01T00:00:00Z",
+    "economies_count": 217,
+    "dimensions": [],
+    "link": null,
+    "url": null,
+    "document_type": null,
+    "databases": [
+     {
+      "idno": "WB_WDI",
+      "name": "World Development Indicators (WDI)",
+      "num_entities": null
+     }
+    ],
+    "time_period": {
+     "start": "1960",
+     "end": "2025"
+    },
+    "sources": [
+     {
+      "name": "World Urbanization Prospects",
+      "organization": [
+       {
+        "name": "United Nations (UN)",
+        "uri": "https://population.un.org/wup/"
+       }
+      ]
+     },
+     {
+      "name": "Staff estimates",
+      "organization": [
+       {
+        "name": "World Bank (WB)",
+        "uri": null
+       }
+      ]
+     }
+    ],
+    "tags": [
+     {
+      "tag_group": "feature-topic-profile",
+      "tag": "P4_000034"
+     },
+     {
+      "tag_group": "feature-dataset-profile",
+      "tag": "WB_WDI"
+     },
+     {
+      "tag_group": "feature-topic-profile",
+      "tag": "P4_000040"
+     }
+    ],
+    "connected_entities": [],
+    "version_statement": {
+     "version_date": "2026-07-01"
+    },
+    "links": []
+   }
+  ]
+ },
+ "text": null
+}

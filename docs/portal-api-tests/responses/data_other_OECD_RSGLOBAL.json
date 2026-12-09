@@ -1,0 +1,113 @@
+{
+ "case": "data_other_OECD_RSGLOBAL",
+ "server": "prod",
+ "method": "GET",
+ "path": "/data",
+ "params": {
+  "database_id": "OECD_RSGLOBAL",
+  "indicator_id": "FP_TAX_REV",
+  "isLatestData": "true"
+ },
+ "json": null,
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:51:09 GMT",
+  "Content-Type": "application/json",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a66249591f8abbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "accept-encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": true,
+ "size": 39539695,
+ "is_json": true,
+ "body_full_len": 76577,
+ "body": [
+  {
+   "AGG_METHOD": "_Z",
+   "DATABASE_ID": "OECD_RSGLOBAL",
+   "DECIMALS": "1",
+   "FREQ": "A",
+   "INDICATOR": "FP_TAX_REV",
+   "OBS_CONF": "PU",
+   "OBS_STATUS": "A",
+   "POINT_MEASUREMENT": null,
+   "REF_AREA": "AGO",
+   "REVENUE_CATEGORY": "_T",
+   "SECTOR": "S13",
+   "UNIT_MEASURE": "PT_OTR_SECTOR",
+   "UNIT_MULT": 0,
+   "UNIT_TYPE": null,
+   "range": "latest",
+   "data": {
+    "xAxis": [
+     "2025"
+    ],
+    "yAxis": [
+     "100"
+    ]
+   }
+  },
+  {
+   "AGG_METHOD": "_Z",
+   "DATABASE_ID": "OECD_RSGLOBAL",
+   "DECIMALS": "1",
+   "FREQ": "A",
+   "INDICATOR": "FP_TAX_REV",
+   "OBS_CONF": "PU",
+   "OBS_STATUS": "A",
+   "POINT_MEASUREMENT": null,
+   "REF_AREA": "AGO",
+   "REVENUE_CATEGORY": "T_1000",
+   "SECTOR": "S13",
+   "UNIT_MEASURE": "PT_OTR_SECTOR",
+   "UNIT_MULT": 0,
+   "UNIT_TYPE": null,
+   "range": "latest",
+   "data": {
+    "xAxis": [
+     "2025"
+    ],
+    "yAxis": [
+     "68.052289"
+    ]
+   }
+  },
+  {
+   "AGG_METHOD": "_Z",
+   "DATABASE_ID": "OECD_RSGLOBAL",
+   "DECIMALS": "1",
+   "FREQ": "A",
+   "INDICATOR": "FP_TAX_REV",
+   "OBS_CONF": "PU",
+   "OBS_STATUS": "A",
+   "POINT_MEASUREMENT": null,
+   "REF_AREA": "AGO",
+   "REVENUE_CATEGORY": "T_1110",
+   "SECTOR": "S13",
+   "UNIT_MEASURE": "PT_OTR_SECTOR",
+   "UNIT_MULT": 0,
+   "UNIT_TYPE": null,
+   "range": "latest",
+   "data": {
+    "xAxis": [
+     "2025"
+    ],
+    "yAxis": [
+     "17.857715"
+    ]
+   }
+  }
+ ],
+ "text": null
+}

@@ -1,0 +1,38 @@
+{
+ "case": "meta_type-INDICATOR_id-WB_WDI_SP_POP_TOTL_subtype_id-WB_WDI",
+ "server": "prod",
+ "method": "GET",
+ "path": "/metadata",
+ "params": {
+  "type": "INDICATOR",
+  "id": "WB_WDI_SP_POP_TOTL",
+  "subtype_id": "WB_WDI"
+ },
+ "json": null,
+ "req_headers": null,
+ "status": 400,
+ "content_type": "application/json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:52:04 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624ac07e61bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 75,
+ "is_json": true,
+ "body_full_len": 2,
+ "body": {
+  "code": "400",
+  "message": "subtype_id is required when type is 'indicator'."
+ },
+ "text": null
+}

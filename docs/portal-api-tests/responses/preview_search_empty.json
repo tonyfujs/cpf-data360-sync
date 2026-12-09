@@ -1,0 +1,44 @@
+{
+ "case": "preview_search_empty",
+ "server": "preview",
+ "method": "POST",
+ "path": "/search",
+ "params": null,
+ "json": {},
+ "req_headers": null,
+ "status": 400,
+ "content_type": "application/problem+json; charset=utf-8",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:52:37 GMT",
+  "Content-Type": "application/problem+json; charset=utf-8",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624b92fb09bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 308,
+ "is_json": true,
+ "body_full_len": 5,
+ "body": {
+  "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "traceId": "00-a232879bf99a34eb5db89894f8a1118f-39c3702d085c482d-00",
+  "errors": {
+   "Site": [
+    "The Site field is required."
+   ],
+   "DataClassification": [
+    "The DataClassification field is required."
+   ]
+  }
+ },
+ "text": null
+}

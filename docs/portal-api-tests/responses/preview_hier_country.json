@@ -1,0 +1,581 @@
+{
+ "case": "preview_hier_country",
+ "server": "preview",
+ "method": "GET",
+ "path": "/hierarchy",
+ "params": {
+  "type": "country",
+  "id": "WLD"
+ },
+ "json": null,
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:52:33 GMT",
+  "Content-Type": "application/json",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a6624b7c2cc7bbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 204191,
+ "is_json": true,
+ "body_full_len": 3,
+ "body": {
+  "code": "200",
+  "message": "Hierarchy retrieved successfully.",
+  "data": {
+   "HCL_WB_INCOME": [
+    {
+     "id": "LIC",
+     "name": "Low income",
+     "countries": [
+      {
+       "id": "AFG",
+       "name": "Afghanistan"
+      },
+      {
+       "id": "BFA",
+       "name": "Burkina Faso"
+      },
+      {
+       "id": "BDI",
+       "name": "Burundi"
+      }
+     ]
+    },
+    {
+     "id": "LMC",
+     "name": "Lower middle income",
+     "countries": [
+      {
+       "id": "AGO",
+       "name": "Angola"
+      },
+      {
+       "id": "BGD",
+       "name": "Bangladesh"
+      },
+      {
+       "id": "BEN",
+       "name": "Benin"
+      }
+     ]
+    },
+    {
+     "id": "UMC",
+     "name": "Upper middle income",
+     "countries": [
+      {
+       "id": "ALB",
+       "name": "Albania"
+      },
+      {
+       "id": "DZA",
+       "name": "Algeria"
+      },
+      {
+       "id": "ARG",
+       "name": "Argentina"
+      }
+     ]
+    }
+   ],
+   "HCL_WB_LENDING": [
+    {
+     "id": "IBD",
+     "name": "IBRD only",
+     "countries": [
+      {
+       "id": "ALB",
+       "name": "Albania"
+      },
+      {
+       "id": "DZA",
+       "name": "Algeria"
+      },
+      {
+       "id": "AGO",
+       "name": "Angola"
+      }
+     ]
+    },
+    {
+     "id": "IDB",
+     "name": "IDA blend",
+     "countries": [
+      {
+       "id": "BLZ",
+       "name": "Belize"
+      },
+      {
+       "id": "CPV",
+       "name": "Cabo Verde"
+      },
+      {
+       "id": "CMR",
+       "name": "Cameroon"
+      }
+     ]
+    },
+    {
+     "id": "IDX",
+     "name": "IDA only",
+     "countries": [
+      {
+       "id": "AFG",
+       "name": "Afghanistan"
+      },
+      {
+       "id": "BGD",
+       "name": "Bangladesh"
+      },
+      {
+       "id": "BEN",
+       "name": "Benin"
+      }
+     ]
+    }
+   ],
+   "HCL_WB_REGIONS": [
+    {
+     "id": "AFE",
+     "name": "Eastern and Southern Africa",
+     "countries": [
+      {
+       "id": "AGO",
+       "name": "Angola"
+      },
+      {
+       "id": "BWA",
+       "name": "Botswana"
+      },
+      {
+       "id": "BDI",
+       "name": "Burundi"
+      }
+     ]
+    },
+    {
+     "id": "AFW",
+     "name": "Western and Central Africa",
+     "countries": [
+      {
+       "id": "BEN",
+       "name": "Benin"
+      },
+      {
+       "id": "BFA",
+       "name": "Burkina Faso"
+      },
+      {
+       "id": "CPV",
+       "name": "Cabo Verde"
+      }
+     ]
+    },
+    {
+     "id": "EAS",
+     "name": "East Asia & Pacific",
+     "countries": [
+      {
+       "id": "ASM",
+       "name": "American Samoa"
+      },
+      {
+       "id": "AUS",
+       "name": "Australia"
+      },
+      {
+       "id": "BRN",
+       "name": "Brunei Darussalam"
+      }
+     ]
+    }
+   ],
+   "HCL_REF_AREA": {
+    "REGION": [
+     {
+      "id": "AFE",
+      "name": "Eastern and Southern Africa",
+      "countries": [
+       {
+        "id": "AGO",
+        "name": "Angola"
+       },
+       {
+        "id": "BWA",
+        "name": "Botswana"
+       },
+       {
+        "id": "BDI",
+        "name": "Burundi"
+       }
+      ]
+     },
+     {
+      "id": "AFW",
+      "name": "Western and Central Africa",
+      "countries": [
+       {
+        "id": "BEN",
+        "name": "Benin"
+       },
+       {
+        "id": "BFA",
+        "name": "Burkina Faso"
+       },
+       {
+        "id": "CPV",
+        "name": "Cabo Verde"
+       }
+      ]
+     },
+     {
+      "id": "ARB",
+      "name": "Arab World",
+      "countries": [
+       {
+        "id": "DZA",
+        "name": "Algeria"
+       },
+       {
+        "id": "BHR",
+        "name": "Bahrain"
+       },
+       {
+        "id": "COM",
+        "name": "Comoros"
+       }
+      ]
+     }
+    ],
+    "REGION_UN": [
+     {
+      "id": "9AF",
+      "name": "UN M49 Africa",
+      "countries": [
+       {
+        "id": "DZA",
+        "name": "Algeria"
+       },
+       {
+        "id": "AGO",
+        "name": "Angola"
+       },
+       {
+        "id": "BEN",
+        "name": "Benin"
+       }
+      ]
+     },
+     {
+      "id": "9AM",
+      "name": "UN M49 Americas",
+      "countries": [
+       {
+        "id": "AIA",
+        "name": "Anguilla"
+       },
+       {
+        "id": "ATG",
+        "name": "Antigua and Barbuda"
+       },
+       {
+        "id": "ARG",
+        "name": "Argentina"
+       }
+      ]
+     },
+     {
+      "id": "9AS",
+      "name": "UN M49 Asia",
+      "countries": [
+       {
+        "id": "AFG",
+        "name": "Afghanistan"
+       },
+       {
+        "id": "ARM",
+        "name": "Armenia"
+       },
+       {
+        "id": "AZE",
+        "name": "Azerbaijan"
+       }
+      ]
+     }
+    ],
+    "LENDING": [
+     {
+      "id": "24F",
+      "name": "FY24 IDA countries classified as fragile situations",
+      "countries": [
+       {
+        "id": "AFG",
+        "name": "Afghanistan"
+       },
+       {
+        "id": "BFA",
+        "name": "Burkina Faso"
+       },
+       {
+        "id": "BDI",
+        "name": "Burundi"
+       }
+      ]
+     },
+     {
+      "id": "24T",
+      "name": "FY24 IDA & IBRD countries classified as fragile situations",
+      "countries": [
+       {
+        "id": "AFG",
+        "name": "Afghanistan"
+       },
+       {
+        "id": "BFA",
+        "name": "Burkina Faso"
+       },
+       {
+        "id": "BDI",
+        "name": "Burundi"
+       }
+      ]
+     },
+     {
+      "id": "25F",
+      "name": "FY25 IDA countries classified as fragile situations",
+      "countries": [
+       {
+        "id": "AFG",
+        "name": "Afghanistan"
+       },
+       {
+        "id": "BFA",
+        "name": "Burkina Faso"
+       },
+       {
+        "id": "BDI",
+        "name": "Burundi"
+       }
+      ]
+     }
+    ],
+    "INCOME": [
+     {
+      "id": "LIC",
+      "name": "Low income",
+      "countries": [
+       {
+        "id": "AFG",
+        "name": "Afghanistan"
+       },
+       {
+        "id": "BFA",
+        "name": "Burkina Faso"
+       },
+       {
+        "id": "BDI",
+        "name": "Burundi"
+       }
+      ]
+     },
+     {
+      "id": "LMC",
+      "name": "Lower middle income",
+      "countries": [
+       {
+        "id": "AGO",
+        "name": "Angola"
+       },
+       {
+        "id": "BGD",
+        "name": "Bangladesh"
+       },
+       {
+        "id": "BEN",
+        "name": "Benin"
+       }
+      ]
+     },
+     {
+      "id": "LMY",
+      "name": "Low & middle income",
+      "countries": [
+       {
+        "id": "AFG",
+        "name": "Afghanistan"
+       },
+       {
+        "id": "ALB",
+        "name": "Albania"
+       },
+       {
+        "id": "DZA",
+        "name": "Algeria"
+       }
+      ]
+     }
+    ],
+    "OTHER": [
+     {
+      "id": "CEB",
+      "name": "Central Europe and the Baltics",
+      "countries": [
+       {
+        "id": "BGR",
+        "name": "Bulgaria"
+       },
+       {
+        "id": "HRV",
+        "name": "Croatia"
+       },
+       {
+        "id": "CZE",
+        "name": "Czechia"
+       }
+      ]
+     },
+     {
+      "id": "CSS",
+      "name": "Caribbean small states",
+      "countries": [
+       {
+        "id": "ATG",
+        "name": "Antigua and Barbuda"
+       },
+       {
+        "id": "BHS",
+        "name": "Bahamas, The"
+       },
+       {
+        "id": "BRB",
+        "name": "Barbados"
+       }
+      ]
+     },
+     {
+      "id": "DAC",
+      "name": "Development Assistance Committee members",
+      "countries": [
+       {
+        "id": "AUS",
+        "name": "Australia"
+       },
+       {
+        "id": "AUT",
+        "name": "Austria"
+       },
+       {
+        "id": "BEL",
+        "name": "Belgium"
+       }
+      ]
+     }
+    ],
+    "WLD": [
+     {
+      "id": "AFG",
+      "name": "Afghanistan",
+      "countries": []
+     },
+     {
+      "id": "ALB",
+      "name": "Albania",
+      "countries": []
+     },
+     {
+      "id": "DZA",
+      "name": "Algeria",
+      "countries": []
+     }
+    ],
+    "_T": [
+     {
+      "id": "AFG",
+      "name": "Afghanistan",
+      "countries": []
+     },
+     {
+      "id": "ALB",
+      "name": "Albania",
+      "countries": []
+     },
+     {
+      "id": "DZA",
+      "name": "Algeria",
+      "countries": []
+     }
+    ],
+    "CONTINENT": [
+     {
+      "id": "002",
+      "name": "Africa",
+      "countries": [
+       {
+        "id": "DZA",
+        "name": "Algeria"
+       },
+       {
+        "id": "EGY",
+        "name": "Egypt, Arab Rep."
+       },
+       {
+        "id": "LBY",
+        "name": "Libya"
+       }
+      ]
+     },
+     {
+      "id": "150",
+      "name": "Europe",
+      "countries": [
+       {
+        "id": "BLR",
+        "name": "Belarus"
+       },
+       {
+        "id": "BGR",
+        "name": "Bulgaria"
+       },
+       {
+        "id": "CZE",
+        "name": "Czechia"
+       }
+      ]
+     },
+     {
+      "id": "142",
+      "name": "Asia",
+      "countries": [
+       {
+        "id": "KAZ",
+        "name": "Kazakhstan"
+       },
+       {
+        "id": "KGZ",
+        "name": "Kyrgyz Republic"
+       },
+       {
+        "id": "TJK",
+        "name": "Tajikistan"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "text": null
+}

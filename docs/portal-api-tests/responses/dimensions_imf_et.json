@@ -1,0 +1,159 @@
+{
+ "case": "dimensions_imf_et",
+ "server": "prod",
+ "method": "GET",
+ "path": "/dimensions",
+ "params": {
+  "database_id": "IMF_ET",
+  "indicator_id": "IMF_ET_ECGTE"
+ },
+ "json": null,
+ "req_headers": null,
+ "status": 200,
+ "content_type": "application/json",
+ "allow": null,
+ "www_authenticate": null,
+ "resp_headers": {
+  "Date": "Mon, 07 Dec 2026 08:51:26 GMT",
+  "Content-Type": "application/json",
+  "Transfer-Encoding": "chunked",
+  "Connection": "keep-alive",
+  "CF-Ray": "a66249d8ce8fbbad-FRA",
+  "CF-Cache-Status": "DYNAMIC",
+  "Content-Encoding": "gzip",
+  "Server": "cloudflare",
+  "Strict-Transport-Security": "max-age=2592000",
+  "Vary": "Accept-Encoding",
+  "Request-Context": "appId=cid-v1:e2aeb39a-7550-4f86-a6e6-dbab24954955",
+  "X-Powered-By": "ASP.NET"
+ },
+ "bom": false,
+ "size": 50901,
+ "is_json": true,
+ "body_full_len": 4,
+ "body": {
+  "dimensions": [
+   {
+    "field_name": "FREQ",
+    "label_name": "Frequency of observation",
+    "field_value": [
+     {
+      "code": "A",
+      "description": "Annual",
+      "short_label": null
+     }
+    ]
+   },
+   {
+    "field_name": "REF_AREA",
+    "label_name": "Reference area",
+    "field_value": [
+     {
+      "code": "ARM",
+      "description": "Armenia",
+      "short_label": null
+     },
+     {
+      "code": "DOM",
+      "description": "Dominican Republic",
+      "short_label": null
+     },
+     {
+      "code": "MYS",
+      "description": "Malaysia",
+      "short_label": null
+     }
+    ]
+   },
+   {
+    "field_name": "INDICATOR",
+    "label_name": "Statistical indicator",
+    "field_value": [
+     {
+      "code": "IMF_ET_ECGTE",
+      "description": "Environmental Taxes",
+      "short_label": null
+     }
+    ]
+   }
+  ],
+  "dimensions_filtered": [
+   {
+    "field_name": "AGE",
+    "label_name": "Age",
+    "field_value": [
+     {
+      "code": "_T",
+      "description": "All age ranges or no breakdown by age",
+      "short_label": null,
+      "long_description": null
+     }
+    ]
+   },
+   {
+    "field_name": "COMP_BREAKDOWN_1",
+    "label_name": "Custom Dimension 1",
+    "field_value": [
+     {
+      "code": "_Z",
+      "description": "Not Applicable",
+      "short_label": null,
+      "long_description": null
+     }
+    ]
+   },
+   {
+    "field_name": "COMP_BREAKDOWN_2",
+    "label_name": "Custom Dimension 2",
+    "field_value": [
+     {
+      "code": "_Z",
+      "description": "Not Applicable",
+      "short_label": null,
+      "long_description": null
+     }
+    ]
+   }
+  ],
+  "attributes": [
+   {
+    "field_name": "UNIT_TYPE",
+    "label_name": "Unit Type",
+    "field_value": [
+     {
+      "code": null,
+      "description": null,
+      "order": null,
+      "short_label": null
+     }
+    ]
+   },
+   {
+    "field_name": "DATABASE_ID",
+    "label_name": "Identifier of database",
+    "field_value": [
+     {
+      "code": "IMF_ET",
+      "description": "Environmental Taxes",
+      "order": null,
+      "short_label": null
+     }
+    ]
+   },
+   {
+    "field_name": "TIME_FORMAT",
+    "label_name": "Time format",
+    "field_value": [
+     {
+      "code": "602",
+      "description": "CCYY",
+      "order": null,
+      "short_label": null
+     }
+    ]
+   }
+  ],
+  "geocollection": []
+ },
+ "text": null
+}
