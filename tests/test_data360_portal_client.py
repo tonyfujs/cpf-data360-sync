@@ -33,9 +33,11 @@ class _Session:
     def __init__(self, body, status=200, bom=True):
         self.resp = _Resp(body, status, bom)
         self.calls = []
+        self.timeouts = []
 
     def get(self, url, params=None, timeout=None):
         self.calls.append({"url": url, "params": dict(params)})
+        self.timeouts.append(timeout)
         return self.resp
 
 
@@ -131,6 +133,13 @@ def test_fetch_passes_the_time_window_through():
     fetch_portal_observations("DB", "IND", time_from=2001, time_to=2024, session=sess)
     assert sess.calls[0]["params"]["timePeriodFrom"] == 2001
     assert sess.calls[0]["params"]["timePeriodTo"] == 2024
+
+
+def test_fetch_waits_longer_than_the_slowest_first_byte_seen():
+    # findings #11: FP_TAX_REV took up to 165 s before its first byte.
+    sess = _Session([])
+    fetch_portal_observations("DB", "IND", session=sess)
+    assert sess.timeouts[0] > 165
 
 
 def test_fetch_uses_the_given_base_url():

@@ -388,14 +388,13 @@ the API.
   reads only part of them. The portal backend reads them all. On all years it published
   more country-years (3,909 against 1,980) and different values for 1,500 of the shared
   ones.
-- **`tax_revenue` is one very large response on the portal, and it can time out.** The
-  Portal API does not page: this indicator arrives as a single response, 131 MB for all
-  years and 104 MB for 2000 to 2026, and the job needs about 1.7 GB of memory while it
-  reads the larger one. The portal took between 58 and 165 seconds to start answering
-  on 2026-12-07 and 08. The client waits 120 seconds for it and tries five times, about
-  ten minutes in all; the indicator is then reported as `error`. Check the memory the
-  content has on Connect
-  before switching it. Sending the theme file's `dimensions` to the portal as `filters`
+- **`tax_revenue` is one very large, slow response on the portal.** The Portal API does
+  not page: this indicator arrives as a single response, 131 MB for all years and 104 MB
+  for 2000 to 2026, and the job needs about 1.7 GB of memory while it reads the larger
+  one. The portal took between 58 and 165 seconds to start answering on 2026-12-07 and
+  08. The client waits up to 300 seconds for it (`PORTAL_TIMEOUT`), more than the slowest
+  seen, and tries five times, up to 25 minutes in all; the indicator is then reported as
+  `error`. Check the memory the content has on Connect before switching it. Sending the theme file's `dimensions` to the portal as `filters`
   would shrink the response to a few megabytes; the job does not do that yet. It is
   issue 11 in the findings file.
 - **`tax_revenue` is published as an average.** Its theme file selects only

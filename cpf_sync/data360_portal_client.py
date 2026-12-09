@@ -38,6 +38,9 @@ import re
 import pandas as pd
 
 PORTAL_DATA_URL = "https://data360api.worldbank.org/data360/portal/v1/data"
+# Seconds to wait for the response to start. The largest indicator took up to
+# 165 s before its first byte (findings #11); build_session retries a timeout.
+PORTAL_TIMEOUT = 300
 
 _MONTHS = {
     name: f"{number:02d}"
@@ -96,7 +99,7 @@ def fetch_portal_observations(
     time_to: int | None = None,
     session=None,
     base_url: str = PORTAL_DATA_URL,
-    timeout: int = 120,
+    timeout: int = PORTAL_TIMEOUT,
 ) -> pd.DataFrame:
     """
     Fetch all observation rows for one indicator from the Portal API.

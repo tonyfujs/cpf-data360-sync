@@ -58,7 +58,8 @@ pipeline.fetch_all_observations
 
 - `PORTAL_DATA_URL = "https://data360api.worldbank.org/data360/portal/v1/data"`
 - `fetch_portal_observations(dataset_id, indicator_id, *, time_from=None, time_to=None,
-  session=None, base_url=PORTAL_DATA_URL, timeout=120) -> pd.DataFrame`
+  session=None, base_url=PORTAL_DATA_URL, timeout=PORTAL_TIMEOUT) -> pd.DataFrame`
+  (`PORTAL_TIMEOUT = 300`: the slowest first byte seen was 165 s; it was 120 until 2026-12-09)
   Same call signature and return contract as `data360_client.fetch_indicator_observations`.
   - One `GET` with `database_id`, `indicator_id`; `timePeriodFrom` / `timePeriodTo` passed
     through only when given, exactly as the legacy client does (so a lone `time_from` is
