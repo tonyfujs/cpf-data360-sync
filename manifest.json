@@ -59,7 +59,7 @@
       "checksum": "16f9fcef64047b42dcdcd91ad8032473"
     },
     "cpf_sync/reference_client.py": {
-      "checksum": "688a62f1b30267357a07d5f5b92da523"
+      "checksum": "7038bba98d1c11ecf642ec91e72dfe75"
     },
     "cpf_sync/selection.py": {
       "checksum": "9926ab8742fff6d36947e7efc87b0934"
@@ -116,7 +116,7 @@
       "checksum": "554432689fea1aa60881e8fa094cd5ae"
     },
     "tests/test_reference_client.py": {
-      "checksum": "73513331016a81a33a433482a3b06268"
+      "checksum": "6d73f7676f0c8955d3adfce60dd1e949"
     },
     "tests/test_selection.py": {
       "checksum": "fda1781f200a325dd9bce1bfcd3673a4"
