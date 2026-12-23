@@ -570,6 +570,9 @@ the scheduled content: the scheduled run refreshes every listed theme.
 The DEV content also sets `CPF_SELECTION_REF=DEV` and `CPF_PIN_PREFIX=dev_`; see
 [DEV and PROD](#dev-and-prod).
 
+Set a `CPF_FMR_*` variable only to use another FMR artefact or version than the
+built-in one; see [FMR artefact versions](#fmr-artefact-versions).
+
 **Do not set `CONNECT_SERVER` / `CONNECT_API_KEY`.** Connect auto-injects both
 into deployed content at run time, so `pins.board_connect()` authenticates as this
 content's own identity. (Only set them manually if an admin has disabled that
@@ -638,12 +641,53 @@ index entry (after a failed write, see the known gap under
 cell of the report raises. Per-indicator fetch failures that leave their sector
 with some data are shown as warnings in the report; they do not fail the run.
 
+## FMR artefact versions
+
+The country reference comes from five FMR artefacts. Each has a default in
+`FMR_STRUCTURES` (`cpf_sync/reference_client.py`) and a variable that replaces it:
+
+| Var | Default | Provides |
+|---|---|---|
+| `CPF_FMR_ECONOMIES` | `codelist/WB/CL_REF_ECONOMY/1.0.0` | country names |
+| `CPF_FMR_REGIONS` | `codelist/WB/CL_AREA/2.0.0` | region names |
+| `CPF_FMR_INCOME_GROUPS` | `codelist/WB/CL_REF_INCOME_LEVEL/1.0.0` | income group names |
+| `CPF_FMR_REGION_CLASSIFICATION` | `hierarchy/WB/H_WB_REGIONS/2.1` | the region of each country |
+| `CPF_FMR_INCOME_CLASSIFICATION` | `hierarchy/WB/H_WB_INCOME/2.0` | the income group of each country |
+
+The value is the path in the FMR URL, `type/agency/id/version`. To change one
+without a new deploy, on the DEV content first, then on PROD:
+
+1. In the Connect dashboard → **Vars**, set the variable, for example
+   `CPF_FMR_ECONOMIES` = `codelist/WB/CL_REF_ECONOMY/1.1.0`.
+2. "Render now", or wait for the next scheduled render.
+3. In the report, check the FMR rows of the configuration table and the number of
+   classified countries (218 with the defaults).
+
+To go back to the default, delete the variable and render again.
+
+A value that is not a full path, has the wrong type (`codelist` or `hierarchy`), or
+does not name one exact version (`~`, `latest`, `all`) fails the run before any
+fetch. But **a version that exists and holds the wrong list is published without an
+error**, so check what a version holds before you use it:
+
+- **Do not just add `.0`.** The FMR renumbered these codelists from two-part to
+  three-part versions, but not these hierarchies (checked 2026-12-23).
+  `H_WB_REGIONS/2.1.0` does not exist, and `H_WB_INCOME/2.0.0` is not `2.0`: it is a
+  historical list with 165 countries and China as low income.
+- **Change `CPF_FMR_REGION_CLASSIFICATION` and `CPF_FMR_REGIONS` together.** The codes
+  of the hierarchy point to one version of `CL_AREA` (`2.0.0` for `H_WB_REGIONS/2.1`).
+  A region without a name there fails the run.
+
+If the FMR answers with an error (404 after a renumbering), the run fails before any
+pin is written, and the message names the path and the variable to set.
+
 ## Environment variables (full reference)
 
 | Var | Default | Purpose |
 |---|---|---|
 | `CPF_SELECTION_DIR` | *(unset → GitHub)* | local `cpf-indicator-selection` checkout; else `themes.yaml`, the theme files and `schema/` are fetched from the branch `CPF_SELECTION_REF` names |
 | `CPF_SELECTION_REF` | `main` | branch of `cpf-indicator-selection` to read (`DEV` on the DEV content); ignored when `CPF_SELECTION_DIR` is set |
+| `CPF_FMR_ECONOMIES`, `CPF_FMR_REGIONS`, `CPF_FMR_INCOME_GROUPS`, `CPF_FMR_REGION_CLASSIFICATION`, `CPF_FMR_INCOME_CLASSIFICATION` | *(unset → the built-in artefacts)* | the FMR path of each country-reference artefact, as `type/agency/id/version`; a malformed value fails the run before any fetch. See [FMR artefact versions](#fmr-artefact-versions) |
 | `CPF_THEMES` | *(unset → all)* | comma-separated theme ids to refresh; skipped themes keep their previous index entries |
 | `CPF_TIME_FROM` | `2000` | first year to publish, as a four-digit year; anything else fails the run before any fetch |
 | `CPF_TIME_TO` | *(unset → the year of the refresh)* | last year to publish, as a four-digit year. Unset, each render ends at its own year, so forecasts for later years are left out. A year before `CPF_TIME_FROM` fails the run |
