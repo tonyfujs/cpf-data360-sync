@@ -70,7 +70,11 @@ from cpf_sync.pipeline import (
     select_themes,
 )
 from cpf_sync.reference import load_country_reference
-from cpf_sync.reference_client import fetch_reference_payloads
+from cpf_sync.reference_client import (
+    fetch_reference_payloads,
+    fmr_variable,
+    resolve_fmr_structures,
+)
 from cpf_sync.pin_store import (
     PIN_PREFIX,
     REF_PIN,
@@ -90,6 +94,8 @@ TIME_FROM, TIME_TO = resolve_time_window(os.getenv("CPF_TIME_FROM"), os.getenv("
 BOARD_TARGET = os.getenv("CPF_PINS_BOARD", "folder")
 SELECTION_DIR = os.getenv("CPF_SELECTION_DIR") or None
 SELECTION_REF = os.getenv("CPF_SELECTION_REF") or DEFAULT_SELECTION_REF  # ignored with a dir
+# {structure: FMR path}. Fails here, before any fetch, on a bad CPF_FMR_* value.
+FMR_PATHS = resolve_fmr_structures()
 MAX_INDICATORS = resolve_indicator_limit(os.getenv("CPF_MAX_INDICATORS"))  # local-testing cap
 ONLY_THEMES = resolve_theme_filter(os.getenv("CPF_THEMES"))
 PROGRESS_LOG = os.getenv("CPF_FETCH_PROGRESS_LOG")  # optional tail-able progress log
@@ -99,6 +105,10 @@ DATA360_BACKEND = resolve_data360_backend(os.getenv("CPF_DATA360_BACKEND"))
 # Refuse a partial publish to Connect before fetching anything.
 check_partial_publish(BOARD_TARGET, MAX_INDICATORS, ONLY_THEMES,
                       os.getenv("CPF_ALLOW_PARTIAL_PUBLISH"))
+
+# Show table cells in full: pandas cuts them at 50 characters, which hides the
+# version of an FMR path.
+pd.set_option("display.max_colwidth", None)
 
 GENERATED_AT = datetime.now(timezone.utc).isoformat()
 session = build_session()
@@ -131,6 +141,12 @@ pd.DataFrame(
         ("Selection ref (CPF_SELECTION_REF)",
             "ignored (CPF_SELECTION_DIR is set)" if SELECTION_DIR else SELECTION_REF),
         ("Indicator selection source", SELECTION_DIR or raw_base_url(SELECTION_REF)),
+        *[
+            (f"FMR {name.replace('_', ' ')} ({fmr_variable(name)})",
+             path + (" (set by the variable)"
+                     if (os.getenv(fmr_variable(name)) or "").strip() else " (default)"))
+            for name, path in FMR_PATHS.items()
+        ],
         ("Pin prefix (CPF_PIN_PREFIX)", PIN_PREFIX or "none"),
         ("Reference pin", qualify_pin_name(board, REF_PIN)),
         ("Themes index pin", qualify_pin_name(board, THEMES_PIN)),
@@ -181,10 +197,12 @@ pd.DataFrame(
 
 A failure here aborts the whole run — the reference is required to filter and
 classify observations. So does a region with no name in the FMR region codelist.
+The configuration above lists the FMR artefacts used. A wrong but existing version
+does not fail: check them, and the number of countries below, after changing one.
 
 ```{python}
 #| label: reference
-ref = load_country_reference(fetch_reference_payloads(session=session))
+ref = load_country_reference(fetch_reference_payloads(session=session, structures=FMR_PATHS))
 country_codes = set(ref["country_code"].dropna())
 ```
 
